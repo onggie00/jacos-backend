@@ -40,7 +40,7 @@ class Model_career_lowongan extends MY_Model {
         return 'buka';
     }
 
-    public function lowongan_list($q = NULL, $status = NULL, $limit = NULL, $offset = 0)
+    public function lowongan_list($q = NULL, $status = NULL, $limit = NULL, $offset = 0, $sort_col = NULL, $sort_dir = 'desc')
     {
         $where  = '';
         $params = array();
@@ -52,9 +52,23 @@ class Model_career_lowongan extends MY_Model {
         }
         // MED #11: status dihitung di SQL (LIMIT/OFFSET hrs konsisten).
         $where .= $this->_status_where($status, $params);
+        // Sort whitelist (utk status: konsep yaitu is_published lalu schEvent closing).
+        $order_map = array(
+            'id'          => 'id_job_posting',
+            'judul'       => 'title',
+            'pendidikan'  => 'education_level',
+            'periode'     => 'opening_date',
+            'status'      => 'is_published',
+            'lamaran'     => '(SELECT COUNT(*) FROM career_applications ap WHERE ap.id_job_posting = career_job_postings.id_job_posting)',
+        );
+        $order_sql = 'id_job_posting DESC';
+        if ($sort_col !== NULL && isset($order_map[$sort_col])) {
+            $order_sql = $order_map[$sort_col] . ' ' . ($sort_dir === 'asc' ? 'ASC' : 'DESC')
+                . ', id_job_posting DESC';
+        }
         $offset = max(0, (int) $offset);
         $sql = 'SELECT * FROM ' . $this->table_name . ' WHERE 1' . $where
-            . ' ORDER BY id_job_posting DESC';
+            . ' ORDER BY ' . $order_sql;
         if ($limit !== NULL) {
             $sql .= ' LIMIT ? OFFSET ?';
             $params[] = (int) $limit;
@@ -169,24 +183,52 @@ class Model_career_lowongan extends MY_Model {
         return $this->db->update($this->table_name, $row);
     }
 
-    /** Hapus hanya bila belum punya lamaran (FK RESTRICT juga menolak). */
+    /** TRUE bila lowongan ada lamaran yang sudah dikonversi guru
+     *  (career_guru_link RESTRICT ke career_applications) — delete
+     *  ditolak. */
+    public function ada_guru_link($id)
+    {
+        $n = $this->db->query(
+            'SELECT COUNT(*) n FROM career_guru_link gl '
+            .'JOIN career_applications a ON a.id_application = gl.id_application '
+            .'WHERE a.id_job_posting = ?',
+            array((int) $id)
+        )->row();
+        return $n && (int) $n->n > 0;
+    }
+
+    /**
+     * Hapus lowongan BESERTA data lamaran kandidat di lowongan itu
+     * (keputusan user 2026-11-10; sebelumnya D12: tidak boleh bila ada
+     * lamaran). Urutan transaksi + FOR UPDATE (anti balapan):
+     * career_applications dihapus dulu (anak FK CASCADE: dokumen,
+     * snapshot, requirements, stages, evaluation_scores,
+     * selection_schedules), baru posting (persyaratannya CASCADE via
+     * fk_jpr_posting; fk_appreq_jpr juga CASCADE).
+     * Kandidat tetap utuh — hanya lamarannya di lowongan ini hilang.
+     * Ditolak bila ada lamaran yang sudah dikonversi guru (ada_guru_link).
+     * return TRUE bila habis terhapus, FALSE bila ditolak/gagal.
+     */
     public function delete_lowongan($id)
     {
         $id = (int) $id;
         if ($id <= 0) { return FALSE; }
         // MED #10: transaksi + kunci baris — cek & hapus atomik
-        // (tidak bocor ke kandidat yg melamar di selaDELETE).
+        // (tidak bocor ke kandidat yg melamar di sela DELETE).
         $this->db->trans_start();
         $lock = $this->db->query('SELECT id_job_posting FROM ' . $this->table_name
             . ' WHERE id_job_posting = ? FOR UPDATE', array($id))->row();
-        $used = $lock !== NULL && $this->punya_lamaran($id);
-        if ($lock !== NULL && ! $used) {
-            $this->db->where($this->primary_key, $id);
-            $this->db->delete($this->table_name);  // baris persyr = FK CASCADE
+        $guru = $lock !== NULL && $this->ada_guru_link($id);
+        if ($lock !== NULL && ! $guru) {
+            // fk_app_posting RESTRICT dihabiskan dgn menghapus lamaran dulu.
+            $this->db->where('id_job_posting', $id)
+                ->delete('career_applications');
+            $this->db->where($this->primary_key, $id)
+                ->delete($this->table_name);  // baris persyr = FK CASCADE
         }
         $ok = $this->db->trans_complete();
         if ( ! $ok) { return FALSE; }
-        return ($lock !== NULL && ! $used);
+        return ($lock !== NULL && ! $guru);
     }
 
     // ---------------- persyaratan lowongan ----------------

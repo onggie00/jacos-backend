@@ -6,8 +6,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 *| Career Lowongan Controller (Fase 6A, revisi 6A.1)
 *| --------------------------------------------------------------------------
 *| CRUD lowongan kerja + editor persyaratannya.
-*| D12: lowongan dgn lamaran tidak dihapus; baris persyarat yang dipakai
-*| lamaran tidak dihapus; input_type/requirement_type terkunci per baris
+*| Lamaran kandidat di lowongan yang dihapus ikut terhapus (keputusan user
+*| 2026-11-10 — model menghapus applications dulu, anak FK CASCADE); lowongan
+*| dgn lamaran terkonversi guru (career_guru_link) tetap ditolak.
+*| D12 sisanya tetap: baris persyr yang dipakai lamaran tidak dihapus;
+*| input_type/requirement_type terkunci per baris.
 *| setelah ada lamaran. Semua mutasi POST + CSRF + audit career_audit_logs.
 */
 class Career_lowongan extends Admin
@@ -36,7 +39,15 @@ class Career_lowongan extends Admin
 
 		$this->data['q']       = $q;
 		$this->data['status']  = $status;
-		$this->data['lowongans']       = $this->model_career_lowongan->lowongan_list($q, $status, $this->limit_page, $offset);
+
+		// Sort server-side (whitelist di model); default terbaru dulu (id DESC).
+		list($sort_col, $sort_dir) = career_sort_state(
+			array('id', 'judul', 'pendidikan', 'periode', 'status', 'lamaran'), 'id', 'desc');
+		$this->data['sort_col']   = $sort_col;
+		$this->data['sort_dir']   = $sort_dir;
+		$this->data['base_query'] = http_build_query(array('q' => $q, 'status' => $status));
+
+		$this->data['lowongans']       = $this->model_career_lowongan->lowongan_list($q, $status, $this->limit_page, $offset, $sort_col, $sort_dir);
 		$this->data['lowongan_counts'] = $this->model_career_lowongan->lowongan_count($q, $status);
 
 		// MED #11: peta punya-lamaran utk halaman ini (anti N+1).
@@ -49,10 +60,11 @@ class Career_lowongan extends Admin
 		}
 
 		$config = [
-			'base_url'    => 'administrator/career_lowongan/index/',
-			'total_rows'  => $this->data['lowongan_counts'],
-			'per_page'    => $this->limit_page,
-			'uri_segment' => 4,
+			'base_url'           => 'administrator/career_lowongan/index/',
+			'total_rows'         => $this->data['lowongan_counts'],
+			'per_page'           => $this->limit_page,
+			'uri_segment'        => 4,
+			'reuse_query_string' => TRUE, // pertahankan ?q=&status=&sort=&dir=
 		];
 		$this->data['pagination'] = $this->pagination($config);
 
@@ -134,7 +146,9 @@ class Career_lowongan extends Admin
 			'is_published' => (int) $data['is_published'],
 			'jumlah_persyaratan' => count($rids),
 		]);
-		return $this->_json_done(TRUE, $id, base_url('administrator/career_lowongan/edit/' . $id));
+		// HIGH #26 tetap: redirect eksplisit dikirim. Tombol Simpan/Simpan & kembali
+		// di /add diarahkan ke LIST (mencegah duplikat & konsisten UGC m00720).
+		return $this->_json_done(TRUE, $id, base_url('administrator/career_lowongan'), 'Lowongan tersimpan.');
 	}
 
 	/* ------------------------------------------------------------ */
@@ -305,34 +319,35 @@ class Career_lowongan extends Admin
 		$type = ($type === 'optional') ? 'optional' : 'required';
 
 		$input = $this->input->post('input_type');
-		if (!in_array($input, array('document', 'text', 'number'), TRUE)) {
+		if (!in_array($input, array('document', 'file', 'text', 'number'), TRUE)) {
 			if ($input === 'select') {
-				return array(NULL, 'Tipe "select" belum didukung (opsi pilihan belum ada di skema) — gunakan teks untuk sekarang.');
+				return array(NULL, 'Tipe "select" belum didukung (opsi pilihan belum ada di skema) — gunakan teks untuk sekarang.', 'input_type');
 			}
-			return array(NULL, 'Tipe isian harus document / text / number.');
+			return array(NULL, 'Tipe isian harus document / file / text / number.', 'input_type');
 		}
 
 		$name = trim((string) $this->input->post('requirement_name'));
 		if ($name === '' || strlen($name) > 200) {
-			return array(NULL, 'Nama persyaratan wajib diisi, maks 200 karakter.');
+			return array(NULL, 'Nama persyaratan wajib diisi, maks 200 karakter.', 'requirement_name');
 		}
 
 		$allowed_formats = NULL;
 		$max_kb = NULL;
-		if ($input === 'document') {
+		if ($input === 'document' || $input === 'file') {
 			$fmt = career_file_formats_valid($this->input->post('allowed_formats'));
 			if ($fmt === FALSE) {
-				return array(NULL, 'allowed_formats hanya: pdf,jpg,jpeg,png,doc,docx.');
+				return array(NULL, 'allowed_formats hanya: pdf,jpg,jpeg,png,doc,docx.', 'allowed_formats');
 			}
-			if (count($fmt) === 0) {
-				return array(NULL, 'allowed_formats wajib untuk tipe berkas.');
+			// document: format wajib. file: kosong = unggah bebas (opsional).
+			if ($input === 'document' && count($fmt) === 0) {
+				return array(NULL, 'allowed_formats wajib untuk tipe berkas.', 'allowed_formats');
 			}
-			$allowed_formats = implode(',', $fmt);
+			$allowed_formats = count($fmt) > 0 ? implode(',', $fmt) : NULL;
 			$max_kb = $this->input->post('max_file_size_kb') !== NULL && $this->input->post('max_file_size_kb') !== ''
 				? (int) $this->input->post('max_file_size_kb') : NULL;
 
 			if ($max_kb !== NULL && ($max_kb < 1 || $max_kb > 5120)) {
-				return array(NULL, 'max_file_size_kb harus 1..5120 KB.');
+				return array(NULL, 'max_file_size_kb harus 1..5120 KB.', 'max_file_size_kb');
 			}
 		}
 
@@ -368,9 +383,9 @@ class Career_lowongan extends Admin
 			return $this->_json_deny('Lowongan tidak ditemukan.');
 		}
 
-		list($req, $err) = $this->_requirement_payload();
+		list($req, $err, $field) = $this->_requirement_payload();
 		if ($req === NULL) {
-			return $this->_json_deny($err);
+			return $this->_json_deny($err, 200, $field);
 		}
 
 		// MED #12: tambah persyaratan WAJIB pada lowongan yang sudah
@@ -378,7 +393,7 @@ class Career_lowongan extends Admin
 		if ($req['requirement_type'] === 'required'
 			&& $this->model_career_lowongan->punya_lamaran($id_job_posting)
 			&& $this->input->post('konfirmasi') !== '1') {
-			return $this->_json_deny('Lowongan ini sudah memiliki lamaran. Menambah persyaratan WAJIB membuat lamaran lama kekurangan syarat — kirim konfirmasi eksplisit (konfirmasi=1).');
+			return $this->_json_deny('Lowongan ini sudah memiliki lamaran. Menambah persyaratan WAJIB membuat lamaran lama kekurangan syarat — kirim konfirmasi eksplisit (konfirmasi=1).', 200);
 		}
 
 		$this->db->trans_start();
@@ -390,7 +405,7 @@ class Career_lowongan extends Admin
 		$ok = ($rid > 0) && $this->db->trans_status();
 
 		if (!$ok) {
-			return $this->_json_deny('Gagal menambah persyaratan.');
+			return $this->_json_deny('Gagal menambah persyaratan.', 200);
 		}
 		career_audit('create_lowongan_requirement', 'job_posting_requirement', $rid, [
 			'id_job_posting' => (int) $id_job_posting,
@@ -414,15 +429,15 @@ class Career_lowongan extends Admin
 			return $this->_json_deny('Persyaratan tidak ditemukan.');
 		}
 
-		list($req, $err) = $this->_requirement_payload();
+		list($req, $err, $field) = $this->_requirement_payload();
 		if ($req === NULL) {
-			return $this->_json_deny($err);
+			return $this->_json_deny($err, 200, $field);
 		}
 		// D12 — data input tdk berubah setelah dipakai:
 		if ($this->model_career_lowongan->requirement_dipakai($id_requirement)) {
 			if ($req['input_type'] !== $old->input_type
 				|| $req['requirement_type'] !== $old->requirement_type) {
-				return $this->_json_deny('Tipe isian/wajib/ops terkunci karena sudah dipakai lamaran — ubah nama, format, ukuran, atau urutan saja.');
+				return $this->_json_deny('Tipe isian/wajib/ops terkunci karena sudah dipakai lamaran — ubah nama, format, ukuran, atau urutan saja.', 200);
 			}
 		}
 		// HIGH #6: display_order DIPERTAHANKAN — payload ubah tidak mengirim urutan.
@@ -435,7 +450,7 @@ class Career_lowongan extends Admin
 		$ok = ($ok) && $this->db->trans_status();
 
 		if (!$ok) {
-			return $this->_json_deny('Gagal menyimpan persyaratan.');
+			return $this->_json_deny('Gagal menyimpan persyaratan.', 200);
 		}
 		career_audit('update_lowongan_requirement', 'job_posting_requirement', (int) $id_requirement, [
 			'id_job_posting' => (int) $old->id_job_posting,
@@ -549,18 +564,24 @@ class Career_lowongan extends Admin
 
 		$old = $this->model_career_lowongan->find_lowongan($id);
 		if (!$old) {
-			return $this->_json_done(false, (int) $id, 'Lowongan tidak ditemukan.');
+			return $this->_json_done(false, (int) $id, NULL, 'Lowongan tidak ditemukan.');
+		}
+
+		if ($this->model_career_lowongan->ada_guru_link((int) $id)) {
+			// Lamaran di lowongan ini ada yang dikonversi guru — guru_link
+			// RESTRICT: hapus dulu lewat modul guru bila memang perlu.
+			return $this->_json_done(false, (int) $id, NULL,
+				'Lowongan punya lamaran yang sudah dikonversi menjadi guru — tidak bisa dihapus.');
 		}
 
 		if ($this->model_career_lowongan->delete_lowongan($id)) {
 			career_audit('delete_lowongan', 'career_job_posting', (int) $id, [
 				'title' => $old->title,
 			]);
-			return $this->_json_done(true, (int) $id, 'Lowongan dihapus.');
+			return $this->_json_done(true, (int) $id, NULL, 'Lowongan dihapus.');
 		}
-		// D12 + FK RESTRICT: lowongan ada lamaran → tutup saja
-		return $this->_json_done(false, (int) $id,
-			'Lowongan sudah memiliki lamaran dan tidak boleh dihapus — ubah status jadi tutup / unpublikasi.');
+		return $this->_json_done(false, (int) $id, NULL,
+			'Gagal menghapus lowongan.');
 	}
 
 	/* ------------------------------------------------------------ */
@@ -655,18 +676,22 @@ class Career_lowongan extends Admin
 			if ($input === 'select') {
 				return 'Baris persyaratan ' . ($i + 1) . ': Tipe "select" belum didukung (opsi pilihan belum ada di skema) — gunakan teks untuk sekarang.';
 			}
-			if (!in_array($input, array('document', 'text', 'number'), TRUE)) {
+			if (!in_array($input, array('document', 'file', 'text', 'number'), TRUE)) {
 				return 'Baris persyaratan ' . ($i + 1) . ': tipe isian tidak sah.';
 			}
 
 			$allowed = NULL;
 			$max_kb  = NULL;
-			if ($input === 'document') {
+			if ($input === 'document' || $input === 'file') {
 				$fmt = career_file_formats_valid(isset($fmts[$i]) ? $fmts[$i] : '');
-				if ($fmt === FALSE || count($fmt) === 0) {
+				if ($fmt === FALSE) {
+					return 'Baris persyaratan ' . ($i + 1) . ': format berkas tidak sah (harus: pdf,jpg,jpeg,png,doc,docx).';
+				}
+				// document: format wajib. file: kosong = unggah bebas (opsional).
+				if ($input === 'document' && count($fmt) === 0) {
 					return 'Baris persyaratan ' . ($i + 1) . ': format berkas tidak sah / kosong.';
 				}
-				$allowed = implode(',', $fmt);
+				$allowed = count($fmt) > 0 ? implode(',', $fmt) : NULL;
 				$max_kb = isset($kbs[$i]) && $kbs[$i] !== '' ? (int) $kbs[$i] : NULL;
 				if ($max_kb !== NULL && ($max_kb < 1 || $max_kb > 5120)) {
 					return 'Baris ' . ($i + 1) . ': max_file_size_kb harus 1..5120 KB.';
@@ -717,12 +742,13 @@ class Career_lowongan extends Admin
 		]));
 	}
 
-	private function _json_deny($message, $status = 403)
+	private function _json_deny($message, $status = 403, $field = NULL)
 	{
 		$this->output->set_status_header($status);
 		$this->output->set_content_type('application/json')->set_output(json_encode([
 			'success' => false,
 			'message' => $message,
+			'field'   => $field,
 		]));
 	}
 }

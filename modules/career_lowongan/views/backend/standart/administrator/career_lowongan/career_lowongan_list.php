@@ -44,14 +44,15 @@
                <div class="labs-table-wrap">
                   <div class="labs-table-scroll">
                      <table class="labs-table">
+<?php $sort_base = site_url('administrator/career_lowongan') . ($base_query !== '' ? '?' . $base_query : ''); ?>
                         <thead>
                            <tr>
-                              <th width="55">ID</th>
-                              <th>Judul</th>
-                              <th width="15%">Pendidikan</th>
-                              <th width="15%">Periode</th>
-                              <th width="10%">Status</th>
-                              <th width="10%">Lamaran</th>
+                              <th width="55"><?= career_sort_link('No.', 'id', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th><?= career_sort_link('Judul', 'judul', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th width="15%"><?= career_sort_link('Pendidikan', 'pendidikan', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th width="15%"><?= career_sort_link('Periode', 'periode', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th width="10%"><?= career_sort_link('Status', 'status', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th width="10%"><?= career_sort_link('Lamaran', 'lamaran', $sort_col, $sort_dir, $sort_base); ?></th>
                               <th width="160">Aksi</th>
                            </tr>
                         </thead>
@@ -85,9 +86,9 @@
                                  <?php is_allowed('career_lowongan_update', function() use ($l){ ?>
                                     <a href="<?= site_url('administrator/career_lowongan/edit/' . $l->id_job_posting); ?>" class="labs-btn labs-btn--default labs-btn--xs"><i class="fa fa-edit"></i> Ubah</a>
                                  <?php }) ?>
-                                 <?php if (!$l->punya_lamaran){ is_allowed('career_lowongan_delete', function() use ($l){ ?>
+                                 <?php is_allowed('career_lowongan_delete', function() use ($l){ ?>
                                     <a href="javascript:void(0);" data-href="<?= site_url('administrator/career_lowongan/delete/' . $l->id_job_posting); ?>" class="labs-btn labs-btn--danger labs-btn--xs remove-data"><i class="fa fa-close"></i> Hapus</a>
-                                 <?php }); } ?>
+                                 <?php }) ?>
                                  </div>
                               </td>
                            </tr>
@@ -102,6 +103,29 @@
                <div class="labs-mt-4"><?= $pagination; ?></div>
                <span style="display:none" id="csrf_holder"><?= $csrf_field; ?></span>
 
+<!-- Modal konfirmasi hapus lowongan (lamaran kandidat di lowongan ini ikut terhapus) -->
+<div class="modal fade labs-modal" id="modal-konfirmasi-hapus-lowongan" tabindex="-1" role="dialog">
+   <div class="modal-dialog" role="document">
+      <div class="modal-content">
+         <div class="modal-header">
+            <h4 class="modal-title"><i class="fa fa-trash"></i> Hapus Lowongan</h4>
+            <button type="button" class="close" data-dismiss="modal">&times;</button>
+         </div>
+         <div class="modal-body">
+            <p id="hapus-lowongan-judul"></p>
+            <p style="margin-bottom:0;"><strong>Aksi ini tidak bisa dibatalkan.</strong>
+               Jika dihapus maka data lamaran kandidat pada pekerjaan ini juga akan dihapuskan.</p>
+         </div>
+         <div class="modal-footer">
+            <button type="button" class="labs-btn labs-btn--default" data-dismiss="modal">Batal</button>
+            <button type="button" id="btn-hapus-lowongan-yakin" class="labs-btn labs-btn--danger">
+               <i class="fa fa-trash"></i> Ya, Hapus Permanen
+            </button>
+         </div>
+      </div>
+   </div>
+</div>
+
             </div>
          </div>
       </div>
@@ -111,15 +135,29 @@
 $(document).ready(function(){
    var CSRF = $('#csrf_holder input[name="career_csrf"]').val();
 
-   // Hapus lowongan — konfirmasi + POST + CSRF (bukan GET).
+   var hapusUrl = null;
+
+   // Hapus lowongan — modal konfirmasi (lamaran kandidat ikut terhapus) + POST + CSRF (bukan GET).
    $('#tbody_career_lowongan').on('click', '.remove-data', function(){
-      var url = $(this).data('href');
-      if (!confirm('Hapus lowongan ini?')) { return false; }
-      $.post(url, { career_csrf: CSRF },
+      hapusUrl = $(this).data('href');
+      $('#hapus-lowongan-judul').html('Hapus lowongan <strong>' + $(this).closest('tr').find('td:eq(1)').text() + '</strong>?');
+      $('#modal-konfirmasi-hapus-lowongan').modal('show');
+      return false;
+   });
+
+   $('#btn-hapus-lowongan-yakin').on('click', function(){
+      if (!hapusUrl) { return; }
+      var $btn = $(this);
+      $btn.prop('disabled', true);
+      $.post(hapusUrl, { career_csrf: CSRF },
          function(res){
             if (res.success) { window.location.href = BASE_URL + 'administrator/career_lowongan'; }
-            else { alert(res.message || 'Gagal menghapus.'); }
-         }, 'json').fail(function(){ alert('Ditolak (403).'); });
+            else {
+               $('#modal-konfirmasi-hapus-lowongan').modal('hide');
+               alert(res.message || 'Gagal menghapus.');
+            }
+         }, 'json').fail(function(){ alert('Ditolak (403).'); })
+         .always(function(){ $btn.prop('disabled', false); });
       return false;
    });
 });
