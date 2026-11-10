@@ -103,6 +103,77 @@ class Career_kandidat extends Admin
 	}
 
 	/**
+	 * Edit kandidat: POST administrator/career_kandidat/edit/<id_candidate>
+	 * — perm career_candidate_edit. Field: email, full_name, phone,
+	 * is_active. Menonaktifkan kandidat aktif mematikan sesi lama
+	 * (token_version +1 di model). TANPA menyentuh password (pakai aksi
+	 * reset password terpisah).
+	 */
+	public function edit($id_candidate = NULL)
+	{
+		if ($this->input->method() !== 'post') {
+			return $this->_json_deny('Method harus POST.');
+		}
+		if ( ! career_csrf_ok()) {
+			return $this->_json_deny('Sesi tidak sah (CSRF). Muat ulang halaman.');
+		}
+		if ( ! $this->is_allowed('career_candidate_edit', false)) {
+			return $this->_json_deny('Forbidden');
+		}
+
+		$id = (int) $id_candidate;
+		if ($id < 1) return $this->_json_deny('Kandidat tidak ditemukan.', 404);
+
+		list($ok, $buah) = $this->model_career_kandidat->ubah(
+			$id,
+			$this->input->post('email'),
+			$this->input->post('full_name'),
+			$this->input->post('phone'),
+			$this->input->post('is_active')
+		);
+		if ( ! $ok) {
+			list($kode, $teks) = $this->_pecah($buah);
+			return $this->_json_deny($teks, $kode);
+		}
+
+		career_audit('edit_kandidat', 'career_candidates', $id);
+		return $this->_json_done('Perubahan kandidat tersimpan.');
+	}
+
+	/**
+	 * Hapus kandidat: POST administrator/career_kandidat/delete/<id_candidate>
+	 * — perm career_candidate_delete. Lamaran kandidat ikut dihapus
+	 * (cascade: career_applications → anak2 FK CASCADE; profil/items/notif
+	 * ikut CASCADE at kandidat). Ditelah jika sudah dikonversi guru
+	 * (career_guru_link). Konfirmasi lewat modal di view. Audit catat id
+	 * walau baris hilang.
+	 */
+	public function delete($id_candidate = NULL)
+	{
+		if ($this->input->method() !== 'post') {
+			return $this->_json_deny('Method harus POST (hapus tidak lewat GET).');
+		}
+		if ( ! career_csrf_ok()) {
+			return $this->_json_deny('Sesi tidak sah (CSRF). Muat ulang halaman.');
+		}
+		if ( ! $this->is_allowed('career_candidate_delete', false)) {
+			return $this->_json_deny('Forbidden');
+		}
+
+		$id = (int) $id_candidate;
+		if ($id < 1) return $this->_json_deny('Kandidat tidak ditemukan.', 404);
+
+		list($ok, $buah) = $this->model_career_kandidat->hapus($id);
+		if (!$ok) {
+			list($kode, $teks) = $this->_pecah($buah);
+			return $this->_json_deny($teks, $kode);
+		}
+
+		career_audit('hapus_kandidat', 'career_candidates', $id);
+		return $this->_json_done('Kandidat dihapus.');
+	}
+
+	/**
 	 * Reset password (D2, 6B.1): POST administrator/career_kandidat/
 	 * reset_password/<id_candidate>. Password dibuat server (acak >=12,
 	 * tanpa karakter ambigu), bcrypt, token_version+1 → sesi/API lama

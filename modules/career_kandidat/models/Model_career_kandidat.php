@@ -153,6 +153,132 @@ class Model_career_kandidat extends CI_Model
 		return array(TRUE, array('password' => $sandi, 'id_candidate' => $id));
 	}
 
+	/**
+	 * Edit kandidat (perm career_candidate_edit): email, nama, telepon,
+	 * status aktif. Validasi input sama dengan tambah(); dup email dicek
+	 * kecuali milik kandidat ini sendiri (UNIQ tetap diantisipasi, err 1062).
+	 * Menonaktifkan kandidat aktif → token_version +1 DALAM UPDATE YANG SAMA
+	 * (sesi/API lama mati), mengikuti pola reset_password.
+	 * return array(bool, payload) — gagal: 'kode|pesan', sukses: TRUE.
+	 */
+	public function ubah($id_candidate, $email, $nama, $telepon, $is_active)
+	{
+		$kandidat = $this->cari($id_candidate);
+		if (!$kandidat) {
+			return array(FALSE, '404|Kandidat tidak ditemukan.');
+		}
+
+		$email    = trim((string) $email);
+		$nama     = trim((string) $nama);
+		$telepon  = trim((string) $telepon);
+		$is_active = ((int) $is_active === 1) ? 1 : 0;
+
+		if ($email === '' OR $nama === '') {
+			return array(FALSE, '422|Email dan nama wajib diisi.');
+		}
+		if ( ! filter_var($email, FILTER_VALIDATE_EMAIL) OR strlen($email) > 190) {
+			return array(FALSE, '422|Email tidak sah (maksimum 190 karakter).');
+		}
+		if (career_panjang($nama) > 150 OR career_ada_emoji($nama)) {
+			return array(FALSE, '422|Nama maksimum 150 karakter dan tidak boleh berisi emoji.');
+		}
+		if ($telepon !== '' AND ! preg_match('/^[0-9+\-\(\) ]{5,30}$/', $telepon)) {
+			return array(FALSE, '422|Nomor telepon tidak sah (5-30 karakter, angka/+-() spasi).');
+		}
+
+		$ada = $this->db->where('email', $email)
+			->where('id_candidate !=', (int) $id_candidate)
+			->count_all_results('career_candidates');
+		if ($ada > 0) {
+			return array(FALSE, '409|Email sudah terdaftar.');
+		}
+
+		$this->db->trans_begin();
+		$this->db->where('id_candidate', (int) $id_candidate)
+			->set('email', $email)
+			->set('full_name', $nama)
+			->set('is_active', $is_active);
+		// Nonaktif kandidat aktif: sesi/API lama langsung mati (pola 6B.1).
+		if ((int) $kandidat->is_active === 1 AND $is_active === 0) {
+			$this->db->set('token_version', 'token_version + 1', FALSE);
+		}
+		$this->db->update('career_candidates');
+		$err = (int) $this->db->error()['code'];
+
+		// Telepon: profil bisa belum ada — update atau buat.
+		$ada_profil = (int) $this->db->where('id_candidate', (int) $id_candidate)
+			->count_all_results('career_candidate_profiles');
+		if ($ada_profil > 0) {
+			$this->db->where('id_candidate', (int) $id_candidate)
+				->update('career_candidate_profiles', array(
+					'phone' => $telepon !== '' ? $telepon : NULL,
+				));
+		} else {
+			$this->db->insert('career_candidate_profiles', array(
+				'id_candidate' => (int) $id_candidate,
+				'phone'        => $telepon !== '' ? $telepon : NULL,
+			));
+		}
+
+		if ($this->db->trans_status() === FALSE OR $err === 1062) {
+			$this->db->trans_rollback();
+			if ($err === 1062) {
+				return array(FALSE, '409|Email sudah terdaftar.');
+			}
+			return array(FALSE, '500|Gagal menyimpan perubahan kandidat.');
+		}
+		$this->db->trans_commit();
+		return array(TRUE, TRUE);
+	}
+
+	/**
+	 * Hapus kandidat (perm career_candidate_delete) + seluruh data
+	 * lamarannya (keputusan user 2026-11-10: tombol hapus selalu aktif,
+	 * lamaran ikut dihapus — keputusan lama "jejak karier utuh" diganti).
+	 * Cascade DB: career_applications dihapus dulu (anak: documents
+	 * profile_snapshots requirements stages + evaluation_scores/
+	 * selection_schedules ikut CASCADE); setelah itu kandidat (profil,
+	 * candidate_items, notifications ikut CASCADE).
+	 * KANDIDAT YANG SUDAH DIKONVERSI GURU (career_guru_link, FK RESTRICT
+	 * ke lamaran dan kandidat) DITOLAK — data guru aktif menautkannya.
+	 * return array(bool, payload) — gagal: 'kode|pesan', sukses: TRUE.
+	 */
+	public function hapus($id_candidate)
+	{
+		$id = (int) $id_candidate;
+		$kandidat = $this->cari($id);
+		if (!$kandidat) {
+			return array(FALSE, '404|Kandidat tidak ditemukan.');
+		}
+
+		$ada_guru_link = (int) $this->db->where('id_candidate', $id)
+			->count_all_results('career_guru_link');
+		if ($ada_guru_link > 0) {
+			return array(FALSE, '409|Kandidat sudah dikonversi menjadi guru — '
+				. 'data guru aktif menautkannya (career_guru_link); hapus lewat '
+				. 'modul guru bila perlu.');
+		}
+
+		$lamaran = (int) $this->db->where('id_candidate', $id)
+			->count_all_results('career_applications');
+
+		$this->db->trans_begin();
+		// Anak career_applications semuanya FK ON DELETE CASCADE, jadi cukup hapus induk.
+		if ($lamaran > 0) {
+			$this->db->where('id_candidate', $id)
+				->delete('career_applications');
+		}
+		$this->db->where('id_candidate', $id)
+			->delete('career_candidates');
+		if ($this->db->trans_status() === FALSE
+			OR $this->db->affected_rows() < 1) {
+			$this->db->trans_rollback();
+			return array(FALSE, '500|Gagal menghapus kandidat.');
+		}
+		$this->db->trans_commit();
+		return array(TRUE, TRUE);
+	}
+
 	/** Hemat: kandidat yang belum pernah lamar tetap muncul (P3). */
 	public function cari($id_candidate)
 	{

@@ -169,8 +169,22 @@ function career_kandidat_inisial($nama)
 								<td>
 									<div class="labs-row-actions">
 										<button type="button"
+											class="btn btn-sm btn-outline-primary kandidat-edit"
+											data-id="<?php echo (int) $k->id_candidate; ?>"
+											data-email="<?php echo html_escape($k->email); ?>"
+											data-nama="<?php echo html_escape($k->full_name); ?>"
+											data-telepon="<?php echo html_escape($k->phone !== NULL ? $k->phone : ''); ?>"
+											data-aktif="<?php echo (int) $k->is_active; ?>">Edit
+										</button>
+										<button type="button"
 											class="btn btn-sm btn-outline-warning kandidat-reset"
 											data-url="<?php echo site_url('administrator/career_kandidat/reset_password/' . (int) $k->id_candidate); ?>">Reset password
+										</button>
+										<button type="button"
+											class="btn btn-sm btn-outline-danger kandidat-hapus"
+											data-url="<?php echo site_url('administrator/career_kandidat/delete/' . (int) $k->id_candidate); ?>"
+											data-nama="<?php echo html_escape($k->full_name); ?>"
+											data-lamaran="<?php echo (int) $k->jumlah_lamaran; ?>">Hapus
 										</button>
 									</div>
 								</td>
@@ -231,6 +245,50 @@ function career_kandidat_inisial($nama)
 	</div>
 </div>
 
+<!-- Modal edit kandidat -->
+<div class="modal fade labs-modal" id="modal-edit-kandidat" tabindex="-1" role="dialog">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title"><i class="fa fa-edit"></i> Edit Kandidat</h4>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-group">
+					<label for="edit-email">Email <span class="text-danger">*</span></label>
+					<input type="email" id="edit-email" class="form-control" maxlength="190" autocomplete="off">
+				</div>
+				<div class="form-group">
+					<label for="edit-nama">Nama lengkap <span class="text-danger">*</span></label>
+					<input type="text" id="edit-nama" class="form-control" maxlength="150" autocomplete="off">
+				</div>
+				<div class="form-group">
+					<label for="edit-telepon">Telepon (opsional)</label>
+					<input type="text" id="edit-telepon" class="form-control" maxlength="30"
+						placeholder="Contoh: 0812xxxxxxx" autocomplete="off">
+				</div>
+				<div class="form-group" style="margin-bottom:0;">
+					<label for="edit-aktif">Status akun</label>
+					<select id="edit-aktif" class="form-control">
+						<option value="1">Aktif — bisa login</option>
+						<option value="0">Nonaktif — tidak bisa login</option>
+					</select>
+					<p class="help-block" style="margin-top:6px;">
+						Menonaktifkan kandidat yang sedang aktif akan langsung mengakhiri
+						sesi/aplikasi kandidat tersebut.
+					</p>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="labs-btn labs-btn--default" data-dismiss="modal">Batal</button>
+				<button type="button" id="btn-simpan-edit" class="labs-btn labs-btn--primary">
+					<i class="fa fa-save"></i> Simpan Perubahan
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
 <!-- Modal hasil (tambah / reset): password acak server ditampilkan SEKALI di sini;
 	tidak tersimpan di halaman/log/audit. Tutup modal = password tak tampil lagi. -->
 <div class="modal fade labs-modal" id="modal-reset-hasil" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
@@ -256,6 +314,33 @@ function career_kandidat_inisial($nama)
 				</button>
 				<button type="button" id="btn-modal-tutup" class="labs-btn labs-btn--primary labs-btn--sm">
 					Sudah dicatat &mdash; muat ulang
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Modal konfirmasi hapus kandidat (lamaran ikut terhapus via cascade DB) -->
+<div class="modal fade labs-modal" id="modal-konfirmasi-hapus" tabindex="-1" role="dialog">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title"><i class="fa fa-trash"></i> Hapus Kandidat</h4>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<div class="modal-body">
+				<p>Hapus kandidat <strong id="hapus-kandidat-nama"></strong>
+					secara <strong>PERMANEN</strong>? Aksi ini tidak bisa dibatalkan.</p>
+				<p id="hapus-peringatan-lamaran" class="text-danger" style="margin-bottom:0;">
+					Kandidat ini punya <strong id="hapus-jumlah-lamaran">0</strong> lamaran —
+					<strong>semua data lamaran</strong> (akun, dokumen, tahapan seleksi, jadwal,
+					penilaian) ikut dihapus bersama kandidat ini.
+				</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="labs-btn labs-btn--default" data-dismiss="modal">Batal</button>
+				<button type="button" id="btn-hapus-yakin" class="labs-btn labs-btn--danger">
+					<i class="fa fa-trash"></i> Ya, Hapus Permanen
 				</button>
 			</div>
 		</div>
@@ -325,6 +410,103 @@ document.addEventListener('DOMContentLoaded', function () {
 				btn.disabled = false;
 				btn.textContent = 'Reset password';
 			});
+		});
+	});
+
+	// ---- Aksi edit kandidat ----
+	var modalEdit = document.getElementById('modal-edit-kandidat');
+	var editId = null;
+	document.querySelectorAll('.kandidat-edit').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			editId = btn.getAttribute('data-id');
+			document.getElementById('edit-email').value = btn.getAttribute('data-email');
+			document.getElementById('edit-nama').value = btn.getAttribute('data-nama');
+			document.getElementById('edit-telepon').value = btn.getAttribute('data-telepon');
+			document.getElementById('edit-aktif').value = btn.getAttribute('data-aktif');
+			$('#modal-edit-kandidat').modal('show');
+		});
+	});
+
+	var btnSimpanEdit = document.getElementById('btn-simpan-edit');
+	if (btnSimpanEdit) btnSimpanEdit.addEventListener('click', function () {
+		var email   = document.getElementById('edit-email').value.trim();
+		var nama    = document.getElementById('edit-nama').value.trim();
+		var telepon = document.getElementById('edit-telepon').value.trim();
+		var aktif   = document.getElementById('edit-aktif').value;
+		if (email === '' || nama === '') {
+			window.alert('Email dan nama wajib diisi.');
+			return;
+		}
+		var fd = new FormData();
+		fd.append('career_csrf', csrfToken());
+		fd.append('email', email);
+		fd.append('full_name', nama);
+		fd.append('phone', telepon);
+		fd.append('is_active', aktif);
+		btnSimpanEdit.disabled = true;
+		btnSimpanEdit.textContent = 'Menyimpan…';
+		fetch('<?php echo site_url('administrator/career_kandidat/edit/'); ?>' + editId, {
+			method: 'POST',
+			body: fd,
+			credentials: 'same-origin'
+		}).then(function (r) {
+			return r.json().then(function (j) { return j; });
+		})
+		.then(function (json) {
+			if (json && json.success) {
+				$('#modal-edit-kandidat').modal('hide');
+				window.location.reload();
+			} else {
+				window.alert((json && json.message) ? json.message : 'Gagal menyimpan perubahan.');
+			}
+		})
+		.catch(function () { window.alert('Gagal — koneksi.'); })
+		.finally(function () {
+			btnSimpanEdit.disabled = false;
+			btnSimpanEdit.innerHTML = '<i class="fa fa-save"></i> Simpan Perubahan';
+		});
+	});
+
+	// ---- Aksi hapus kandidat (modal konfirmasi; lamaran ikut dihapus) ----
+	var hapusUrl = null;
+	var hapusBtnTd = null;
+	document.querySelectorAll('.kandidat-hapus').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			hapusUrl = btn.getAttribute('data-url');
+			hapusBtnTd = btn;
+			document.getElementById('hapus-kandidat-nama').textContent = btn.getAttribute('data-nama');
+			var n = parseInt(btn.getAttribute('data-lamaran'), 10) || 0;
+			document.getElementById('hapus-peringatan-lamaran').style.display = (n > 0) ? '' : 'none';
+			document.getElementById('hapus-jumlah-lamaran').textContent = n;
+			$('#modal-konfirmasi-hapus').modal('show');
+		});
+	});
+
+	var btnHapusYakin = document.getElementById('btn-hapus-yakin');
+	if (btnHapusYakin) btnHapusYakin.addEventListener('click', function () {
+		var fd = new FormData();
+		fd.append('career_csrf', csrfToken());
+		btnHapusYakin.disabled = true;
+		btnHapusYakin.textContent = 'Memproses…';
+		fetch(hapusUrl, {
+			method: 'POST',
+			body: fd,
+			credentials: 'same-origin'
+		}).then(function (r) {
+			return r.json().then(function (j) { return j; });
+		})
+		.then(function (json) {
+			if (json && json.success) {
+				window.location.reload();
+			} else {
+				$('#modal-konfirmasi-hapus').modal('hide');
+				window.alert((json && json.message) ? json.message : 'Gagal menghapus kandidat.');
+			}
+		})
+		.catch(function () { window.alert('Gagal — koneksi.'); })
+		.finally(function () {
+			btnHapusYakin.disabled = false;
+			btnHapusYakin.innerHTML = '<i class="fa fa-trash"></i> Ya, Hapus Permanen';
 		});
 	});
 
