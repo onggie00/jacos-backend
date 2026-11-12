@@ -39,6 +39,29 @@
    .badge.bg-yellow { background: #f39c12; }
    .badge.bg-red    { background: #dd4b39; }
    .badge.bg-grey, .badge.bg-gray { background: #6c757d; }
+   /* Modal detail bertab */
+   .modal-detail-siswa .nav-tabs { margin: 0; padding: 0 10px; border-bottom: 1px solid #ddd; background: #fafafa; }
+   .modal-detail-siswa .nav-tabs > li > a { font-weight: 600; color: #555; border-radius: 4px 4px 0 0; }
+   .modal-detail-siswa .nav-tabs > li.active > a { border-top: 2px solid #3c8dbc; font-weight: 700; }
+   .modal-detail-siswa .tab-content { padding: 15px 5px 5px 5px; }
+   .modal-detail-siswa .table-detail { margin-bottom: 0; }
+   .modal-detail-siswa .table-detail th { width: 18%; }
+   .modal-detail-siswa .foto-kosong { border: 1px dashed #ccc; padding: 28px 0; border-radius: 4px; color: #bbb; }
+   /* Responsive */
+   @media (max-width: 767px) {
+     .modal-detail-siswa .modal-dialog { width: 96%; margin: 8px auto; }
+     .modal-detail-siswa .modal-body { max-height: 72vh; overflow-y: auto; }
+     .modal-detail-siswa .nav-tabs > li > a { padding: 8px 6px; font-size: 12px; }
+     .modal-detail-siswa .table-detail th, .modal-detail-siswa .table-detail td { display: block; width: 100% !important; }
+     .modal-detail-siswa .table-detail th { border-bottom: 0; padding-bottom: 2px; }
+     .modal-detail-siswa .table-detail td { border-top: 0; padding-top: 2px; }
+     #form_filter, #form_filter_gelombang { display: block; }
+     #form_filter .form-group, #form_filter_gelombang .form-group { display: block; width: 100%; margin: 0 0 8px 0 !important; }
+     #form_filter .form-group .form-control, #form_filter_gelombang .form-group .form-control { width: 100%; }
+     .info-box-custom { min-height: 56px; }
+     .info-box-custom .info-value { font-size: 18px; }
+     .chart-psb-header .box-title { font-size: 14px; white-space: normal; line-height: 1.3; padding-right: 60px; }
+   }
 </style>
 <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.bootstrap.min.css">
 <link rel="stylesheet" href="<?= BASE_ASSET; ?>admin-lte/plugins/morris/morris.css">
@@ -241,6 +264,13 @@
       <div class="box box-info" style="border-top: 3px solid #f39c12; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-radius: 4px;">
         <div class="box-header with-border" style="background: #f39c12; color: #fff;">
           <h3 class="box-title" style="color: #fff; font-weight: 600;"><i class="fa fa-table"></i> Detail Pendaftar</h3>
+          <div style="float:right; margin: 2px 15px 0 0;">
+            <select id="filter_status_du" class="form-control input-sm" style="display:inline-block; width:auto;">
+              <option value="">Semua Status DU</option>
+              <option value="Lunas">DU Lunas</option>
+              <option value="Belum">DU Belum</option>
+            </select>
+          </div>
           <div class="box-tools pull-right">
             <button type="button" class="btn btn-box-tool" data-widget="collapse" style="color:#fff;"><i class="fa fa-minus"></i></button>
             <button type="button" class="btn btn-box-tool" data-widget="remove" style="color:#fff;"><i class="fa fa-times"></i></button>
@@ -261,6 +291,7 @@
                 <th>Status Kelulusan</th>
                 <th>Pembayaran Pendaftaran</th>
                 <th>Pembayaran Daftar Ulang</th>
+                <th>Tgl Bayar DU</th>
                 <th>TA</th>
                 <th>Gel</th>
                 <th>Aksi</th>
@@ -349,7 +380,8 @@ $(function () {
         var parsed = JSON.parse(data);
         updateInfoBoxes('psb', parsed);
         $("#chart-psb").empty();
-        if (!parsed || !parsed.length || !parsed[0].total_siswa) {
+        //opsi B: rentang bisa berisi pembayar DU saja (pendaftar 0) — render bila salah satu angka > 0
+        if (!parsed || !parsed.length || (!parsed[0].total_siswa && !parsed[0].total_sudah_daftar_ulang)) {
           $('#chart-psb-empty').addClass('active');
         } else {
           new Morris.Bar({
@@ -447,6 +479,7 @@ $(function () {
       { data: 'status_lulus', name: 'status_lulus' },
       { data: 'status_pendaftaran', name: 'status_pendaftaran' },
       { data: 'status_daftar_ulang', name: 'status_daftar_ulang' },
+      { data: 'tgl_bayar', name: 'tgl_bayar' },
       { data: 'tahun_ajaran', name: 'tahun_ajaran' },
       { data: 'gelombang', name: 'gelombang' },
       { data: 'id_siswa', name: 'id_siswa', visible: false, searchable: false },
@@ -454,13 +487,14 @@ $(function () {
     ],
     columnDefs: [
       { targets: 0, orderable: false, className: 'text-center' },
-      { targets: [2,3,4,5,8,9,10,11,12,14], className: 'text-center' },
+      { targets: [2,3,4,5,8,9,10,11,12,13,15], className: 'text-center' },
       { targets: [4,5,6,7], className: 'text-center col-truncate' },
       { targets: '_all', className: 'dt-head-center' },
       { targets: 8,  render: function(d) { return badgeLulus(d); } },
       { targets: 9,  render: function(d) { return badgeBayar(d); } },
       { targets: 10, render: function(d) { return badgeBayar(d); } },
-      { targets: 14, render: function(d, t, row) {
+      { targets: 11, render: function(d) { return d || '-'; } },
+      { targets: 15, render: function(d, t, row) {
         var id = row.id_siswa || '';
         if (!id) return '';
         return '<button class="btn btn-xs btn-info btn-detail-siswa" data-id="' + id + '" title="Lihat Detail"><i class="fa fa-eye"></i></button>';
@@ -473,6 +507,12 @@ $(function () {
     responsive: true,
     processing: true,
     language: { url: "https://cdn.datatables.net/plug-ins/1.13.7/i18n/id.json" }
+  });
+
+  // --- Filter Status DU (kolom status_daftar_ulang) ---
+  $('#filter_status_du').on('change', function() {
+    var val = this.value || '';
+    detailTable.column(10).search(val, true, false).draw();
   });
 
   // --- Filter tanggal ---
@@ -535,11 +575,179 @@ $(function () {
     window.location.href = '<?= base_url('administrator/dashboard_psb/export_chart_psb_gelombang'); ?>?jenjang='+$('#jenjang_gelombang').val()+'&gelombang='+$('#gelombang').val()+'&tahun_ajaran='+tahun_ajaran_url;
   });
 
-  // --- Modal Detail Siswa ---
+  // --- Modal Detail Siswa (bertab) ---
+  function esc(v) { return (v === null || v === undefined) ? '' : $('<div>').text(String(v)).html(); }
+  function dash(v) { return (v === null || v === undefined || String(v) === '') ? '-' : esc(v); }
+  function fileLink(url, label) {
+    if (!url) return '-';
+    return '<a href="' + url + '" target="_blank"><i class="fa fa-download"></i> ' + label + '</a>';
+  }
+  function pairRows(rows) {
+    var html = '<table class="table table-bordered table-striped table-detail"><tbody>';
+    for (var i = 0; i < rows.length; i += 2) {
+      html += '<tr><th>' + rows[i][0] + '</th><td>' + (rows[i][1] || '-') + '</td>';
+      if (rows[i+1]) {
+        html += '<th>' + rows[i+1][0] + '</th><td>' + (rows[i+1][1] || '-') + '</td>';
+      } else {
+        html += '<th></th><td></td>';
+      }
+      html += '</tr>';
+    }
+    return html + '</tbody></table>';
+  }
+
+  function tabDiri(s, files, wil, resp) {
+    var alamat = (s.alamat ? esc(s.alamat) : '');
+    var wilParts = [];
+    if (wil && wil.kelurahan) wilParts.push(esc(wil.kelurahan));
+    if (wil && wil.kecamatan) wilParts.push(esc(wil.kecamatan));
+    if (wil && wil.kota)      wilParts.push(esc(wil.kota));
+    if (wil && wil.provinsi)  wilParts.push(esc(wil.provinsi));
+    if (wilParts.length) alamat += (alamat ? ', ' : '') + wilParts.join(', ');
+    if (s.kode_pos) alamat += (alamat ? ' ' : '') + esc(s.kode_pos);
+
+    var html = '<div class="row" style="margin-bottom: 12px;">';
+    var foto = files.foto_peserta || '';
+    html += '<div class="col-sm-3 col-xs-4 text-center">';
+    if (foto) {
+      html += '<a href="' + foto + '" target="_blank"><img src="' + foto + '" class="img-thumbnail" style="max-width: 100%; max-height: 170px;"></a>';
+      html += '<div style="font-size:11px;color:#888;margin-top:4px;">Foto Peserta</div>';
+    } else {
+      html += '<div class="foto-kosong"><i class="fa fa-user fa-2x"></i><div style="font-size:11px;">Tanpa Foto</div></div>';
+    }
+    html += '</div><div class="col-sm-9 col-xs-8">';
+    html += '<h4 style="margin: 2px 0 6px 0;"><b>' + dash(s.nama_lengkap) + '</b></h4>';
+    html += '<div style="font-size:13px;color:#555;margin-bottom:4px;">No Peserta: <b>' + dash(s.no_peserta) + '</b></div>';
+    html += '<div style="margin-bottom:4px;">' + badgeLulus(s.status_lulus) + '</div>';
+    html += '<div style="font-size:12px;color:#777;">' + dash(resp.sekolah_nama) + ' &middot; TA ' + dash(s.tahun_ajaran) + ' &middot; Gel. ' + dash(s.gelombang) + '</div>';
+    html += '</div></div>';
+
+    var peminatan = s.peminatan_ft || s.peminatan_sma || '';
+    var ppsbb = (String(s.ppsbb) === '1') ? 'Ya' : 'Tidak';
+    var rows = [
+      ['NISN', dash(s.nisn)],                          ['NIK', dash(s.nik)],
+      ['Jenis Kelamin', dash(s.jenis_kelamin)],        ['Agama', dash(s.agama)],
+      ['Tempat Lahir', dash(s.tempat_lahir)],          ['Tanggal Lahir', dash(s.tgl_lahir)],
+      ['Email', dash(s.email)],                        ['NPSN', dash(s.npsn)],
+      ['Alamat Lengkap', alamat || '-'],               ['Asal Sekolah', dash(resp.sekolah_nama)],
+      ['Sumber Informasi', dash(s.sumber_informasi)],  ['Peminatan', dash(peminatan)],
+      ['PPSBB', ppsbb],                                ['Mutasi', dash(s.is_mutasi)],
+      ['Kelas Mutasi', dash(s.kelas_mutasi)],          ['Gelombang', dash(s.gelombang)],
+      ['Akte Lahir', fileLink(files.akte_lahir, 'Lihat file')], ['Kartu Keluarga', fileLink(files.kartu_keluarga, 'Lihat file')]
+    ];
+    html += pairRows(rows);
+    return html;
+  }
+
+  function tabOrtu(s) {
+    var rows = [
+      ['Nama Ayah', dash(s.nama_ayah)],            ['Nama Ibu', dash(s.nama_ibu)],
+      ['Pekerjaan Ayah', dash(s.pekerjaan_ayah)],  ['Pekerjaan Ibu', dash(s.pekerjaan_ibu)],
+      ['No. Telp Ayah', dash(s.notelp_ayah)],      ['No. Telp Ibu', dash(s.notelp_ibu)],
+      ['Email Orang Tua', dash(s.email_ms_office_ortu)]
+    ];
+    return pairRows(rows);
+  }
+
+  function tabRapor(rapor) {
+    if (!rapor || !rapor.nilai) {
+      return '<div class="text-muted" style="padding: 20px 0; text-align:center;">Tidak ada data nilai rapor.</div>';
+    }
+    var n = rapor.nilai;
+    var mk = [
+      ['B. Inggris', 'b_inggris'], ['B. Indonesia', 'b_indonesia'],
+      ['IPA', 'ipa'], ['IPS', 'ips'], ['Matematika', 'matematika']
+    ];
+    // Ambil nilai per mapel per semester; sembunyikan mapel yang nilainya 0/kosong di SEMUA semester
+    function nilaiMapel(key, sem) { var v = n[key + (sem > 1 ? sem : '')]; return (v === null || v === undefined || v === '' || Number(v) === 0) ? null : Number(v); }
+    var mkAktif = [];
+    for (var a = 0; a < mk.length; a++) {
+      var ada = false;
+      for (var s = 1; s <= 4; s++) { if (nilaiMapel(mk[a][1], s) !== null) { ada = true; break; } }
+      if (ada) { mkAktif.push(mk[a]); }
+    }
+    if (!mkAktif.length) {
+      return '<div class="text-muted" style="padding: 20px 0; text-align:center;">Tidak ada data nilai rapor.</div>';
+    }
+    var html = '<div class="table-responsive"><table class="table table-bordered table-striped table-detail"><thead><tr>';
+    html += '<th>Semester</th>';
+    for (var m = 0; m < mkAktif.length; m++) { html += '<th class="text-center">' + esc(mkAktif[m][0]) + '</th>'; }
+    html += '<th class="text-center"><b>Rata-rata</b></th>';
+    html += '</tr></thead><tbody>';
+    var totalSemua = 0, jmlSemua = 0;
+    for (var i = 1; i <= 4; i++) {
+      html += '<tr><td><b>Semester ' + i + '</b></td>';
+      var totalSem = 0, jmlSem = 0;
+      for (var m2 = 0; m2 < mkAktif.length; m2++) {
+        var v = nilaiMapel(mkAktif[m2][1], i);
+        if (v !== null) { totalSem += v; jmlSem++; totalSemua += v; jmlSemua++; }
+        html += '<td class="text-center">' + (v === null ? '-' : esc(v)) + '</td>';
+      }
+      var rataSem = jmlSem > 0 ? (totalSem / jmlSem) : null;
+      html += '<td class="text-center"><b>' + (rataSem === null ? '-' : rataSem.toFixed(2)) + '</b></td>';
+      html += '</tr>';
+    }
+    var rataAll = jmlSemua > 0 ? (totalSemua / jmlSemua) : null;
+    html += '<tr><td><b>Rata-rata Keseluruhan</b></td>';
+    for (var c = 0; c < mkAktif.length; c++) { html += '<td></td>'; }
+    html += '<td class="text-center"><b>' + (rataAll === null ? '-' : rataAll.toFixed(2)) + '</b></td></tr>';
+    html += '</tbody></table></div>';
+    html += '<h5 style="margin-top: 14px;"><b>File Rapor</b></h5><div>';
+    for (var f = 1; f <= 4; f++) {
+      html += '<span style="margin-right: 14px; display:inline-block;">Semester ' + f + ': ' + fileLink((rapor.file_raport && rapor.file_raport[f]) || '', 'Unduh') + '</span>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function tabPrestasi(prestasi) {
+    if (!prestasi || !prestasi.length) {
+      return '<div class="text-muted" style="padding: 20px 0; text-align:center;">Tidak ada data prestasi.</div>';
+    }
+    var html = '<div class="table-responsive"><table class="table table-bordered table-striped table-detail"><thead><tr>';
+    html += '<th class="text-center">No</th><th>Nama Prestasi</th><th>Jenis Lomba</th><th class="text-center">Tahun</th><th>File</th>';
+    html += '</tr></thead><tbody>';
+    for (var i = 0; i < prestasi.length; i++) {
+      html += '<tr>';
+      html += '<td class="text-center">' + (i + 1) + '</td>';
+      html += '<td>' + dash(prestasi[i].nama_prestasi) + '</td>';
+      html += '<td>' + dash(prestasi[i].jenis_lomba) + '</td>';
+      html += '<td class="text-center">' + dash(prestasi[i].tahun) + '</td>';
+      html += '<td>' + fileLink(prestasi[i].file, 'Sertifikat') + '</td>';
+      html += '</tr>';
+    }
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  function renderDetailTabs(resp) {
+    var s = resp.data, files = resp.files || {}, rapor = resp.rapor || null;
+    var prestasi = resp.prestasi || [], wil = resp.wilayah || {};
+    var tabs = [
+      { id: 'diri',     icon: 'fa-user',        label: 'Data Diri',      html: tabDiri(s, files, wil, resp) },
+      { id: 'ortu',     icon: 'fa-users',       label: 'Data Orang Tua', html: tabOrtu(s) },
+      { id: 'rapor',    icon: 'fa-file-text-o', label: 'Nilai Rapor',    html: tabRapor(rapor) },
+      { id: 'prestasi', icon: 'fa-trophy',      label: 'Prestasi',       html: tabPrestasi(prestasi) }
+    ];
+    var html = '<ul class="nav nav-tabs" role="tablist">';
+    for (var i = 0; i < tabs.length; i++) {
+      html += '<li role="presentation"' + (i === 0 ? ' class="active"' : '') + '>';
+      html += '<a href="#mdt-' + tabs[i].id + '" role="tab" data-toggle="tab"><i class="fa ' + tabs[i].icon + '"></i> ' + tabs[i].label + '</a></li>';
+    }
+    html += '</ul><div class="tab-content">';
+    for (var j = 0; j < tabs.length; j++) {
+      html += '<div role="tabpanel" class="tab-pane' + (j === 0 ? ' active' : '') + '" id="mdt-' + tabs[j].id + '">' + tabs[j].html + '</div>';
+    }
+    html += '</div>';
+    $('#modal-detail-siswa-body').html(html);
+    $('.modal-detail-siswa .modal-title').html('<i class="fa fa-user"></i> Detail Siswa: ' + esc(s.nama_lengkap || ''));
+  }
+
   $(document).on('click', '.btn-detail-siswa', function() {
     var id = $(this).data('id');
     if (!id) return;
     $('#modal-detail-siswa-body').html('<div class="text-center text-muted" style="padding: 30px 0;"><i class="fa fa-spinner fa-spin"></i> Memuat data...</div>');
+    $('.modal-detail-siswa .modal-title').html('<i class="fa fa-user"></i> Detail Siswa');
     $('#modal-detail-siswa').modal('show');
     $.ajax({
       url: '<?= site_url('administrator/dashboard_psb/detail_siswa'); ?>',
@@ -548,47 +756,13 @@ $(function () {
       data: { id_siswa: id, jenjang: '<?= $jenjang; ?>' },
       success: function(resp) {
         if (!resp || !resp.status) {
-          $('#modal-detail-siswa-body').html('<div class="alert alert-warning">' + (resp && resp.message ? resp.message : 'Data tidak ditemukan') + '</div>');
+          $('#modal-detail-siswa-body').html('<div class="alert alert-warning" style="margin: 15px;">' + (resp && resp.message ? resp.message : 'Data tidak ditemukan') + '</div>');
           return;
         }
-        var s = resp.data;
-        var rows = [
-          ['Nama Lengkap',    s.nama_lengkap],
-          ['No Peserta',      s.no_peserta],
-          ['NISN',            s.nisn],
-          ['Jenis Kelamin',   s.jenis_kelamin],
-          ['Tempat Lahir',    s.tempat_lahir],
-          ['Tanggal Lahir',   s.tgl_lahir],
-          ['Agama',           s.agama],
-          ['Email',           s.email],
-          ['No HP Ayah',      s.notelp_ayah],
-          ['No HP Ibu',       s.notelp_ibu],
-          ['Nama Ayah',       s.nama_ayah],
-          ['Nama Ibu',        s.nama_ibu],
-          ['Alamat',          s.alamat],
-          ['Asal Sekolah',    resp.sekolah_nama],
-          ['Tahun Ajaran',    s.tahun_ajaran],
-          ['Gelombang',       s.gelombang],
-          ['Sumber Informasi',s.sumber_informasi],
-          ['Alasan Tertarik', s.alasan_tertarik],
-        ];
-        var html = '<table class="table table-bordered table-striped table-detail"><tbody>';
-        for (var i = 0; i < rows.length; i += 2) {
-          html += '<tr>';
-          html += '<th>' + rows[i][0] + '</th><td>' + (rows[i][1] || '-') + '</td>';
-          if (rows[i+1]) {
-            html += '<th>' + rows[i+1][0] + '</th><td>' + (rows[i+1][1] || '-') + '</td>';
-          } else {
-            html += '<th></th><td></td>';
-          }
-          html += '</tr>';
-        }
-        html += '</tbody></table>';
-        $('#modal-detail-siswa-body').html(html);
-        $('.modal-detail-siswa .modal-title').html('<i class="fa fa-user"></i> ' + (s.nama_lengkap || 'Detail Siswa'));
+        renderDetailTabs(resp);
       },
       error: function() {
-        $('#modal-detail-siswa-body').html('<div class="alert alert-danger">Gagal memuat data siswa.</div>');
+        $('#modal-detail-siswa-body').html('<div class="alert alert-danger" style="margin: 15px;">Gagal memuat data siswa.</div>');
       }
     });
   });
