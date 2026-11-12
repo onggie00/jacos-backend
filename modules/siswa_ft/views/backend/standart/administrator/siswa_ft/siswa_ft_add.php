@@ -179,6 +179,35 @@
                                 <b>Input Email Ms Office Ortu</b> Max Length : 255.</small>
                             </div>
                         </div>
+
+                        <div class="form-group ">
+                            <label for="password" class="col-sm-2 control-label">Password
+                                <!-- <i class="required">*</i> -->
+                            </label>
+                            <div class="col-sm-8">
+                                <input type="password" class="form-control" name="password" id="password" placeholder="Kosongkan untuk default JACOS25" value="<?= set_value('password'); ?>">
+                            </div>
+                        </div>
+                            <div class="form-group ">
+                                <label class="col-sm-2 control-label">Login App</label>
+                                <div class="col-sm-8">
+                                    <label class="checkbox-inline">
+                                        <input type="checkbox" name="is_login_app" value="1" checked> Siswa boleh login mobile app
+                                    </label>
+                                    <label class="checkbox-inline">
+                                        <input type="checkbox" name="is_login_app_ortu" value="1" checked> Ortu boleh login mobile app
+                                    </label>
+                                </div>
+                            </div>
+
+                        <div class="form-group ">
+                            <label for="password_ortu" class="col-sm-2 control-label">Password Ortu
+                                <!-- <i class="required">*</i> -->
+                            </label>
+                            <div class="col-sm-8">
+                                <input type="password" class="form-control" name="password_ortu" id="password_ortu" placeholder="Kosongkan untuk default JACOS25" value="<?= set_value('password_ortu'); ?>">
+                            </div>
+                        </div>
                                                  
                                                 <div class="form-group ">
                             <label for="nama_ibu" class="col-sm-2 control-label">Nama Ibu 

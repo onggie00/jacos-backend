@@ -11,6 +11,7 @@ class Login_v2 extends REST_Controller {
     function __construct()
     {
         parent::__construct();
+        $this->load->helper('akun_password_helper');
     }
     public function index_post()
     {
@@ -27,23 +28,23 @@ class Login_v2 extends REST_Controller {
 
         //Priorias cek email dari FT, SMA, SMP, SD
         //FT
-        $cek_email = $this->mymodel->withquery("select id_siswa_ft as id_siswa, nama_lengkap, email, email_ms_office, token, token_expired from siswa_ft where email_ms_office = ".$this->db->escape($email)." and deleted_at is null order by id_siswa_ft DESC","result");
+        $cek_email = $this->mymodel->withquery("select id_siswa_ft as id_siswa, nama_lengkap, email, email_ms_office, token, token_expired, password from siswa_ft where email_ms_office = ".$this->db->escape($email)." and deleted_at is null order by id_siswa_ft DESC","result");
         if (empty($cek_email)) {
           //SMA
-          $cek_email = $this->mymodel->withquery("select id_siswa_sma as id_siswa, nama_lengkap, email, email_ms_office, token, token_expired from siswa_sma where email_ms_office = ".$this->db->escape($email)." and deleted_at is null order by id_siswa_sma DESC","result");
+          $cek_email = $this->mymodel->withquery("select id_siswa_sma as id_siswa, nama_lengkap, email, email_ms_office, token, token_expired, password from siswa_sma where email_ms_office = ".$this->db->escape($email)." and deleted_at is null order by id_siswa_sma DESC","result");
           if (empty($cek_email)) {
             //SMP
-            $cek_email = $this->mymodel->withquery("select id_siswa_smp as id_siswa, nama_lengkap, email, email_ms_office, token, token_expired from siswa_smp where email_ms_office = ".$this->db->escape($email)." and deleted_at is null order by id_siswa_smp DESC","result");
+            $cek_email = $this->mymodel->withquery("select id_siswa_smp as id_siswa, nama_lengkap, email, email_ms_office, token, token_expired, password from siswa_smp where email_ms_office = ".$this->db->escape($email)." and deleted_at is null order by id_siswa_smp DESC","result");
             if (empty($cek_email)) {
               //SD
-              $cek_email = $this->mymodel->withquery("select id_siswa_sd as id_siswa, nama_lengkap, email, email_ms_office, token, token_expired from siswa_sd where email_ms_office = ".$this->db->escape($email)." and deleted_at is null order by id_siswa_sd DESC","result");
+              $cek_email = $this->mymodel->withquery("select id_siswa_sd as id_siswa, nama_lengkap, email, email_ms_office, token, token_expired, password from siswa_sd where email_ms_office = ".$this->db->escape($email)." and deleted_at is null order by id_siswa_sd DESC","result");
               if (empty($cek_email)) {
                 $msg = array('status' => 0, 'message'=>'Akun tidak ditemukan' ,array());
                 $status="200";
               }
               else{
                 $data = $cek_email[0];
-                $get_siswa_aktif = $this->mymodel->getbywhere("siswa_sd_aktif", "id_siswa_sd", $cek_email[0]->id_siswa, "row");
+                                $get_siswa_aktif = $this->mymodel->getbywhere("siswa_sd_aktif", "id_siswa_sd", $cek_email[0]->id_siswa, "row");
                 //insert id siswa
                 if($data->token){
                   $msg = array('status' => 0, 'message'=>'Akun sedang login pada device lain' ,array());
@@ -62,7 +63,7 @@ class Login_v2 extends REST_Controller {
             }
             else{
               $data = $cek_email[0];
-              $get_siswa_aktif = $this->mymodel->getbywhere("siswa_smp_aktif", "id_siswa_smp", $cek_email[0]->id_siswa, "row");
+                            $get_siswa_aktif = $this->mymodel->getbywhere("siswa_smp_aktif", "id_siswa_smp", $cek_email[0]->id_siswa, "row");
               //insert id siswa
               if($data->token){
                 $msg = array('status' => 0, 'message'=>'Akun sedang login pada device lain' ,array());
@@ -81,7 +82,7 @@ class Login_v2 extends REST_Controller {
           }
           else{
             $data = $cek_email[0];
-            $get_siswa_aktif = $this->mymodel->getbywhere("siswa_sma_aktif", "id_siswa_sma", $cek_email[0]->id_siswa, "row");
+                        $get_siswa_aktif = $this->mymodel->getbywhere("siswa_sma_aktif", "id_siswa_sma", $cek_email[0]->id_siswa, "row");
             //insert id siswa  
             if($data->token){
               $msg = array('status' => 0, 'message'=>'Akun sedang login pada device lain' ,array());
@@ -100,7 +101,7 @@ class Login_v2 extends REST_Controller {
         }
         else{
           $data = $cek_email[0];
-          $get_siswa_aktif = $this->mymodel->getbywhere("siswa_ft_aktif", "id_siswa_ft", $cek_email[0]->id_siswa, "row");
+                    $get_siswa_aktif = $this->mymodel->getbywhere("siswa_ft_aktif", "id_siswa_ft", $cek_email[0]->id_siswa, "row");
           //insert id siswa  
           if($data->token){
             $msg = array('status' => 0, 'message'=>'Akun sedang login pada device lain' ,array());
@@ -118,6 +119,7 @@ class Login_v2 extends REST_Controller {
         }
 
         if (!empty($data)) {
+          unset($data->password);
           $data->role="student";
           // Fase switch bahasa: default setting (best effort)
           bahasa_default_after_login(array(array('email' => $data->email_ms_office, 'role' => 'siswa', 'jenjang' => $data->jenjang)));

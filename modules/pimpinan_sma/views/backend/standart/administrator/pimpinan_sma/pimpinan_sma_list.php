@@ -26,6 +26,7 @@
                         <?php is_allowed('pimpinan_sma_add', function(){?>
                         <a class="btn btn-flat btn-success btn_add_new" id="btn_add_new" title="<?= cclang('add_new_button', [cclang('pimpinan_sma')]); ?>  (Ctrl+a)" href="<?=  site_url('administrator/pimpinan_sma/add'); ?>"><i class="fa fa-plus-square-o" ></i> <?= cclang('add_new_button', [cclang('pimpinan_sma')]); ?></a>
                         <a class="btn btn-flat btn-success btn_add_new" id="btn_add_new" title="<?= cclang('add_new_button', [cclang('pimpinan_sma')]); ?>  (Ctrl+a)" href="<?=  site_url('administrator/pimpinan_sma/add_slip_gaji'); ?>"><i class="fa fa-plus-square-o" ></i> Tambah Slip Gaji</a>
+                        <a class="btn btn-flat btn-success" title="Import Excel" data-toggle="modal" data-target="#modal_import"><i class="fa fa-file-excel-o"></i> Import Pimpinan SMA</a>
 
                         <?php }) ?>
                         <?php is_allowed('pimpinan_sma_export', function(){?>
@@ -263,6 +264,34 @@
    </div>
 </section>
 <!-- /.content -->
+
+<!-- ============ MODAL IMPORT PIMPINAN SMA =============== -->
+<div class="modal fade" id="modal_import" tabindex="-1" role="dialog" aria-labelledby="largeModal" aria-hidden="true">
+   <div class="modal-dialog">
+      <div class="modal-content">
+         <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+            <h3 class="modal-title" id="myModalLabel">Import Pimpinan SMA</h3>
+         </div>
+         <form action="<?= base_url('administrator/pimpinan_sma/import/'); ?>" method="post" enctype="multipart/form-data" class="form-horizontal">
+            <div class="modal-body">
+               <div class="form-group">
+                  <label class="control-label col-xs-3">File</label>
+                  <div class="col-xs-8">
+                     <input name="file_pimpinan" class="form-control" type="file" accept=".xls,.xlsx" required>
+                     <span>*Kolom excel: nama_lengkap, email_ms_office, password. Password kosong = default JACOS25. Email yang sudah terdaftar akan ditolak.</span>
+                  </div>
+               </div>
+            </div>
+            <div class="modal-footer">
+               <button class="btn" data-dismiss="modal" aria-hidden="true">Tutup</button>
+               <button class="btn btn-info btn_save">Simpan</button>
+            </div>
+         </form>
+      </div>
+   </div>
+</div>
+<!--END MODAL IMPORT PIMPINAN SMA-->
 
 <!-- Page script -->
 <script>

@@ -27,6 +27,7 @@ class Guru_tk extends Admin
 
 		$this->load->model('model_guru_tk');
 		$this->load->helper('guru_core/guru_core');
+		$this->load->helper('akun_password_helper');
 		$this->load->helper('text');
 		$this->lang->load('web_lang', $this->current_lang);
 	}
@@ -212,6 +213,107 @@ class Guru_tk extends Admin
 		exit;
 	}
 
+	/**
+	* Import Excel guru KB. Pola import guru_ft (PHPExcel, trans_begin/commit,
+	* duplikat email_ms_office = update). Format kolom (A..X, password terakhir):
+	* nama_lengkap, emp_code, email, email_ms_office, nik, nuptk, npp, npwp,
+	* tempat_lahir, tgl_lahir, jenis_kelamin, status_menikah, jumlah_anak,
+	* no_telp, alamat, status_kepegawaian, informasi_kepala_pimpinan,
+	* keterangan_jabatan, jam_ajar, pendidikan_terakhir, universitas, jurusan,
+	* tahun_lulus, password. satuan_pendidikan/unit/presensi_role tetap server-side.
+	*/
+	public function import()
+	{
+		$this->load->library('excel');
+		$this->db->trans_begin();
+
+		if (isset($_FILES["file_guru"]["name"])) {
+			$path = $_FILES["file_guru"]["tmp_name"];
+			$p = $_FILES["file_guru"]["name"];
+			$ext = pathinfo($p, PATHINFO_EXTENSION);
+			if ($ext != 'xlsx' && $ext != 'xls') {
+				$this->load->library("session");
+				$this->session->set_flashdata('error', 'Format harus .xlsx atau .xls');
+				redirect('administrator/guru_tk');
+			}
+			$object = PHPExcel_IOFactory::load($path);
+
+			foreach ($object->getWorksheetIterator() as $worksheet) {
+				$highestRow = $worksheet->getHighestRow();
+
+				for ($row = 2; $row <= $highestRow; $row++) {
+					$data_pendaftaran = array();
+
+					$mapping = array(
+						0 => 'nama_lengkap',
+						1 => 'emp_code',
+						2 => 'email',
+						3 => 'email_ms_office',
+						4 => 'nik',
+						5 => 'nuptk',
+						6 => 'npp',
+						7 => 'npwp',
+						8 => 'tempat_lahir',
+						9 => 'tgl_lahir',
+						10 => 'jenis_kelamin',
+						11 => 'status_menikah',
+						12 => 'jumlah_anak',
+						13 => 'no_telp',
+						14 => 'alamat',
+						15 => 'status_kepegawaian',
+						16 => 'informasi_kepala_pimpinan',
+						17 => 'keterangan_jabatan',
+						18 => 'jam_ajar',
+						19 => 'pendidikan_terakhir',
+						20 => 'universitas',
+						21 => 'jurusan',
+						22 => 'tahun_lulus',
+					);
+
+					foreach ($mapping as $col => $field) {
+						$val = $worksheet->getCellByColumnAndRow($col, $row)->getValue();
+						if (!empty($val)) {
+							$data_pendaftaran[$field] = ($field === 'nama_lengkap') ? ucwords($val) : $val;
+						}
+					}
+
+					// kolom password (kosong => default JACOS25)
+					$data_pendaftaran['password'] = jacos_hash_password($worksheet->getCellByColumnAndRow(23, $row)->getValue());
+					$data_pendaftaran["is_login_app"] = 1;
+
+					// baris kosong dilewati
+					if (empty($data_pendaftaran['nama_lengkap']) && empty($data_pendaftaran['email_ms_office'])) {
+						continue;
+					}
+
+					// duplikat email_ms_office = update data guru
+					$email_ms = (string) $worksheet->getCellByColumnAndRow(3, $row)->getValue();
+					$check = $this->mymodel->withquery("select * from guru_tk where email_ms_office = ?", 'row', array($email_ms));
+					if ($check) {
+						$insertId = $this->mymodel->update("guru_tk", $data_pendaftaran, 'email_ms_office', $email_ms);
+						$insertId = $check->id_guru;
+					} else {
+						$data_pendaftaran['login_token'] = '';
+						$insertId = $this->mymodel->insertid("guru_tk", $data_pendaftaran);
+					}
+
+					if ($insertId == 0) {
+						$this->db->trans_rollback();
+						$this->load->library("session");
+						$this->session->set_flashdata('error', 'Import guru KB gagal atas nama ' . (isset($data_pendaftaran['nama_lengkap']) ? $data_pendaftaran['nama_lengkap'] : ''));
+						redirect('administrator/guru_tk');
+					}
+				}
+			}
+			$this->db->trans_commit();
+			$this->load->library("session");
+			$this->session->set_flashdata('success', 'Import guru KB berhasil');
+			redirect('administrator/guru_tk');
+		} else {
+			redirect('administrator/guru_tk');
+		}
+	}
+
 	private function _kolom_export()
 	{
 		return [
@@ -382,8 +484,15 @@ class Guru_tk extends Admin
 
 		if ($id === null) {
 			$save_data['login_token'] = '';
+			$save_data['password'] = jacos_hash_password($this->input->post('password'));
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_guru_tk = $this->model_guru_tk->store($save_data);
 		} else {
+			// password opsional: hanya ubah bila input tidak kosong
+			if (trim((string) $this->input->post('password')) !== '') {
+				$save_data['password'] = jacos_hash_password($this->input->post('password'));
+			}
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_guru_tk = $this->model_guru_tk->change($id, $save_data);
 		}
 

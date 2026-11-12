@@ -11,6 +11,7 @@ class Login_v2 extends REST_Controller {
     function __construct()
     {
         parent::__construct();
+        $this->load->helper('akun_password_helper');
     }
     public function index_post()
     {
@@ -28,12 +29,13 @@ class Login_v2 extends REST_Controller {
         $data = $this->mymodel->withquery("select * from pegawai where email_ms_office = '".$email."'","result");
 
         if (!empty($data[0])) {
-            $token_new = md5($data[0]->email." ".date("YmdHis"));
+                        $token_new = md5($data[0]->email." ".date("YmdHis"));
             if (date("Y-m-d H:i:s", strtotime($data[0]->token_expired)) < date("Y-m-d H:i:s") || empty($data[0]->token) || $data[0]->token_expired == "0000-00-00 00:00:00") {
               $this->mymodel->update("pegawai",array("token" => $token_new, "token_expired" => date("Y-m-d H:i:s",strtotime("+3 days"))), "email_ms_office", $email );
               $data[0]->token = $token_new;
               $data[0]->token_expired=date("Y-m-d H:i:s",strtotime("+3 days"));
             }
+          unset($data[0]->password);
           $data[0]->role="employee";
           // Fase switch bahasa: default setting (best effort)
           bahasa_default_after_login(array(array('email' => $data[0]->email_ms_office, 'role' => 'pegawai')));

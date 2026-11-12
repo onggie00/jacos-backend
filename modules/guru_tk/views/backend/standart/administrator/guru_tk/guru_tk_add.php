@@ -26,6 +26,27 @@ if ( ! function_exists('guru_fields')) {
 	<?php echo form_open('', ['id' => 'form_guru_tk', 'class' => 'form-horizontal', 'enctype' => 'multipart/form-data']); ?>
 	<?php guru_fields(null, 'tk', isset($posisi) ? $posisi : []); ?>
 	<div class="row" style="margin-top: 15px;">
+		<div class="col-md-6">
+			<div class="card box">
+				<div class="box-header with-border"><b>Keamanan Akun</b></div>
+				<div class="box-body">
+					<div class="form-group">
+						<label>Password</label>
+						<input type="password" name="password" class="form-control" autocomplete="new-password" placeholder="Kosongkan untuk default JACOS25">
+					</div>
+				</div>
+     <div class="form-group ">
+         <label class="col-sm-2 control-label">Login App</label>
+         <div class="col-sm-8">
+             <label class="checkbox-inline">
+                 <input type="checkbox" name="is_login_app" value="1" checked> Boleh login mobile app
+             </label>
+         </div>
+     </div>
+			</div>
+		</div>
+	</div>
+	<div class="row" style="margin-top: 15px;">
 		<div class="col-md-12">
 			<button type="submit" class="labs-btn labs-btn--primary" id="btn-simpan-guru">
 				<i class="fa fa-save"></i> Simpan Guru TK

@@ -21,6 +21,7 @@ class Guru_sd extends Admin
 		parent::__construct();
 
 		$this->load->model('model_guru_sd');
+		$this->load->helper('akun_password_helper');
 		$this->lang->load('web_lang', $this->current_lang);
 	}
 
@@ -106,10 +107,8 @@ class Guru_sd extends Admin
 				$save_data['slip_gaji'] = $slip_gaji_name_copy;
 			}
 
-
 			$save_guru_sd = $this->model_guru_sd->change($item, $save_data);
 		}
-
 
 		if ($save_guru_sd) {
 			if ($this->input->post('save_type') == 'stay') {
@@ -194,7 +193,6 @@ class Guru_sd extends Admin
 		$this->form_validation->set_rules('universitas', 'Universitas', 'trim|max_length[200]');
 		$this->form_validation->set_rules('jurusan', 'Jurusan', 'trim|max_length[150]');
 		$this->form_validation->set_rules('tahun_lulus', 'Tahun Lulus', 'trim|integer');
-
 
 		if ($this->form_validation->run()) {
 			$guru_sd_foto_profil_uuid = $this->input->post('guru_sd_foto_profil_uuid');
@@ -283,6 +281,8 @@ class Guru_sd extends Admin
 			}
 		
 			
+			$save_data['password'] = jacos_hash_password($this->input->post('password'));
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_guru_sd = $this->model_guru_sd->store($save_data);
             
 
@@ -463,7 +463,12 @@ class Guru_sd extends Admin
 				$save_data['slip_gaji'] = $guru_sd_slip_gaji_name_copy;
 			}
 		
+			if (trim((string) $this->input->post('password')) !== '') {
+				$save_data['password'] = jacos_hash_password($this->input->post('password'));
+			}
+
 			$get_data = $this->mymodel->withquery("select * from guru_sd where id_guru = ?", "row", [$id]);
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_guru_sd = $this->model_guru_sd->change($id, $save_data);
 
 			if ($save_guru_sd) {
@@ -737,7 +742,9 @@ class Guru_sd extends Admin
 	{
 		$this->is_allowed('guru_sd_export');
 
-		$this->model_guru_sd->export('guru_sd', 'guru_sd');
+		// Export semua kolom kecuali password
+		$fields = array_diff($this->db->list_fields('guru_sd'), array('password'));
+		$this->model_guru_sd->export('guru_sd', 'guru_sd', $this->db->select(implode(', ', $fields))->from('guru_sd')->get());
 	}
 
 	/**
@@ -751,7 +758,6 @@ class Guru_sd extends Admin
 
 		$this->model_guru_sd->pdf('guru_sd', 'guru_sd');
 	}
-
 
 	public function single_pdf($id = null)
 	{
@@ -772,7 +778,9 @@ class Guru_sd extends Admin
         $result = $this->db->get($table);
        
         $data = $this->model_guru_sd->find($id);
-        $fields = $result->list_fields();
+        $fields = array_diff($result->list_fields(), array('password', 'password_ortu'));
+        unset($data->password);
+        unset($data->password_ortu);
 
         $content = $this->pdf->loadHtmlPdf('core_template/pdf/pdf_single', [
             'data' => $data,
@@ -888,6 +896,10 @@ class Guru_sd extends Admin
 					if (!empty($worksheet->getCellByColumnAndRow(20, $row)->getValue())) {
 						$data_pendaftaran["tahun_lulus"] = $worksheet->getCellByColumnAndRow(20, $row)->getValue();
 					}
+					// kolom password (kosong => default JACOS25)
+					$data_pendaftaran["password"] = jacos_hash_password($worksheet->getCellByColumnAndRow(21, $row)->getValue());
+					$data_pendaftaran["is_login_app"] = 1;
+
 					//check null
 					foreach ($data_pendaftaran as $key => $item) {
 						if(!empty($item->email_ms_office)){
@@ -1067,7 +1079,6 @@ class Guru_sd extends Admin
 	}
 	
 }
-
 
 /* End of file guru_sd.php */
 /* Location: ./application/controllers/administrator/Guru Sd.php */

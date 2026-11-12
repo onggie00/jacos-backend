@@ -6,7 +6,6 @@ define( 'SECRET_ID', '4aa8a802-af7f-41cf-b7f6-34e50fc432e4'); //backup active se
 define( 'CLIENT_SECRET', ''); // [JACOS] TODO(manual): client secret Azure AD milik Jacos — secret LabSchool dihapus //April 2028
 define( 'GRAPH_USER_SCOPES', 'user.read mail.read mail.send offline_access User.ReadWrite.All User-PasswordProfile.ReadWrite.All');
 
-
 /**
 *| --------------------------------------------------------------------------
 *| Pegawai Controller
@@ -22,6 +21,7 @@ class Pegawai extends Admin
 		parent::__construct();
 
 		$this->load->model('model_pegawai');
+		$this->load->helper('akun_password_helper');
 		$this->lang->load('web_lang', $this->current_lang);
 	}
 
@@ -107,10 +107,8 @@ class Pegawai extends Admin
 				$save_data['slip_gaji'] = $slip_gaji_name_copy;
 			}
 
-
 			$save_pegawai = $this->model_pegawai->change($item, $save_data);
 		}
-
 
 		if ($save_pegawai) {
 			if ($this->input->post('save_type') == 'stay') {
@@ -265,6 +263,8 @@ class Pegawai extends Admin
 			}
 		
 			
+			$save_data['password'] = jacos_hash_password($this->input->post('password'));
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_pegawai = $this->model_pegawai->store($save_data);
             
 
@@ -425,7 +425,12 @@ class Pegawai extends Admin
 				$save_data['slip_gaji'] = $pegawai_slip_gaji_name_copy;
 			}
 		
+			if (trim((string) $this->input->post('password')) !== '') {
+				$save_data['password'] = jacos_hash_password($this->input->post('password'));
+			}
+
 			$get_data = $this->mymodel->withquery("select * from pegawai where id_pegawai = ?","row",[$id]);
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_pegawai = $this->model_pegawai->change($id, $save_data);
 
 			if ($save_pegawai) {
@@ -699,7 +704,9 @@ class Pegawai extends Admin
 	{
 		$this->is_allowed('pegawai_export');
 
-		$this->model_pegawai->export('pegawai', 'pegawai');
+		// Export semua kolom kecuali password
+		$fields = array_diff($this->db->list_fields('pegawai'), array('password'));
+		$this->model_pegawai->export('pegawai', 'pegawai', $this->db->select(implode(', ', $fields))->from('pegawai')->get());
 	}
 
 	/**
@@ -713,7 +720,6 @@ class Pegawai extends Admin
 
 		$this->model_pegawai->pdf('pegawai', 'pegawai');
 	}
-
 
 	public function single_pdf($id = null)
 	{
@@ -734,7 +740,9 @@ class Pegawai extends Admin
         $result = $this->db->get($table);
        
         $data = $this->model_pegawai->find($id);
-        $fields = $result->list_fields();
+        $fields = array_diff($result->list_fields(), array('password', 'password_ortu'));
+        unset($data->password);
+        unset($data->password_ortu);
 
         $content = $this->pdf->loadHtmlPdf('core_template/pdf/pdf_single', [
             'data' => $data,
@@ -796,6 +804,9 @@ class Pegawai extends Admin
 						"alamat" => $worksheet->getCellByColumnAndRow(12, $row)->getValue(),
 						"status_kepegawaian" => $worksheet->getCellByColumnAndRow(13, $row)->getValue(),
 						"informasi_kepala_pimpinan" => $worksheet->getCellByColumnAndRow(14, $row)->getValue(),
+						// kolom password (kosong => default JACOS25)
+						"password" => jacos_hash_password($worksheet->getCellByColumnAndRow(15, $row)->getValue()),
+					"is_login_app" => 1,
 
 					);
 					/* print_r($data_pendaftaran);
@@ -979,7 +990,6 @@ class Pegawai extends Admin
 	}
 	
 }
-
 
 /* End of file pegawai.php */
 /* Location: ./application/controllers/administrator/Pegawai.php */

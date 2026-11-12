@@ -1,7 +1,6 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-
 /**
 *| --------------------------------------------------------------------------
 *| Pimpinan Sma Controller
@@ -17,6 +16,7 @@ class Pimpinan_sma extends Admin
 		parent::__construct();
 
 		$this->load->model('model_pimpinan_sma');
+		$this->load->helper('akun_password_helper');
 		$this->lang->load('web_lang', $this->current_lang);
 	}
 
@@ -101,10 +101,8 @@ class Pimpinan_sma extends Admin
 				$save_data['slip_gaji'] = $slip_gaji_name_copy;
 			}
 
-
 			$save_pimpinan_sma = $this->model_pimpinan_sma->change($item, $save_data);
 		}
-
 
 		if ($save_pimpinan_sma) {
 			if ($this->input->post('save_type') == 'stay') {
@@ -218,6 +216,7 @@ class Pimpinan_sma extends Admin
 				'tempat_lahir' => $this->input->post('tempat_lahir'),
 				'tgl_lahir' => $this->input->post('tgl_lahir'),
 				'presensi_role' => $this->input->post('presensi_role'),
+				'password' => jacos_hash_password($this->input->post('password')),
 			];
 
 			if (!is_dir(FCPATH . '/uploads/pimpinan_sma/')) {
@@ -259,6 +258,7 @@ class Pimpinan_sma extends Admin
 			}
 		
 			
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_pimpinan_sma = $this->model_pimpinan_sma->store($save_data);
             
 
@@ -382,6 +382,11 @@ class Pimpinan_sma extends Admin
 				'presensi_role' => $this->input->post('presensi_role'),
 			];
 
+			// Password opsional di edit — kosong berarti password lama dipertahankan.
+			if (trim((string)$this->input->post('password')) !== '') {
+				$save_data['password'] = jacos_hash_password($this->input->post('password'));
+			}
+
 			if (!is_dir(FCPATH . '/uploads/pimpinan_sma/')) {
 				mkdir(FCPATH . '/uploads/pimpinan_sma/');
 			}
@@ -421,6 +426,7 @@ class Pimpinan_sma extends Admin
 			}
 		
 			
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_pimpinan_sma = $this->model_pimpinan_sma->change($id, $save_data);
 
 			if ($save_pimpinan_sma) {
@@ -681,6 +687,78 @@ class Pimpinan_sma extends Admin
 	
 	
 	/**
+	* Import pimpinan_sma dari excel
+	*
+	* Kolom: nama_lengkap, email_ms_office, password (3 kolom pertama).
+	* Email yang sudah terdaftar ditolak. Password kosong = default JACOS25.
+	*/
+	public function import()
+	{
+		$this->is_allowed('pimpinan_sma_add');
+
+		$this->load->library('excel');
+		$this->load->library('session');
+		$this->db->trans_begin();
+
+		if (!isset($_FILES['file_pimpinan']['name'])) {
+			redirect($_SERVER['HTTP_REFERER']);
+		}
+
+		$path = $_FILES['file_pimpinan']['tmp_name'];
+		$ext = pathinfo($_FILES['file_pimpinan']['name'], PATHINFO_EXTENSION);
+		if ($ext != 'xlsx' && $ext != 'xls') {
+			$this->db->trans_rollback();
+			$this->session->set_flashdata('error', 'Format harus .xlsx atau .xls');
+			redirect($_SERVER['HTTP_REFERER']);
+		}
+
+		$object = PHPExcel_IOFactory::load($path);
+
+		foreach ($object->getWorksheetIterator() as $worksheet) {
+			$highestRow = $worksheet->getHighestRow();
+
+			for ($row = 2; $row <= $highestRow; $row++) {
+				$nama_lengkap = $worksheet->getCellByColumnAndRow(0, $row)->getValue();
+				$email_ms_office = $worksheet->getCellByColumnAndRow(1, $row)->getValue();
+				$password = $worksheet->getCellByColumnAndRow(2, $row)->getValue();
+
+				// Skip baris kosong
+				if (empty($nama_lengkap) && empty($email_ms_office)) {
+					continue;
+				}
+
+				// Email duplikat ditolak
+				$check = $this->mymodel->withquery("select id_pimpinan from pimpinan_sma where email_ms_office = ?", 'row', array($email_ms_office));
+				if ($check) {
+					$this->db->trans_rollback();
+					$this->session->set_flashdata('error', 'Import gagal: email_ms_office ' . $email_ms_office . ' sudah digunakan');
+					redirect($_SERVER['HTTP_REFERER']);
+				}
+
+				$save_data = array(
+					'nama_lengkap' => $nama_lengkap,
+					'email_ms_office' => $email_ms_office,
+					'password' => jacos_hash_password($password),
+					'is_login_app' => 1,
+					'foto_profil' => '',
+					'device_id' => '',
+				);
+
+				$insert_id = $this->mymodel->insertid('pimpinan_sma', $save_data);
+				if (!$insert_id) {
+					$this->db->trans_rollback();
+					$this->session->set_flashdata('error', 'Import pimpinan_sma gagal atas nama ' . $nama_lengkap);
+					redirect($_SERVER['HTTP_REFERER']);
+				}
+			}
+		}
+
+		$this->db->trans_commit();
+		$this->session->set_flashdata('success', 'Import pimpinan_sma berhasil');
+		redirect($_SERVER['HTTP_REFERER']);
+	}
+
+	/**
 	* Export to excel
 	*
 	* @return Files Excel .xls
@@ -689,7 +767,9 @@ class Pimpinan_sma extends Admin
 	{
 		$this->is_allowed('pimpinan_sma_export');
 
-		$this->model_pimpinan_sma->export('pimpinan_sma', 'pimpinan_sma');
+		// Kolom eksplisit — password tidak ikut di-export
+		$columns = 'id_pimpinan, nama_lengkap, nik, nuptk, npp, npwp, alamat, agama, jenis_kelamin, status_menikah, jumlah_anak, no_telp, email, id_posisi, satuan_pendidikan, unit, id_mapel, status_kepegawaian, informasi_kepala_pimpinan, emp_code, keterangan_jabatan, jam_ajar, pendidikan_terakhir, universitas, jurusan, tahun_lulus, token, token_expired, email_ms_office, foto_profil, no_kk, tempat_lahir, tgl_lahir, slip_gaji, presensi_role, device_id, deleted_at';
+		$this->model_pimpinan_sma->export('pimpinan_sma', 'pimpinan_sma', $this->db->select($columns)->get('pimpinan_sma'));
 	}
 
 	/**
@@ -703,7 +783,6 @@ class Pimpinan_sma extends Admin
 
 		$this->model_pimpinan_sma->pdf('pimpinan_sma', 'pimpinan_sma');
 	}
-
 
 	public function single_pdf($id = null)
 	{
@@ -724,7 +803,9 @@ class Pimpinan_sma extends Admin
         $result = $this->db->get($table);
        
         $data = $this->model_pimpinan_sma->find($id);
-        $fields = $result->list_fields();
+        $fields = array_diff($result->list_fields(), array('password', 'password_ortu'));
+        unset($data->password);
+        unset($data->password_ortu);
 
         $content = $this->pdf->loadHtmlPdf('core_template/pdf/pdf_single', [
             'data' => $data,
@@ -740,7 +821,6 @@ class Pimpinan_sma extends Admin
 
 	
 }
-
 
 /* End of file pimpinan_sma.php */
 /* Location: ./application/controllers/administrator/Pimpinan Sma.php */

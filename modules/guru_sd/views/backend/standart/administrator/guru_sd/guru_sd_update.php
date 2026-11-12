@@ -417,6 +417,24 @@
                             </div>
                         </div>
 
+                        <div class="form-group ">
+                            <label for="password" class="col-sm-2 control-label">Password
+                            </label>
+                            <div class="col-sm-8">
+                                <input type="password" class="form-control" name="password" id="password" placeholder="Kosongkan untuk mempertahankan password lama" autocomplete="new-password">
+                                <small class="info help-block">
+                                    <b>Input Password</b> Kosongkan untuk mempertahankan password lama.</small>
+                            </div>
+                        </div>
+                            <div class="form-group ">
+                                <label class="col-sm-2 control-label">Login App</label>
+                                <div class="col-sm-8">
+                                    <label class="checkbox-inline">
+                                        <input type="checkbox" name="is_login_app" value="1" <?= ($guru_sd->is_login_app == 1 ? 'checked' : ''); ?>> Boleh login mobile app
+                                    </label>
+                                </div>
+                            </div>
+
                         <div class="message"></div>
                         <div class="row-fluid col-md-7 container-button-bottom">
                             <button class="btn btn-flat btn-primary btn_save btn_action" id="btn_save" data-stype='stay' title="<?= cclang('save_button'); ?> (Ctrl+s)">

@@ -1,7 +1,6 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-
 /**
 *| --------------------------------------------------------------------------
 *| Siswa Sma Controller
@@ -18,6 +17,7 @@ class Siswa_sma extends Admin
 
 		$this->load->model('model_siswa_sma');
 		$this->lang->load('web_lang', $this->current_lang);
+		$this->load->helper('akun_password_helper');
 	}
 
 	/**
@@ -161,6 +161,8 @@ class Siswa_sma extends Admin
 				'provinsi' => $this->input->post('provinsi'),
 				'jenis_ppsbb' => $this->input->post('jenis_ppsbb'),
 				'ppsbb' => ($this->input->post('jenis_ppsbb')==3)?2:1,
+				'password' => jacos_hash_password($this->input->post('password')),
+				'password_ortu' => jacos_hash_password($this->input->post('password_ortu')),
 			];
 
 			if (!is_dir(FCPATH . '/uploads/siswa_sma/')) {
@@ -219,6 +221,10 @@ class Siswa_sma extends Admin
 			}
 		
 			
+						$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
+		
+			
+			$save_data['is_login_app_ortu'] = $this->input->post('is_login_app_ortu') ? 1 : 0;
 			$save_siswa_sma = $this->model_siswa_sma->store($save_data);
             
 			if ($save_siswa_sma) {
@@ -397,6 +403,16 @@ class Siswa_sma extends Admin
 				'is_show' => $this->input->post('is_show'),
 			];
 
+			// password opsional: hanya update jika input tidak kosong, kosong = pertahankan password lama
+			$pw = $this->input->post('password');
+			if ($pw !== null && $pw !== '') {
+				$save_data['password'] = jacos_hash_password($pw);
+			}
+			$pw_ortu = $this->input->post('password_ortu');
+			if ($pw_ortu !== null && $pw_ortu !== '') {
+				$save_data['password_ortu'] = jacos_hash_password($pw_ortu);
+			}
+
 			if (!is_dir(FCPATH . '/uploads/siswa_sma/')) {
 				mkdir(FCPATH . '/uploads/siswa_sma/');
 			}
@@ -476,6 +492,8 @@ class Siswa_sma extends Admin
 			if (count($update_transaksi)) {
 				$this->mymodel->update3('transaksi', $update_transaksi, array('user_email' => $old_data->email),array('no_transaksi' => 'SMA'));
 			}
+						$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
+			$save_data['is_login_app_ortu'] = $this->input->post('is_login_app_ortu') ? 1 : 0;
 			$save_siswa_sma = $this->model_siswa_sma->change($id, $save_data);
 			$new_data=$this->mymodel->withquery('select * from siswa_sma where id_siswa_sma='.$id,'row');
 			if ($save_siswa_sma) {
@@ -541,7 +559,6 @@ class Siswa_sma extends Admin
 					$this->mymodel->insertid("status_daftar_ulang_sma", $data_daftar_ulang);
 				}
 			}
-
 
 			if ($save_siswa_sma) {
 				if ($this->input->post('save_type') == 'stay') {
@@ -1276,7 +1293,6 @@ class Siswa_sma extends Admin
 		$this->model_siswa_sma->export_siswa_pdf('siswa_sma', 'siswa_sma');
 	}
 
-
 	public function single_pdf($id = null)
 	{
 		$this->is_allowed('siswa_sma_export');
@@ -1296,7 +1312,9 @@ class Siswa_sma extends Admin
         $result = $this->db->get($table);
        
         $data = $this->model_siswa_sma->find($id);
-        $fields = $result->list_fields();
+        $fields = array_diff($result->list_fields(), array('password', 'password_ortu'));
+        unset($data->password);
+        unset($data->password_ortu);
 
         $content = $this->pdf->loadHtmlPdf('core_template/pdf/pdf_single', [
             'data' => $data,
@@ -1419,6 +1437,10 @@ class Siswa_sma extends Admin
 						}
 					}
 
+					// kolom excel baru di akhir: password siswa & password ortu
+					$pw_excel = $worksheet->getCellByColumnAndRow(27, $row)->getValue();
+					$pw_ortu_excel = $worksheet->getCellByColumnAndRow(28, $row)->getValue();
+
 					$data_pendaftaran = array(
 						"nama_lengkap" => ucwords($worksheet->getCellByColumnAndRow(0, $row)->getValue()),
 						"email" => $worksheet->getCellByColumnAndRow(1, $row)->getValue(),
@@ -1456,6 +1478,10 @@ class Siswa_sma extends Admin
 						'kartu_keluarga' => '',
 						'no_transaksi' => '',
 						'va_number' => '',
+						"password" => jacos_hash_password($pw_excel),
+						"password_ortu" => jacos_hash_password($pw_ortu_excel),
+					"is_login_app" => 1, 
+					"is_login_app_ortu" => 1,
 					);
 					$nis=$worksheet->getCellByColumnAndRow(26, $row)->getValue();
 															//check null
@@ -1473,6 +1499,13 @@ class Siswa_sma extends Admin
 
 					$check=$this->mymodel->withquery("select * from siswa_sma where nama_lengkap like '%".ucwords($worksheet->getCellByColumnAndRow(0, $row)->getValue())."%'", 'row');
 					if(!empty($check)){
+						// saat update data lama, kolom excel password kosong tidak menimpa password tersimpan
+						if ($pw_excel === null || trim((string)$pw_excel) === '') {
+							unset($data_pendaftaran['password']);
+						}
+						if ($pw_ortu_excel === null || trim((string)$pw_ortu_excel) === '') {
+							unset($data_pendaftaran['password_ortu']);
+						}
 						$insertId = $this->mymodel->update("siswa_sma", $data_pendaftaran, 'id_siswa_sma', $check->id_siswa_sma);
 						$insertId = $check->id_siswa_sma;
 					}else{
@@ -1551,7 +1584,6 @@ class Siswa_sma extends Admin
 	}
 	
 }
-
 
 /* End of file siswa_sma.php */
 /* Location: ./application/controllers/administrator/Siswa Sma.php */

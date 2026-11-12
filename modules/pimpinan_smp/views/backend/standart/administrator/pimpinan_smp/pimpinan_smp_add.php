@@ -300,6 +300,24 @@
                         </div>
                                                  
                                                 <div class="form-group ">
+                            <label for="password" class="col-sm-2 control-label">Password 
+                            </label>
+                            <div class="col-sm-8">
+                                <input type="password" class="form-control" name="password" id="password" placeholder="Kosongkan untuk default JACOS25" value="">
+                                <small class="info help-block">
+                                </small>
+                            </div>
+                        </div>
+                            <div class="form-group ">
+                                <label class="col-sm-2 control-label">Login App</label>
+                                <div class="col-sm-8">
+                                    <label class="checkbox-inline">
+                                        <input type="checkbox" name="is_login_app" value="1" checked> Boleh login mobile app
+                                    </label>
+                                </div>
+                            </div>
+                                                 
+                                                <div class="form-group ">
                             <label for="foto_profil" class="col-sm-2 control-label">Foto Profil 
                             </label>
                             <div class="col-sm-8">

@@ -21,6 +21,7 @@ class Guru_ft extends Admin
 		parent::__construct();
 
 		$this->load->model('model_guru_ft');
+		$this->load->helper('akun_password_helper');
 		$this->lang->load('web_lang', $this->current_lang);
 	}
 
@@ -106,10 +107,8 @@ class Guru_ft extends Admin
 				$save_data['slip_gaji'] = $slip_gaji_name_copy;
 			}
 
-
 			$save_guru_ft = $this->model_guru_ft->change($item, $save_data);
 		}
-
 
 		if ($save_guru_ft) {
 			if ($this->input->post('save_type') == 'stay') {
@@ -280,6 +279,8 @@ class Guru_ft extends Admin
 			}
 		
 			
+			$save_data['password'] = jacos_hash_password($this->input->post('password'));
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_guru_ft = $this->model_guru_ft->store($save_data);
             
 
@@ -458,7 +459,12 @@ class Guru_ft extends Admin
 				$save_data['slip_gaji'] = $guru_ft_slip_gaji_name_copy;
 			}
 		
+			if (trim((string) $this->input->post('password')) !== '') {
+				$save_data['password'] = jacos_hash_password($this->input->post('password'));
+			}
+
 			$get_data = $this->mymodel->withquery("select * from guru_ft where id_guru = ?", "row", [$id]);
+			$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
 			$save_guru_ft = $this->model_guru_ft->change($id, $save_data);
 
 			if ($save_guru_ft) {
@@ -732,7 +738,9 @@ class Guru_ft extends Admin
 	{
 		$this->is_allowed('guru_ft_export');
 
-		$this->model_guru_ft->export('guru_ft', 'guru_ft');
+		// Export semua kolom kecuali password
+		$fields = array_diff($this->db->list_fields('guru_ft'), array('password'));
+		$this->model_guru_ft->export('guru_ft', 'guru_ft', $this->db->select(implode(', ', $fields))->from('guru_ft')->get());
 	}
 
 	/**
@@ -746,7 +754,6 @@ class Guru_ft extends Admin
 
 		$this->model_guru_ft->pdf('guru_ft', 'guru_ft');
 	}
-
 
 	public function single_pdf($id = null)
 	{
@@ -767,7 +774,9 @@ class Guru_ft extends Admin
         $result = $this->db->get($table);
        
         $data = $this->model_guru_ft->find($id);
-        $fields = $result->list_fields();
+        $fields = array_diff($result->list_fields(), array('password', 'password_ortu'));
+        unset($data->password);
+        unset($data->password_ortu);
 
         $content = $this->pdf->loadHtmlPdf('core_template/pdf/pdf_single', [
             'data' => $data,
@@ -884,6 +893,10 @@ class Guru_ft extends Admin
 					if (!empty($worksheet->getCellByColumnAndRow(20, $row)->getValue())) {
 						$data_pendaftaran["tahun_lulus"] = $worksheet->getCellByColumnAndRow(20, $row)->getValue();
 					}
+					// kolom password (kosong => default JACOS25)
+					$data_pendaftaran["password"] = jacos_hash_password($worksheet->getCellByColumnAndRow(21, $row)->getValue());
+					$data_pendaftaran["is_login_app"] = 1;
+
 				
 						//check null
 					/* foreach ($data_pendaftaran as $key => $item) {
@@ -1064,7 +1077,6 @@ class Guru_ft extends Admin
 	}
 	
 }
-
 
 /* End of file guru_ft.php */
 /* Location: ./application/controllers/administrator/Guru Ft.php */

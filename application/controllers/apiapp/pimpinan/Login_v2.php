@@ -11,6 +11,7 @@ class Login_v2 extends REST_Controller {
     function __construct()
     {
         parent::__construct();
+        $this->load->helper('akun_password_helper');
     }
     public function index_post()
     {
@@ -33,7 +34,7 @@ class Login_v2 extends REST_Controller {
           $cek_email = $this->mymodel->withquery("select * from pimpinan_sma where email_ms_office = '".$email."' order by id_pimpinan desc limit 1","row");
           if (!empty($cek_email)) {
             $data = $cek_email;
-            $data->jenjang = "sma";
+                        $data->jenjang = "sma";
             if (empty($data->token_expired) || $data->token_expired == "0000-00-00 00:00:00" || date("Y-m-d H:i:s", strtotime($data->token_expired)) < date("Y-m-d H:i:s")) {
               $token_new = md5($email." ".date("YmdHis"));
               $this->mymodel->update("pimpinan_sma",array("token" => $token_new, "token_expired" => date("Y-m-d H:i:s",strtotime("+3 days"))), "email_ms_office", $email );
@@ -48,7 +49,7 @@ class Login_v2 extends REST_Controller {
           $cek_email = $this->mymodel->withquery("select * from pimpinan_smp where email_ms_office = '".$email."' order by id_pimpinan desc limit 1","row");
           if (!empty($cek_email)) {
             $data = $cek_email;
-            $data->jenjang = "smp";
+                        $data->jenjang = "smp";
             if (empty($data->token_expired) || $data->token_expired == "0000-00-00 00:00:00" || date("Y-m-d H:i:s", strtotime($data->token_expired)) < date("Y-m-d H:i:s")) {
               $token_new = md5($email." ".date("YmdHis"));
               $this->mymodel->update("pimpinan_smp",array("token" => $token_new, "token_expired" => date("Y-m-d H:i:s",strtotime("+3 days"))), "email_ms_office", $email );
@@ -63,7 +64,7 @@ class Login_v2 extends REST_Controller {
           $cek_email = $this->mymodel->withquery("select * from pimpinan_sd where email_ms_office = '".$email."' order by id_pimpinan desc limit 1","row");
           if (!empty($cek_email)) {
             $data = $cek_email;
-            $data->jenjang = "sd";
+                        $data->jenjang = "sd";
             if (empty($data->token_expired) || $data->token_expired == "0000-00-00 00:00:00" || date("Y-m-d H:i:s", strtotime($data->token_expired)) < date("Y-m-d H:i:s")) {
               $token_new = md5($email." ".date("YmdHis"));
               $this->mymodel->update("pimpinan_sd",array("token" => $token_new, "token_expired" => date("Y-m-d H:i:s",strtotime("+3 days"))), "email_ms_office", $email );
@@ -75,6 +76,7 @@ class Login_v2 extends REST_Controller {
         
         //Jika pimpinan ditemukan, langsung return (tidak lanjut cek guru/ortu)
         if (!empty($data)) {
+          unset($data->password);
           $data->role="director";
           $data_login[] = $data;
           // Fase switch bahasa: default setting (best effort)

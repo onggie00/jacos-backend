@@ -18,6 +18,7 @@ class Siswa_sd extends Admin
 		parent::__construct();
 		$this->load->model('model_siswa_sd');
 		$this->lang->load('web_lang', $this->current_lang);
+		$this->load->helper('akun_password_helper');
 	}
 
 	/**
@@ -64,7 +65,6 @@ class Siswa_sd extends Admin
 		$this->template->title('Siswa SD List');
 		$this->render('backend/standart/administrator/siswa_sd/siswa_sd_list', $this->data);
 	}
-
 
 	/**
 	 * Add new siswa_sds
@@ -129,7 +129,6 @@ class Siswa_sd extends Admin
 		// $this->form_validation->set_rules('kecamatan_sekolah', 'Kecamatan Sekolah Asal', 'trim|required');
 		// $this->form_validation->set_rules('kelurahan_sekolah', 'Kelurahan Sekolah Asal', 'trim|required');
 
-
 		if ($this->form_validation->run()) {
 			$siswa_sd_foto_peserta_uuid = $this->input->post('siswa_sd_foto_peserta_uuid');
 			$siswa_sd_foto_peserta_name = $this->input->post('siswa_sd_foto_peserta_name');
@@ -171,12 +170,13 @@ class Siswa_sd extends Admin
 				// 'kota_sekolah' => $this->input->post('kota_sekolah'),
 				// 'kecamatan_sekolah' => $this->input->post('kecamatan_sekolah'),
 				// 'kelurahan_sekolah' => $this->input->post('kelurahan_sekolah'),
+				'password' => jacos_hash_password($this->input->post('password')),
+				'password_ortu' => jacos_hash_password($this->input->post('password_ortu')),
 			];
 
 			if (!is_dir(FCPATH . '/uploads/siswa_sd/')) {
 				mkdir(FCPATH . '/uploads/siswa_sd/');
 			}
-
 
 			if (!empty($siswa_sd_foto_peserta_name)) {
 				$siswa_sd_foto_peserta_name_copy = date('YmdHis') . '-' . $siswa_sd_foto_peserta_name;
@@ -235,6 +235,9 @@ class Siswa_sd extends Admin
 				$save_data['kartu_keluarga'] = $siswa_sd_kartu_keluarga_name_copy;
 			}
 
+						$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
+
+			$save_data['is_login_app_ortu'] = $this->input->post('is_login_app_ortu') ? 1 : 0;
 			$save_siswa_sd = $this->model_siswa_sd->store($save_data);
 
 			if ($save_siswa_sd) {
@@ -416,6 +419,16 @@ class Siswa_sd extends Admin
 				'is_show' => $this->input->post('is_show'),
 			];
 
+			// password opsional: hanya update jika input tidak kosong, kosong = pertahankan password lama
+			$pw = $this->input->post('password');
+			if ($pw !== null && $pw !== '') {
+				$save_data['password'] = jacos_hash_password($pw);
+			}
+			$pw_ortu = $this->input->post('password_ortu');
+			if ($pw_ortu !== null && $pw_ortu !== '') {
+				$save_data['password_ortu'] = jacos_hash_password($pw_ortu);
+			}
+
 			if (!is_dir(FCPATH . '/uploads/siswa_sd/')) {
 				mkdir(FCPATH . '/uploads/siswa_sd/');
 			}
@@ -505,6 +518,9 @@ class Siswa_sd extends Admin
 				$this->mymodel->update3('transaksi', $update_transaksi, array('user_email' => $old_data->email), array('no_transaksi' => 'SD'));
 			}
 
+						$save_data['is_login_app'] = $this->input->post('is_login_app') ? 1 : 0;
+
+			$save_data['is_login_app_ortu'] = $this->input->post('is_login_app_ortu') ? 1 : 0;
 			$save_siswa_sd = $this->model_siswa_sd->change($id, $save_data);
 			$new_data = $this->mymodel->withquery('select * from siswa_sd where id_siswa_sd=' . $id, 'row');
 			if ($save_siswa_sd) {
@@ -561,7 +577,6 @@ class Siswa_sd extends Admin
 					$this->cetak_slip(array("id_siswa" => $id, "tipe_siswa" => "sd"));
 				}
 			}
-
 
 			if (!empty($save_siswa_sd) && $this->input->post('status_lulus') == "2") {
 				if ($old_data->status_lulus != 2) {
@@ -804,6 +819,10 @@ class Siswa_sd extends Admin
 						}
 					}
 				
+					// kolom excel baru di akhir: password siswa & password ortu
+					$pw_excel = $worksheet->getCellByColumnAndRow(27, $row)->getValue();
+					$pw_ortu_excel = $worksheet->getCellByColumnAndRow(28, $row)->getValue();
+
 					$data_pendaftaran = array(
 						"nama_lengkap" => ucwords($worksheet->getCellByColumnAndRow(0, $row)->getValue()),
 						"email" => (empty($worksheet->getCellByColumnAndRow(1, $row)->getValue())) ? "Manual Import" : $worksheet->getCellByColumnAndRow(1, $row)->getValue() ,
@@ -839,6 +858,10 @@ class Siswa_sd extends Admin
 						'kartu_keluarga' => '',
 						'no_transaksi' => '',
 						'va_number' => '',
+						"password" => jacos_hash_password($pw_excel),
+						"password_ortu" => jacos_hash_password($pw_ortu_excel),
+					"is_login_app" => 1, 
+					"is_login_app_ortu" => 1,
 					);
 					$nis=$worksheet->getCellByColumnAndRow(25, $row)->getValue();
 					//check null
@@ -857,6 +880,13 @@ class Siswa_sd extends Admin
 					$check = $this->mymodel->withquery("select * from siswa_sd where nama_lengkap like '%".ucwords($worksheet->getCellByColumnAndRow(0, $row)->getValue())."%'", 'row');
 					
 					if($check){
+						// saat update data lama, kolom excel password kosong tidak menimpa password tersimpan
+						if ($pw_excel === null || trim((string)$pw_excel) === '') {
+							unset($data_pendaftaran['password']);
+						}
+						if ($pw_ortu_excel === null || trim((string)$pw_ortu_excel) === '') {
+							unset($data_pendaftaran['password_ortu']);
+						}
 						$insertId = $this->mymodel->update("siswa_sd", $data_pendaftaran, 'id_siswa_sd', $check->id_siswa_sd);
 						$insertId = $check->id_siswa_sd;
 					}else{
@@ -1115,7 +1145,6 @@ class Siswa_sd extends Admin
 			}
 		}
 
-
 		return $this->model_siswa_sd->remove($id);
 	}
 
@@ -1341,7 +1370,6 @@ class Siswa_sd extends Admin
 		]);
 	}
 
-
 	/**
 	 * Export to excel
 	 *
@@ -1368,7 +1396,6 @@ class Siswa_sd extends Admin
 		$this->model_siswa_sd->export_siswa_pdf('siswa_sd', 'siswa_sd');
 	}
 
-
 	public function single_pdf($id = null)
 	{
 		$this->is_allowed('siswa_sd_export');
@@ -1388,7 +1415,9 @@ class Siswa_sd extends Admin
 		$result = $this->db->get($table);
 
 		$data = $this->model_siswa_sd->find($id);
-		$fields = $result->list_fields();
+		$fields = array_diff($result->list_fields(), array('password', 'password_ortu'));
+        unset($data->password);
+        unset($data->password_ortu);
 
 		$content = $this->pdf->loadHtmlPdf('core_template/pdf/pdf_single', [
 			'data' => $data,
@@ -1780,7 +1809,6 @@ class Siswa_sd extends Admin
 
 		// Menambahkan beberapa penerima
 
-
 		// Subjek email
 		$mail->Subject = '[No Reply] SLIP PEMBAYARAN PENDAFTARAN ULANG SISWA BARU';
 
@@ -1813,9 +1841,7 @@ class Siswa_sd extends Admin
 		}
 	}
 
-
 }
-
 
 /* End of file siswa_sd.php */
 /* Location: ./application/controllers/administrator/Siswa Sd.php */
