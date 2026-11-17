@@ -124,7 +124,7 @@ if ( ! $app) { return; }
 					<?php if (strtoupper($jenjang_pilihan) === 'SD'): ?>
 						<div class="form-group">
 							<label for="kg_id_mapel">Mapel</label>
-							<select name="kg_id_mapel" id="kg_id_mapel" class="form-control">
+							<select name="id_mapel" id="kg_id_mapel" class="form-control">
 								<option value="">— pilih —</option>
 								<?php foreach ($mapel as $m): ?>
 									<option value="<?= (int) $m->id_mapel; ?>"><?= html_escape($m->nama_mapel); ?></option>

@@ -18,10 +18,10 @@ class Model_career_guru extends CI_Model
 		return isset($map[$jenjang]) ? $map[$jenjang] : NULL;
 	}
 
-	/** posisi default per jenjang (Guru SD=2, Guru KB=5, Guru TK=6). */
+	/** posisi default per jenjang (Guru SD=2, Guru KB=7, Guru TK=8 — sesuai posisi_guru). */
 	public function id_posisi_default($jenjang)
 	{
-		$map = array('SD' => 2, 'KB' => 5, 'TK' => 6);
+		$map = array('SD' => 2, 'KB' => 7, 'TK' => 8);
 		return isset($map[$jenjang]) ? $map[$jenjang] : NULL;
 	}
 
