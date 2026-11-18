@@ -13,7 +13,7 @@ class Lowongan extends Career_base {
 	{
 		// L10: filter jendela buka/tutup di SQL (pemakaian kolom tanggal).
 		$today = date('Y-m-d');
-		$rows = $this->db->select('id_job_posting, title, description, opening_date, closing_date')
+		$rows = $this->db->select('id_job_posting, title, description, opening_date, closing_date, job_type')
 			->where('is_published', 1)
 			->group_start()
 				->where('opening_date IS NULL', NULL, FALSE)
@@ -52,6 +52,7 @@ return $this->_err('Lowongan tidak ditemukan atau sudah ditutup.', 404);
 			'description'    => $posting->description,
 			'opening_date'   => $posting->opening_date,
 			'closing_date'   => $posting->closing_date,
+			'job_type'       => $posting->job_type,
 			'requirements'   => $requirements,
 		);
 

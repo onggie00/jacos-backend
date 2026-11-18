@@ -53,21 +53,17 @@
                <a class="labs-btn labs-btn--default labs-btn--sm" href="<?= site_url('administrator/career_lowongan'); ?>"><i class="fa fa-arrow-left"></i> Kembali</a>
             </div>
             <div class="labs-card__body">
-               <?= form_open(site_url('administrator/career_lowongan/add_save'), ['name' => 'form_career_lowongan', 'class' => 'form-horizontal', 'id' => 'form_career_lowongan', 'method' => 'POST']); ?>
+               <?= form_open(site_url('administrator/career_lowongan/add_save'), ['name' => 'form_career_lowongan', 'id' => 'form_career_lowongan', 'method' => 'POST']); ?>
                <?= career_csrf_field(); ?>
                   <div class="labs-form-group">
                      <label for="title" class="labs-form-label">Judul <i class="required">*</i></label>
-                     <div class="col-sm-8 col-xs-12">
-                        <input type="text" class="form-control" name="title" id="title" value="<?= set_value('title'); ?>" maxlength="200">
-                        <small class="info help-block">Wajib, maks 200 karakter.</small>
-                     </div>
+                     <input type="text" class="form-control" name="title" id="title" value="<?= set_value('title'); ?>" maxlength="200">
+                     <small class="info help-block">Wajib, maks 200 karakter.</small>
                   </div>
                   <div class="labs-form-group">
                      <label for="description" class="labs-form-label">Deskripsi</label>
-                     <div class="col-sm-8 col-xs-12">
-                        <textarea class="form-control" name="description" id="description" rows="6"><?= set_value('description'); ?></textarea>
-                        <small class="info help-block">Teks murni — tampil apa adanya dan di-escape saat tampil ke kandidat (tanpa HTML).</small>
-                     </div>
+                     <textarea class="form-control" name="description" id="description" rows="6"><?= set_value('description'); ?></textarea>
+                     <small class="info help-block">Teks murni — tampil apa adanya dan di-escape saat tampil ke kandidat (tanpa HTML).</small>
                   </div>
                   <div class="labs-form-group">
                      <span class="labs-form-label">Periode <i class="required">*</i></span>
@@ -84,17 +80,21 @@
                   </div>
                   <div class="labs-form-group">
                      <label for="education_level" class="labs-form-label">Jenjang pendidikan</label>
-                     <div class="col-sm-8 col-xs-12">
-                        <input type="text" class="form-control" name="education_level" id="education_level" value="<?= set_value('education_level'); ?>" maxlength="20">
-                        <small class="info help-block">Teks opsional, maks 20 karakter (belum ada daftar tetap dari sekolah).</small>
-                     </div>
+                     <input type="text" class="form-control" name="education_level" id="education_level" value="<?= set_value('education_level'); ?>" maxlength="20">
+                     <small class="info help-block">Teks opsional, maks 20 karakter (belum ada daftar tetap dari sekolah).</small>
+                  </div>
+                  <div class="labs-form-group">
+                     <label for="job_type" class="labs-form-label">Tipe lowongan</label>
+                     <select class="form-control" name="job_type" id="job_type">
+                        <option value="guru" <?= set_select('job_type', 'guru', TRUE); ?>>Guru</option>
+                        <option value="karyawan" <?= set_select('job_type', 'karyawan'); ?>>Karyawan</option>
+                     </select>
+                     <small class="info help-block">Guru = lowongan untuk guru, karyawan = lowongan staf/karyawan.</small>
                   </div>
                   <div class="labs-form-group">
                      <span class="labs-form-label">Publikasi</span>
-                     <div class="col-sm-8 col-xs-12">
-                        <label class="radio-inline"><input type="radio" name="is_published" value="1" <?= set_radio('is_published', '1', FALSE); ?>> Terbit (butuh min. 1 persyaratan + tanggal sah)</label>
-                        <label class="radio-inline"><input type="radio" name="is_published" value="0" <?= set_radio('is_published', '0', TRUE); ?>> Draf</label>
-                     </div>
+                     <label class="radio-inline"><input type="radio" name="is_published" value="1" <?= set_radio('is_published', '1', FALSE); ?>> Terbit (butuh min. 1 persyaratan + tanggal sah)</label>
+                     <label class="radio-inline"><input type="radio" name="is_published" value="0" <?= set_radio('is_published', '0', TRUE); ?>> Draf</label>
                   </div>
 
                   <!-- Persyaratan awal (dapat diatur rinci setelah disimpan) -->
@@ -111,8 +111,9 @@
                               <option value="text">Teks</option>
                               <option value="number">Angka</option>
                               <option value="document">Dokumen</option>
+                              <option value="file">File (unggah bebas)</option>
                            </select>
-                           <input type="text" class="form-control" name="allowed_formats[]" placeholder="pdf,jpg">
+                           <input type="text" class="form-control" name="allowed_formats[]" placeholder="kosong = bebas (mis. pdf,jpg)">
                            <input type="number" class="form-control" name="max_file_size_kb[]" min="1" max="5120" placeholder="KB">
                            <select class="form-control template_picker career-req-picker">
                               <option value="">-- dari template --</option>
@@ -165,12 +166,14 @@ $(document).ready(function(){
    // disabled — input disabled tidak disubmit dan menggeser index
    // parallel array di server).
    $(document).on('change', 'select[name="input_type[]"]', function(){
-      var is_doc = $(this).val() === 'document';
+      var v = $(this).val();
+      var is_berkas = (v === 'document' || v === 'file');
       var $row = $(this).closest('.req_row');
-      if (is_doc && !$row.find('input[name="allowed_formats[]"]').val()) {
+      if (is_berkas && v === 'document' && !$row.find('input[name="allowed_formats[]"]').val()) {
          $row.find('input[name="allowed_formats[]"]').val('pdf,jpg,jpeg,png,doc,docx');
       }
-      if (!is_doc) {
+      if (v === 'file') { $row.find('input[name="allowed_formats[]"]').val(''); }
+      if (!is_berkas) {
          $row.find('input[name="allowed_formats[]"]').val('');
          $row.find('input[name="max_file_size_kb[]"]').val('');
       }
@@ -206,8 +209,9 @@ $(document).ready(function(){
             $('.message').printMessage({message : res.message, type : 'warning'});
          }
       })
-      .fail(function() {
-         $('.message').printMessage({message : 'Error save data', type : 'warning'});
+      .fail(function(xhr) {
+         var r = xhr.responseJSON || {};
+         $('.message').printMessage({message : r.message || 'Error save data', type : 'warning'});
       })
       .always(function() { $('.loading').hide(); });
       return false;

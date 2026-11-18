@@ -181,14 +181,23 @@ return $this->_err('Gagal membuat draft lamaran. Coba lagi.', 500);
 return $this->_err('Lowongan sudah ditutup; lamaran tidak dapat dikirim.', 409);
 		}
 
-		// M10: validasi tahap SEBELUM transaksi — tepat 5 tahap aktif,
-		// pesan 500 jelas, bukan undefined index di tengah transaksi.
-		$stage_by_order = $this->_stage_ids();
-		if (count($stage_by_order) !== 5
-			OR ! isset($stage_by_order[1], $stage_by_order[2], $stage_by_order[3], $stage_by_order[4], $stage_by_order[5]))
+		// M10: validasi tahap SEBELUM transaksi — jumlah tahap aktif
+		// sesuai job_type postingan (guru=5, karyawan=4 — dihitung dari DB,
+		// bukan hardcode) dan urutannya 1..N tanpa bolong; pesan 500 jelas,
+		// bukan undefined index di tengah transaksi.
+		$stage_by_order = $this->_stage_ids($posting->job_type);
+		$n_stage = count($stage_by_order);
+		$urut_ok = ($n_stage >= 1 AND (int) key($stage_by_order) === 1);
+		$i_expect = 1;
+		foreach ($stage_by_order as $order => $id_stage)
 		{
-			log_message('error', 'career/lamaran submit: career_stages tidak tepat 5 tahap aktif.');
-return $this->_err('Konfigurasi tahap seleksi tidak lengkap (harus tepat 5 tahap aktif). Hubungi admin.', 500);
+			if ((int) $order !== $i_expect) { $urut_ok = FALSE; break; }
+			$i_expect++;
+		}
+		if ( ! $urut_ok)
+		{
+			log_message('error', 'career/lamaran submit: career_stages job_type=' . $posting->job_type . ' tidak lengkap/tidak berurut (ditemukan ' . $n_stage . ' tahap aktif).');
+return $this->_err('Konfigurasi tahap seleksi tidak lengkap atau urutannya tidak berurut (1..N tanpa bolong). Hubungi admin.', 500);
 		}
 
 		// Snapshot profil + item (berbeda dari profil hidup — FE mengambil dari
@@ -287,14 +296,11 @@ return $this->_err('Persyaratan wajib belum lengkap (' . $missing . ' belum terp
 			'snapshot_at'    => date('Y-m-d H:i:s'),
 		));
 
-		// Mulai ulang baris tahap (idempotent juga) — 5 tahap, urutan data.
+		// Mulai ulang baris tahap (idempotent juga) — N tahap sesuai
+		// job_type, urutan data.
 		$this->db->where('id_application', $app->id_application)
 			->delete('career_application_stages');
-		$orders = array(
-			$stage_by_order[1] => 1, $stage_by_order[2] => 2, $stage_by_order[3] => 3,
-			$stage_by_order[4] => 4, $stage_by_order[5] => 5,
-		);
-		foreach ($orders as $id_stage => $order)
+		foreach ($stage_by_order as $order => $id_stage)
 		{
 			$this->db->insert('career_application_stages', array(
 				'id_application' => $app->id_application,
@@ -333,11 +339,18 @@ return $this->_err('Lamaran sudah terkunci (submitted oleh sesi lain).', 409);
 	}
 
 	// ------------------------------------------------------------------
-	/** Urutan tahap berdasarkan stage_order (data, bukan hardcode). */
-	protected function _stage_ids()
+	/**
+	 * Urutan tahap berdasarkan stage_order (data, bukan hardcode).
+	 * $job_type = job_type postingan lamaran; kolom career_stages.job_type
+	 * (ENUM 'guru'/'karyawan', DEFAULT 'guru') menentukan tahap mana yang
+	 * berlaku — UNIQUE (stage_order, job_type).
+	 */
+	protected function _stage_ids($job_type)
 	{
+		if ((string) $job_type === '') { $job_type = 'guru'; } // default kolom
 		$rows = $this->db->select('id_stage, stage_order')
 			->where('is_active', 1)
+			->where('job_type', (string) $job_type)
 			->order_by('stage_order')
 			->get('career_stages')->result_array();
 		$by_order = array();

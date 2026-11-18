@@ -28,16 +28,21 @@ class Career_kandidat extends Admin
 		}
 
 		$filter = array(
-			'q' => career_q($this->input->get('q')),
+			'q'     => career_q($this->input->get('q')),
+			'aktif' => trim((string) $this->input->get('aktif')),
 		);
 		$offset = max(0, (int) $offset);
 
 		// Sort server-side (whitelist di model); default: terlama dulu (id ASC).
 		list($sort_col, $sort_dir) = career_sort_state(
 			array('id', 'nama', 'email', 'telepon', 'lamaran', 'login'), 'id', 'asc');
-		$base_query = http_build_query(array('q' => $filter['q']));
+		$base_query = http_build_query(array(
+			'q'     => $filter['q'],
+			'aktif' => $filter['aktif'],
+		));
 
 		$this->data['q']            = $filter['q'];
+		$this->data['aktif']        = $filter['aktif'];
 		$this->data['sort_col']     = $sort_col;
 		$this->data['sort_dir']     = $sort_dir;
 		$this->data['base_query']   = $base_query;
@@ -103,7 +108,86 @@ class Career_kandidat extends Admin
 	}
 
 	/**
-	 * Edit kandidat: POST administrator/career_kandidat/edit/<id_candidate>
+	 * Detail kandidat: GET administrator/career_kandidat/detail/<id_candidate>
+	 * — perm career_kandidat_detail (m0002 migration 013, granted ke pemegang
+	 * career_kandidat_list). Profil PII lengkap + item profil + daftar
+	 * lamaran + info dokumen. Unduh dokumen TIDAK di sini (tetap di pelamar).
+	 */
+	public function detail($id_candidate = NULL)
+	{
+		if (!$this->is_allowed('career_kandidat_detail', false)) {
+			show_error('Forbidden', 403);
+		}
+
+		$id = (int) $id_candidate;
+		$kandidat = $this->model_career_kandidat->profil_lengkap($id);
+		if (!$kandidat) {
+			show_error('Kandidat tidak ditemukan.', 404);
+		}
+
+		$this->data['kandidat'] = $kandidat;
+		$this->data['items']    = $this->model_career_kandidat->item_profil($id);
+		$this->data['lamarans'] = $this->model_career_kandidat->lamaran_kandidat($id);
+		$this->data['dokumens'] = $this->model_career_kandidat->dokumen_kandidat($id);
+
+		$this->template->title('Detail Kandidat Karier');
+		$this->render('backend/standart/administrator/career_kandidat/career_kandidat_detail', $this->data);
+	}
+
+	/**
+	 * Export excel daftar kandidat: GET administrator/career_kandidat/export
+	 * — perm career_kandidat_export (pola Acara::export / Career_lowongan::export).
+	 */
+	public function export()
+	{
+		if (!$this->is_allowed('career_kandidat_export', false)) {
+			show_error('Forbidden', 403);
+		}
+
+		$this->model_career_kandidat->export(array(
+			'q'     => career_q($this->input->get('q')),
+			'aktif' => trim((string) $this->input->get('aktif')),
+		));
+	}
+
+	/**
+	 * Toggle status aktif 1-klik: POST administrator/career_kandidat/
+	 * toggle_aktif/<id_candidate> — perm career_candidate_edit (sama dengan
+	 * edit). Menonaktifkan kandidat aktif mematikan sesi lama
+	 * (token_version +1 via model ubah()). Audit catat aksi.
+	 */
+	public function toggle_aktif($id_candidate = NULL)
+	{
+		if ($this->input->method() !== 'post') {
+			return $this->_json_deny('Method harus POST.');
+		}
+		if ( ! career_csrf_ok()) {
+			return $this->_json_deny('Sesi tidak sah (CSRF). Muat ulang halaman.');
+		}
+		if ( ! $this->is_allowed('career_candidate_edit', false)) {
+			return $this->_json_deny('Forbidden');
+		}
+
+		$id = (int) $id_candidate;
+		if ($id < 1) return $this->_json_deny('Kandidat tidak ditemukan.', 404);
+
+		$is_active = (int) $this->input->post('is_active') === 1 ? 1 : 0;
+		list($ok, $buah) = $this->model_career_kandidat->set_aktif($id, $is_active);
+		if ( ! $ok) {
+			list($kode, $teks) = $this->_pecah($buah);
+			return $this->_json_deny($teks, $kode);
+		}
+
+		career_audit('toggle_aktif_kandidat', 'career_candidates', $id, array(
+			'is_active' => $is_active,
+		));
+		return $this->_json_done($is_active === 1
+			? 'Kandidat diaktifkan — bisa login lagi.'
+			: 'Kandidat dinonaktifkan — sesi/aplikasi lama langsung mati.');
+	}
+
+	/**
+	 * Edit kandidat: POST administrator/career_kandidat/edit/<id_candidate>>
 	 * — perm career_candidate_edit. Field: email, full_name, phone,
 	 * is_active. Menonaktifkan kandidat aktif mematikan sesi lama
 	 * (token_version +1 di model). TANPA menyentuh password (pakai aksi
@@ -145,7 +229,8 @@ class Career_kandidat extends Admin
 	 * — perm career_candidate_delete. Lamaran kandidat ikut dihapus
 	 * (cascade: career_applications → anak2 FK CASCADE; profil/items/notif
 	 * ikut CASCADE at kandidat). Ditelah jika sudah dikonversi guru
-	 * (career_guru_link). Konfirmasi lewat modal di view. Audit catat id
+	 * (career_guru_link) ATAU pegawai (career_pegawai_link, di-sini
+	 * karena model career_kandidat di luar lingkup fase pegawai). Konfirmasi lewat modal di view. Audit catat id
 	 * walau baris hilang.
 	 */
 	public function delete($id_candidate = NULL)
@@ -162,6 +247,17 @@ class Career_kandidat extends Admin
 
 		$id = (int) $id_candidate;
 		if ($id < 1) return $this->_json_deny('Kandidat tidak ditemukan.', 404);
+
+		// Guard konversi pegawai (mirror guard career_guru_link di model):
+		// kandidat yang sudah jadi pegawai tak boleh dihapus karena baris
+		// pegawai aktif menautkannya via career_pegawai_link (FK RESTRICT).
+		$ada_pegawai_link = (int) $this->db->where('id_candidate', $id)
+			->count_all_results('career_pegawai_link');
+		if ($ada_pegawai_link > 0) {
+			return $this->_json_deny('Kandidat sudah dikonversi menjadi pegawai — '
+				. 'data pegawai aktif menautkannya (career_pegawai_link); hapus lewat '
+				. 'modul pegawai bila perlu.', 409);
+		}
 
 		list($ok, $buah) = $this->model_career_kandidat->hapus($id);
 		if (!$ok) {

@@ -87,6 +87,11 @@ class Model_career_kandidat extends CI_Model
 			$this->db->or_like('c.email', $q, 'both');
 			$this->db->group_end();
 		}
+		// Filter status aktif (dropdown list): hanya '1'/'0' yang sah.
+		if (isset($filter['aktif']) && $filter['aktif'] !== '' && $filter['aktif'] !== NULL
+			AND in_array((int) $filter['aktif'], array(0, 1), TRUE)) {
+			$this->db->where('c.is_active', (int) $filter['aktif']);
+		}
 	}
 
 	/**
@@ -259,10 +264,32 @@ class Model_career_kandidat extends CI_Model
 				. 'modul guru bila perlu.');
 		}
 
+		// PII orphan fix: kumpulkan SEMUA file dokumen milik kandidat (join
+		// via career_applications) SEBELUM delete; unlink di disk BARU
+		// SETELAH transaksi commit sukses — DB gagal = disk tidak disentuh.
+		$berkas = array();
+		foreach ($this->db->select('d.file_path')
+				->from('career_application_documents d')
+				->join('career_applications a', 'a.id_application = d.id_application', 'inner')
+				->where('a.id_candidate', $id)
+				->get()->result() as $baris) {
+			$rel = trim((string) $baris->file_path, '/\\');
+			if ($rel !== '') {
+				$berkas[] = $rel;
+			}
+		}
+
 		$lamaran = (int) $this->db->where('id_candidate', $id)
 			->count_all_results('career_applications');
 
 		$this->db->trans_begin();
+		// Race guard (dev): konversi oleh admin lain di sela guard & DELETE
+		// memicu FK RESTRICT 1451; dengan db_debug aktif (ENVIRONMENT !=
+		// production) itu jadi halaman raw 'Database Error Occurred'.
+		// Matikan db_debug hanya untuk delete dalam transaksi ini supaya
+		// 1451 terbaca dari error() dan dijawab 409 JSON rapi.
+		$debug_lama = $this->db->db_debug;
+		$this->db->db_debug = FALSE;
 		// Anak career_applications semuanya FK ON DELETE CASCADE, jadi cukup hapus induk.
 		if ($lamaran > 0) {
 			$this->db->where('id_candidate', $id)
@@ -270,13 +297,176 @@ class Model_career_kandidat extends CI_Model
 		}
 		$this->db->where('id_candidate', $id)
 			->delete('career_candidates');
+		$err = (int) $this->db->error()['code'];
+		$this->db->db_debug = $debug_lama;
+		if ($err === 1451) {
+			$this->db->trans_rollback();
+			return array(FALSE, '409|Kandidat sudah dikonversi menjadi pegawai/guru — '
+				. 'data pegawai/guru aktif menautkannya; hapus lewat modul terkait bila perlu.');
+		}
 		if ($this->db->trans_status() === FALSE
 			OR $this->db->affected_rows() < 1) {
 			$this->db->trans_rollback();
 			return array(FALSE, '500|Gagal menghapus kandidat.');
 		}
 		$this->db->trans_commit();
+
+		// SETELAH commit sukses: hapus berkas dokumen di disk (pola
+		// Acara::_remove). Skip bila file sudah hilang; unlink gagal
+		// HANYA dicatat — tidak boleh fatal setelah DB sudah terhapus.
+		$this->config->load('career', FALSE, TRUE);
+		$base = rtrim((string) $this->config->item('career_upload_dir'), '/\\');
+		$root = $base !== '' ? realpath(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $base)) : FALSE;
+		foreach ($berkas as $rel) {
+			$full = realpath(FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $rel));
+			// Path di DB HARUS di dalam career_upload_dir — tolak lainnya
+			// (mirror career_stream_admin_document).
+			if ($full === FALSE OR $root === FALSE
+				OR strpos($full, $root . DIRECTORY_SEPARATOR) !== 0) {
+				log_message('error', 'career_kandidat.hapus: path di luar storage, dilewati: ' . $rel);
+				continue;
+			}
+			if (! is_file($full)) {
+				continue; // sudah hilang — bukan kegagalan
+			}
+			if (! @unlink($full)) {
+				log_message('error', 'career_kandidat.hapus: gagal unlink ' . $full);
+			}
+		}
 		return array(TRUE, TRUE);
+	}
+
+	/**
+	 * Toggle status aktif 1-klik (perm career_candidate_edit): delegasi ke
+	 * ubah() dengan data kandidat yang sudah tersimpan — token_version +1
+	 * bila menonaktifkan kandidat aktif tetap jalan dari SATU tempat.
+	 * return array(bool, payload) — sama dengan ubah().
+	 */
+	public function set_aktif($id_candidate, $is_active)
+	{
+		$id = (int) $id_candidate;
+		$kandidat = $this->cari($id);
+		if (!$kandidat) {
+			return array(FALSE, '404|Kandidat tidak ditemukan.');
+		}
+		$profil = $this->db->select('phone')
+			->where('id_candidate', $id)
+			->limit(1)
+			->get('career_candidate_profiles')
+			->row();
+		return $this->ubah(
+			$id,
+			(string) $kandidat->email,
+			(string) $kandidat->full_name,
+			$profil !== NULL ? (string) $profil->phone : '',
+			$is_active
+		);
+	}
+
+	/**
+	 * Profil PII lengkap utk halaman detail (perm career_kandidat_detail).
+	 * TANPA password_hash — PII saja.
+	 */
+	public function profil_lengkap($id_candidate)
+	{
+		return $this->db->select('c.id_candidate, c.email, c.full_name, c.is_active,
+				c.last_login_at, p.phone, p.place_of_birth, p.date_of_birth,
+				p.gender, p.address, p.summary')
+			->from('career_candidates c')
+			->join('career_candidate_profiles p', 'p.id_candidate = c.id_candidate', 'left')
+			->where('c.id_candidate', (int) $id_candidate)
+			->limit(1)
+			->get()
+			->row();
+	}
+
+	/** Item profil (pendidikan/riwayat) milik kandidat. */
+	public function item_profil($id_candidate)
+	{
+		return $this->db->where('id_candidate', (int) $id_candidate)
+			->order_by('item_type', 'ASC')
+			->order_by('display_order', 'ASC')
+			->order_by('id_candidate_item', 'DESC')
+			->get('career_candidate_items')
+			->result();
+	}
+
+	/** Semua lamaran milik kandidat (halaman detail). */
+	public function lamaran_kandidat($id_candidate)
+	{
+		return $this->db->select('a.id_application, a.status, a.created_at, a.submitted_at,
+				j.title, j.job_type')
+			->from('career_applications a')
+			->join('career_job_postings j', 'j.id_job_posting = a.id_job_posting', 'left')
+			->where('a.id_candidate', (int) $id_candidate)
+			->order_by('a.id_application', 'DESC')
+			->get()
+			->result();
+	}
+
+	/**
+	 * Info dokumen milik kandidat (via lamaran) utk halaman detail.
+	 * INFO SAJA — unduh dokumen tetap lewat modul pelamar.
+	 */
+	public function dokumen_kandidat($id_candidate)
+	{
+		return $this->db->select('d.id_application, d.original_name, d.version,
+				d.mime_type, d.file_size, d.uploaded_at')
+			->from('career_application_documents d')
+			->join('career_applications a', 'a.id_application = d.id_application', 'inner')
+			->where('a.id_candidate', (int) $id_candidate)
+			->order_by('d.uploaded_at', 'DESC')
+			->order_by('d.id_application_document', 'DESC')
+			->get()
+			->result();
+	}
+
+	/**
+	 * Export excel daftar kandidat (perm career_kandidat_export).
+	 * Model ini TIDAK extend My_Model, jadi pola My_Model::export
+	 * (library excel + PHPExcel_IOFactory Excel5) ditulis langsung di sini.
+	 * Kolom: id, nama, email, telepon, status aktif, jumlah lamaran, login terakhir.
+	 */
+	public function export($filter = array())
+	{
+		$this->_where_filter($filter);
+		$hasil = $this->db->select('c.id_candidate, c.full_name, c.email, p.phone,
+				c.is_active,
+				(SELECT COUNT(*) FROM career_applications a
+				  WHERE a.id_candidate = c.id_candidate) AS jumlah_lamaran,
+				c.last_login_at')
+			->from('career_candidates c')
+			->join('career_candidate_profiles p', 'p.id_candidate = c.id_candidate', 'left')
+			->order_by('c.id_candidate', 'ASC')
+			->get();
+
+		$this->load->library('excel');
+		$sheet = $this->excel->setActiveSheetIndex(0);
+
+		$judul = array('ID', 'Nama', 'Email', 'Telepon', 'Status Aktif', 'Jumlah Lamaran', 'Login Terakhir');
+		foreach ($judul as $i => $t) {
+			$sheet->setCellValueByColumnAndRow($i, 1, $t);
+		}
+
+		$baris = 2;
+		foreach ($hasil->result() as $d) {
+			$sheet->setCellValueByColumnAndRow(0, $baris, (int) $d->id_candidate);
+			$sheet->setCellValueByColumnAndRow(1, $baris, (string) $d->full_name);
+			$sheet->setCellValueByColumnAndRow(2, $baris, (string) $d->email);
+			$sheet->setCellValueByColumnAndRow(3, $baris, $d->phone !== NULL ? (string) $d->phone : '-');
+			$sheet->setCellValueByColumnAndRow(4, $baris, (int) $d->is_active === 1 ? 'Aktif' : 'Nonaktif');
+			$sheet->setCellValueByColumnAndRow(5, $baris, (int) $d->jumlah_lamaran);
+			$sheet->setCellValueByColumnAndRow(6, $baris, $d->last_login_at !== NULL ? (string) $d->last_login_at : '-');
+			$baris++;
+		}
+
+		$this->excel->getActiveSheet()->setTitle('Kandidat Karier');
+		header('Content-Type: application/vnd.ms-excel');
+		header('Content-Disposition: attachment;filename=kandidat-karier-' . date('Y-m-d') . '.xls');
+		header('Cache-Control: max-age=0');
+		header('Pragma: public');
+		$objWriter = PHPExcel_IOFactory::createWriter($this->excel, 'Excel5');
+		$objWriter->save('php://output');
 	}
 
 	/** Hemat: kandidat yang belum pernah lamar tetap muncul (P3). */

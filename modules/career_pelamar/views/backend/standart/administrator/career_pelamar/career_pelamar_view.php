@@ -68,13 +68,23 @@ if ( ! function_exists('labs_initials')) {
                   <span class="labs-badge labs-badge--default">Dibuat <?= html_escape($app->created_at); ?></span>
                   <span class="labs-badge labs-badge--default">Kirim <?= $app->submitted_at !== NULL ? html_escape($app->submitted_at) : '-'; ?></span>
                   <span class="labs-badge labs-badge--default">Lowongan tutup <?= html_escape($app->closing_date); ?></span>
-                  <?php // GURU.1: lencana/tombol konversi (tombol tampil bila izin) ?>
-                  <?php if ( ! empty($bisa_konversi) && ($app->status === 'accepted' || ! empty($link_guru))): ?>
+                  <?php // GURU.1: lencana/tombol konversi (tombol tampil bila izin); hanya lowongan guru ?>
+                  <?php if ( ! empty($bisa_konversi) && $app->job_type === 'guru' && ($app->status === 'accepted' || ! empty($link_guru))): ?>
                      <?php if ( ! empty($link_guru)): ?>
                         <span class="labs-badge labs-badge--solid labs-badge--secondary">Sudah jadi guru <?= html_escape($link_guru->jenjang); ?> #<?= (int) $link_guru->id_guru; ?></span>
                      <?php else: ?>
                         <a href="<?= site_url('administrator/career_guru/konversi/' . (int) $app->id_application); ?>" class="labs-btn labs-btn--info labs-btn--xs" title="Salin data kandidat ini menjadi data guru jenjang pilihan">
                            <i class="fa fa-exchange"></i> Jadikan Guru
+                        </a>
+                     <?php endif; ?>
+                  <?php endif; ?>
+                  <?php // KARW.1: lencana/tombol konversi pelamar→pegawai (lowongan karyawan) ?>
+                  <?php if ( ! empty($bisa_konversi_pegawai) && $app->job_type === 'karyawan' && ($app->status === 'accepted' || ! empty($link_pegawai))): ?>
+                     <?php if ( ! empty($link_pegawai)): ?>
+                        <a href="<?= site_url('administrator/pegawai/view/' . (int) $link_pegawai->id_pegawai); ?>" class="labs-badge labs-badge--solid labs-badge--secondary" title="Baris pegawai hasil konversi">Sudah jadi pegawai #<?= (int) $link_pegawai->id_pegawai; ?></a>
+                     <?php else: ?>
+                        <a href="<?= site_url('administrator/career_pegawai/konversi/' . (int) $app->id_application); ?>" class="labs-btn labs-btn--info labs-btn--xs" title="Salin data kandidat ini menjadi data pegawai">
+                           <i class="fa fa-exchange"></i> Jadikan Pegawai
                         </a>
                      <?php endif; ?>
                   <?php endif; ?>
@@ -89,18 +99,20 @@ if ( ! function_exists('labs_initials')) {
 
                <?php
                   // #1 6B.2: tombol keputusan nonaktif sesuai D16 -
-                  // draft/withdrawn tidak bisa; terima butuh 5 tahap passed.
+                  // draft/withdrawn tidak bisa; terima butuh semua tahap passed
+                  // DAN lamaran masih submitted/in_process (409 lainnya).
                   $status_akhir = in_array($app->status, array('draft', 'withdrawn'), TRUE);
+                  $bisa_terima = in_array($app->status, array('submitted', 'in_process'), TRUE);
                   $tahap_lulus_semua = TRUE;
                   foreach ($tahapan as $t) { if ($t->status !== 'passed') { $tahap_lulus_semua = FALSE; break; } }
                ?>
                <?php if ($bisa_keputusan): ?>
                <div class="labs-flex labs-flex-center labs-flex-gap-2">
                   <button type="button" class="labs-btn labs-btn--success career-terima" data-id="<?= (int) $app->id_application; ?>"
-                     <?= ($status_akhir || $app->status === 'accepted' || ! $tahap_lulus_semua) ? 'disabled title="Semua 5 tahap harus lulus dulu & belum diterima (D16)"' : ''; ?>>
+                     <?= (! $bisa_terima || ! $tahap_lulus_semua) ? 'disabled title="Semua tahap harus lulus dulu & belum diterima (D16)"' : ''; ?>>
                      <i class="fa fa-check-square-o"></i> Status akhir: Diterima
                   </button>
-                  <small class="text-muted">Syarat: kelima tahap sudah lulus (D16). Aksi tercatat di audit log.</small>
+                  <small class="text-muted">Syarat: semua <?= count($tahapan); ?> tahap sudah lulus (D16). Aksi tercatat di audit log.</small>
                </div>
                <?php endif; ?>
 
@@ -247,7 +259,7 @@ if ( ! function_exists('labs_initials')) {
                            <p class="text-muted small">Koreksi membuka keputusan tahap: tahap ini dan setelahnya kembali menunggu, jadwal terpublikasi ditarik, dan status diterima/tidak diterima diulang otomatis.</p>
                            <div class="labs-form-group">
                               <label for="koreksi-n" class="labs-form-label">Tahap (urutan)</label>
-                              <input type="number" min="1" max="5" class="form-control" id="koreksi-n">
+                              <input type="number" min="1" max="<?= count($tahapan); ?>" class="form-control" id="koreksi-n">
                            </div>
                            <div class="labs-form-group">
                               <label for="koreksi-keputusan" class="labs-form-label">Keputusan baru</label>

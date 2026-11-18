@@ -95,10 +95,16 @@ function career_kandidat_inisial($nama)
 				<span class="labs-badge labs-badge--default"><?= (int) $jumlah; ?> kandidat</span>
 			</h3>
 			<div>
+				<?php is_allowed('career_kandidat_export', function(){ ?>
+				<a class="labs-btn labs-btn--success labs-btn--sm" title="Export excel daftar kandidat"
+					href="<?= site_url('administrator/career_kandidat/export'); ?><?= $base_query !== '' ? '?' . $base_query : ''; ?>"><i class="fa fa-file-excel-o"></i> Export</a>
+				<?php }) ?>
+				<?php is_allowed('career_candidate_add', function(){ ?>
 				<button type="button" id="btn_buka_tambah" class="labs-btn labs-btn--primary labs-btn--sm"
 					title="Membuat akun kandidat baru; password ditampilkan sekali setelah sukses">
 					<i class="fa fa-user-plus"></i> Tambah Kandidat
 				</button>
+				<?php }) ?>
 			</div>
 		</div>
 
@@ -111,10 +117,16 @@ function career_kandidat_inisial($nama)
 					<input type="text" name="q" value="<?= html_escape($q); ?>"
 						placeholder="Cari nama / email&hellip;">
 				</div>
+				<select name="aktif" class="form-control" style="width:auto; display:inline-block; margin:0 5px;"
+					title="Filter status akun">
+					<option value="">Semua status</option>
+					<option value="1" <?= $aktif === '1' ? 'selected' : ''; ?>>Aktif</option>
+					<option value="0" <?= $aktif === '0' ? 'selected' : ''; ?>>Nonaktif</option>
+				</select>
 				<button type="submit" class="labs-btn labs-btn--primary labs-btn--sm" title="Cari">
 					<i class="fa fa-filter"></i>
 				</button>
-				<?php if ($q !== ''): ?>
+				<?php if ($q !== '' || $aktif !== ''): ?>
 					<a href="<?= site_url('administrator/career_kandidat'); ?>"
 						class="labs-btn labs-btn--default labs-btn--sm" title="Reset pencarian">
 						<i class="fa fa-undo"></i>
@@ -144,7 +156,7 @@ function career_kandidat_inisial($nama)
 								<td colspan="7">
 									<div class="labs-empty">
 										<i class="fa fa-user-secret"></i>
-										<p>Tidak ada kandidat<?= $q !== '' ? ' yang cocok dengan pencarian' : ''; ?>.</p>
+										<p>Tidak ada kandidat<?= $q !== '' || $aktif !== '' ? ' yang cocok dengan pencarian' : ''; ?>.</p>
 									</div>
 								</td>
 							</tr>
@@ -162,12 +174,21 @@ function career_kandidat_inisial($nama)
 									</div>
 								</td>
 								<td><?= html_escape($k->email); ?></td>
-								<td class="labs-cell-muted"><?= html_escape($k->phone !== NULL ? $k->phone : '&mdash;'); ?></td>
-								<td><span class="labs-badge labs-badge--info"><?= (int) $k->jumlah_lamaran; ?></span></td>
+								<td class="labs-cell-muted">
+								<?php // FIX: em-dash langsung — html_escape('&mdash;') membuatnya literal. ?>
+								<?= $k->phone !== NULL ? html_escape($k->phone) : '—'; ?>
+							</td>
+							<td><span class="labs-badge labs-badge--info"><?= (int) $k->jumlah_lamaran; ?></span></td>
 								<td class="labs-cell-muted"><?php echo $k->last_login_at !== NULL
 									? html_escape($k->last_login_at) : 'belum pernah'; ?></td>
 								<td>
 									<div class="labs-row-actions">
+										<?php is_allowed('career_kandidat_detail', function() use ($k){ ?>
+										<a href="<?= site_url('administrator/career_kandidat/detail/' . (int) $k->id_candidate); ?>"
+											class="btn btn-sm btn-outline-secondary kandidat-detail"
+											title="Profil PII lengkap, lamaran & dokumen"><i class="fa fa-id-card-o"></i> Detail</a>
+										<?php }) ?>
+										<?php is_allowed('career_candidate_edit', function() use ($k){ ?>
 										<button type="button"
 											class="btn btn-sm btn-outline-primary kandidat-edit"
 											data-id="<?php echo (int) $k->id_candidate; ?>"
@@ -177,15 +198,26 @@ function career_kandidat_inisial($nama)
 											data-aktif="<?php echo (int) $k->is_active; ?>">Edit
 										</button>
 										<button type="button"
+											class="btn btn-sm btn-outline-<?= (int) $k->is_active === 1 ? 'secondary' : 'success'; ?> kandidat-toggle"
+											data-id="<?php echo (int) $k->id_candidate; ?>"
+											data-aktif="<?php echo (int) $k->is_active; ?>"
+											title="1-klik aktif/nonaktif; menonaktifkan mematikan sesi lama"><?= (int) $k->is_active === 1 ? 'Nonaktifkan' : 'Aktifkan'; ?>
+										</button>
+										<?php }) ?>
+										<?php is_allowed('career_candidate_reset_password', function() use ($k){ ?>
+										<button type="button"
 											class="btn btn-sm btn-outline-warning kandidat-reset"
 											data-url="<?php echo site_url('administrator/career_kandidat/reset_password/' . (int) $k->id_candidate); ?>">Reset password
 										</button>
+										<?php }) ?>
+										<?php is_allowed('career_candidate_delete', function() use ($k){ ?>
 										<button type="button"
 											class="btn btn-sm btn-outline-danger kandidat-hapus"
 											data-url="<?php echo site_url('administrator/career_kandidat/delete/' . (int) $k->id_candidate); ?>"
 											data-nama="<?php echo html_escape($k->full_name); ?>"
 											data-lamaran="<?php echo (int) $k->jumlah_lamaran; ?>">Hapus
 										</button>
+										<?php }) ?>
 									</div>
 								</td>
 							</tr>
@@ -388,6 +420,30 @@ document.addEventListener('DOMContentLoaded', function () {
 		if (sandiBaru && navigator.clipboard) { navigator.clipboard.writeText(sandiBaru); }
 	});
 	if (tombolTutup) tombolTutup.addEventListener('click', tutupModal);
+
+	// ---- Aksi toggle aktif/nonaktif (1-klik, perm career_candidate_edit) ----
+	document.querySelectorAll('.kandidat-toggle').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var jadi_aktif = btn.getAttribute('data-aktif') !== '1';
+			if (!window.confirm(jadi_aktif
+				? 'Aktifkan kandidat ini? Kandidat bisa login lagi.'
+				: 'Nonaktifkan kandidat ini? Sesi/aplikasi kandidat yang aktif langsung berhenti.')) { return; }
+			var fd = new FormData();
+			fd.append('career_csrf', csrfToken());
+			fd.append('is_active', jadi_aktif ? '1' : '0');
+			btn.disabled = true;
+			fetch('<?php echo site_url('administrator/career_kandidat/toggle_aktif/'); ?>' + btn.getAttribute('data-id'), {
+				method: 'POST',
+				body: fd,
+				credentials: 'same-origin'
+			}).then(function (r) {
+				return r.json();
+			}).then(function (json) {
+				if (json && json.success) { window.location.reload(); }
+				else { window.alert((json && json.message) ? json.message : 'Gagal.'); btn.disabled = false; }
+			}).catch(function () { window.alert('Gagal — koneksi.'); btn.disabled = false; });
+		});
+	});
 
 	// ---- Aksi reset password (per baris) ----
 	document.querySelectorAll('.kandidat-reset').forEach(function (btn) {

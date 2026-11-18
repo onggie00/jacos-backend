@@ -55,8 +55,23 @@ class Career_pelamar extends Admin
 			'perlu_verifikasi' => empty($filter['perlu_verifikasi']) ? '' : 1,
 		));
 
-		$this->data['stages']         = $this->db->where('is_active', 1)
-			->order_by('stage_order', 'ASC')->get('career_stages')->result();
+		// Tahap utk dropdown filter: sesuai job_type. Bila lowongan difilter,
+		// hanya tahap job_type lowongan tsb (job_type dari posting); bila
+		// tidak, semua tahap aktif dengan label job_type (UNIQUE
+		// (stage_order, job_type) — guru & karyawan bisa satu stage_order).
+		$stages_q = $this->db->select('id_stage, stage_order, name, job_type')
+			->where('is_active', 1)->order_by('stage_order', 'ASC');
+		$label_jt = TRUE;
+		if ($filter['id_job_posting'] > 0) {
+			$jt = $this->db->select('job_type')
+				->where('id_job_posting', $filter['id_job_posting'])
+				->get('career_job_postings')->row();
+			if ($jt !== NULL) { $stages_q->where('job_type', $jt->job_type); $label_jt = FALSE; }
+		}
+		$this->data['stages'] = $stages_q->get('career_stages')->result();
+		if ($label_jt) {
+			foreach ($this->data['stages'] as $st) { $st->name = $st->name . ' (' . $st->job_type . ')'; }
+		}
 		$this->data['stage_id']       = (int) $filter['stage_id'];
 		$this->data['id_job_posting'] = (int) $filter['id_job_posting'];
 		$this->data['lowongans']      = $this->db->select('id_job_posting, title')
@@ -79,6 +94,27 @@ class Career_pelamar extends Admin
 
 		$this->template->title('Pelamar');
 		$this->render('backend/standart/administrator/career_pelamar/career_pelamar_list', $this->data);
+	}
+
+	/** Export excel daftar pelamar — pola My_Model::export (blog/biaya_spp)
+	 *  + filter aktif dari query string sama dgn index(). */
+	public function export()
+	{
+		$this->is_allowed('career_pelamar_export');
+
+		$filter = array(
+			'id_job_posting' => (int) $this->input->get('id_job_posting'),
+			'status'         => career_q($this->input->get('status')),
+			'stage_id'       => (int) $this->input->get('stage_id'),
+			'q'              => career_q($this->input->get('q')),
+		);
+		if ($filter['status'] === 'perlu_verifikasi') {
+			$filter['perlu_verifikasi'] = 1;
+			$filter['status'] = '';
+		}
+
+		$rows = $this->model_career_pelamar->daftar_export($filter);
+		$this->model_career_pelamar->export('career_applications', 'career_pelamar', $rows);
 	}
 
 	/** Detail satu lamaran. */
@@ -114,6 +150,10 @@ class Career_pelamar extends Admin
 		$this->data['bisa_konversi'] = $this->is_allowed('career_pelamar_to_guru', false);
 		$this->data['link_guru'] = $this->db->where('id_application', $id_application)
 			->limit(1)->get('career_guru_link')->row();
+		// KARW.1: tombol/lencana konversi pelamar→pegawai (lowongan karyawan).
+		$this->data['bisa_konversi_pegawai'] = $this->is_allowed('career_pelamar_to_pegawai', false);
+		$this->data['link_pegawai'] = $this->db->where('id_application', $id_application)
+			->limit(1)->get('career_pegawai_link')->row();
 
 		$this->template->title('Detail Pelamar');
 		$this->render('backend/standart/administrator/career_pelamar/career_pelamar_view', $this->data);

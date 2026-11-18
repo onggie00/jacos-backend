@@ -122,6 +122,10 @@ class Career_lowongan extends Admin
 		$id = $this->model_career_lowongan->store_lowongan($data);
 		$rids = array();
 		if ($id > 0) {
+			// job_type tidak disimpan oleh store_lowongan (model di luar area
+			// ubah) — persist di sini dlm transaksi sama (pola terbitkan/tutup).
+			$this->db->where('id_job_posting', $id)
+				->update('career_job_postings', array('job_type' => $data['job_type']));
 			foreach ($requirements as $req) {
 				$req['display_order'] = $this->model_career_lowongan->next_order($id);
 				$rid = $this->model_career_lowongan->add_requirement($id, $req);
@@ -144,6 +148,7 @@ class Career_lowongan extends Admin
 		career_audit('create_lowongan', 'career_job_posting', $id, [
 			'title' => $data['title'],
 			'is_published' => (int) $data['is_published'],
+			'job_type' => $data['job_type'],
 			'jumlah_persyaratan' => count($rids),
 		]);
 		// HIGH #26 tetap: redirect eksplisit dikirim. Tombol Simpan/Simpan & kembali
@@ -157,7 +162,9 @@ class Career_lowongan extends Admin
 
 	public function edit($id)
 	{
-		if (!$this->is_allowed('career_lowongan_update')) {
+		// Gerbang utama: view (detail). Update = tambahan: pemegang update
+		// boleh mengubah, pemegang view saja membaca (form read-only).
+		if (!$this->is_allowed('career_lowongan_view')) {
 			return;
 		}
 
@@ -165,9 +172,10 @@ class Career_lowongan extends Admin
 		if (!$posting) {
 			show_error('Lowongan tidak ditemukan.', 404);
 		}
-		if (!$this->is_allowed('career_lowongan_view', false)) {
-			show_error('Izin detail lowongan tidak ada', 403);
-		}
+
+		// Penanda read-only untuk view (pola career_pelamar view: hasil
+		// is_allowed dinilai di controller, dikirim sebagai flag).
+		$this->data['bisa_update'] = $this->is_allowed('career_lowongan_update', false);
 
 		$this->data['lowongan']        = $posting;
 		$this->data['requirements']    = $this->model_career_lowongan->requirements($id);
@@ -215,6 +223,10 @@ class Career_lowongan extends Admin
 			return $this->_json_deny('Minimal 1 persyaratan untuk dapat terbit.');
 		}
 		$ok = $this->model_career_lowongan->change_lowongan($id, $data);
+		// job_type tidak disimpan oleh change_lowongan (model di luar area
+		// ubah) — persist di sini dlm transaksi sama (pola terbitkan/tutup).
+		$this->db->where('id_job_posting', (int) $id)
+			->update('career_job_postings', array('job_type' => $data['job_type']));
 		// 6C nit: transaksi selalu ditutup (auto-rollback bila gagal).
 		$this->db->trans_complete();
 		$ok = ($ok) && $this->db->trans_status();
@@ -226,12 +238,14 @@ class Career_lowongan extends Admin
 			'before' => [
 				'title'        => $old->title,
 				'is_published' => (int) $old->is_published,
+				'job_type'     => $old->job_type,
 				'opening_date' => $old->opening_date,
 				'closing_date' => $old->closing_date,
 			],
 			'after' => [
 				'title'        => $data['title'],
 				'is_published' => (int) $data['is_published'],
+				'job_type'     => $data['job_type'],
 				'opening_date' => $data['opening_date'],
 				'closing_date' => $data['closing_date'],
 			],
@@ -258,11 +272,14 @@ class Career_lowongan extends Admin
 		if ((int) $old->is_published === 1) {
 			return $this->_json_done(true, (int) $id, 'Lowongan sudah terbit.');
 		}
+		$this->db->trans_start();
+		// TOCTOU fix: boleh_terbit (hitung persyr + tanggal) dicek ulang
+		// DI DALAM transaksi (pola edit_save: hitung_persyaratan in-trans).
 		list($ok, $msg) = $this->model_career_lowongan->boleh_terbit($id);
 		if (!$ok) {
+			$this->db->trans_rollback();
 			return $this->_json_done(false, (int) $id, $msg);
 		}
-		$this->db->trans_start();
 		$this->db->where('id_job_posting', (int) $id)
 			->update('career_job_postings', array(
 				'is_published' => 1,
@@ -546,6 +563,16 @@ class Career_lowongan extends Admin
 			'Persyaratan sudah dipakai lamaran dan tidak boleh dihapus (jawaban/dokumen kandidat ikut terhapus).');
 	}
 
+	/**
+	 * Export excel daftar lowongan — pola My_Model::export (blog/biaya_spp).
+	 */
+	public function export()
+	{
+		$this->is_allowed('career_lowongan_export');
+
+		$this->model_career_lowongan->export('career_job_postings', 'career_lowongan');
+	}
+
 	/* ------------------------------------------------------------ */
 	/* Hapus lowongan                                               */
 	/* ------------------------------------------------------------ */
@@ -572,6 +599,20 @@ class Career_lowongan extends Admin
 			// RESTRICT: hapus dulu lewat modul guru bila memang perlu.
 			return $this->_json_done(false, (int) $id, NULL,
 				'Lowongan punya lamaran yang sudah dikonversi menjadi guru — tidak bisa dihapus.');
+		}
+
+		// Mirror guard guru_link: lamaran yang sudah dikonversi pegawai
+		// (career_pegawai_link, RESTRICT ke career_applications) menolak
+		// hapus — link menyimpan id_application, cek via join ke posting.
+		$peg = $this->db->query(
+			'SELECT COUNT(*) n FROM career_pegawai_link pl '
+			.'JOIN career_applications a ON a.id_application = pl.id_application '
+			.'WHERE a.id_job_posting = ?',
+			array((int) $id)
+		)->row();
+		if ($peg && (int) $peg->n > 0) {
+			return $this->_json_done(false, (int) $id, NULL,
+				'Lowongan punya lamaran yang sudah dikonversi menjadi pegawai — tidak bisa dihapus.');
 		}
 
 		if ($this->model_career_lowongan->delete_lowongan($id)) {
@@ -631,6 +672,12 @@ class Career_lowongan extends Admin
 			return 'Jenjang pendidikan maks 20 karakter.';
 		}
 
+		// job_type: whitelist guru/karyawan, default guru (kolom ENUM migration 012).
+		$job_type = (string) $this->input->post('job_type');
+		if (!in_array($job_type, array('guru', 'karyawan'), TRUE)) {
+			$job_type = 'guru';
+		}
+
 		return array(
 			'title'           => $title,
 			'description'     => $description,
@@ -638,6 +685,7 @@ class Career_lowongan extends Admin
 			'closing_date'    => $close_d->format('Y-m-d'),
 			'education_level' => $edu === '' ? NULL : $edu,
 			'is_published'    => $this->input->post('is_published') == '1' ? 1 : 0,
+			'job_type'        => $job_type,
 		);
 	}
 

@@ -22,6 +22,9 @@
                   <?php is_allowed('career_lowongan_add', function(){ ?>
                   <a class="labs-btn labs-btn--success labs-btn--sm btn_add_new" href="<?= site_url('administrator/career_lowongan/add'); ?>"><i class="fa fa-plus-square-o"></i> Tambah</a>
                   <?php }) ?>
+                  <?php is_allowed('career_lowongan_export', function(){ ?>
+                  <a class="labs-btn labs-btn--success labs-btn--sm" title="Export excel daftar lowongan" href="<?= site_url('administrator/career_lowongan/export'); ?>"><i class="fa fa-file-excel-o"></i> Export XLS</a>
+                  <?php }) ?>
                </div>
             </div>
             <div class="labs-card__body">
@@ -60,7 +63,7 @@
                         <?php foreach ($lowongans as $l): ?>
                            <tr>
                               <td><?= (int) $l->id_job_posting; ?></td>
-                              <td><?= html_escape($l->title); ?></td>
+                              <td><?= html_escape($l->title); ?> <?php if ($l->job_type === 'karyawan'): ?><span class="labs-badge labs-badge--info">Karyawan</span><?php else: ?><span class="labs-badge labs-badge--default">Guru</span><?php endif; ?></td>
                               <td class="labs-cell-muted"><?= html_escape($l->education_level !== NULL ? $l->education_level : '-'); ?></td>
                               <td class="labs-cell-muted">
                                  <?= html_escape($l->opening_date !== NULL ? $l->opening_date : '?'); ?>
@@ -140,7 +143,12 @@ $(document).ready(function(){
    // Hapus lowongan — modal konfirmasi (lamaran kandidat ikut terhapus) + POST + CSRF (bukan GET).
    $('#tbody_career_lowongan').on('click', '.remove-data', function(){
       hapusUrl = $(this).data('href');
-      $('#hapus-lowongan-judul').html('Hapus lowongan <strong>' + $(this).closest('tr').find('td:eq(1)').text() + '</strong>?');
+      // XSS fix: judul disuntik sebagai TEKS (text node), bukan .html() —
+      // .text() membuka entity lalu .html() menyuntik ulang (stored XSS).
+      var $judul = $('#hapus-lowongan-judul').empty();
+      $judul.append(document.createTextNode('Hapus lowongan '));
+      $('<strong></strong>').text($(this).closest('tr').find('td:eq(1)').text()).appendTo($judul);
+      $judul.append(document.createTextNode('?'));
       $('#modal-konfirmasi-hapus-lowongan').modal('show');
       return false;
    });

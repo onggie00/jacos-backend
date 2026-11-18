@@ -44,21 +44,17 @@
                <?php endif; ?>
 
                <!-- HIGH #4: action eksplisit ke edit_save/$id -->
-               <?= form_open(site_url('administrator/career_lowongan/edit_save/' . (int) $lowongan->id_job_posting), ['name' => 'form_career_lowongan', 'class' => 'form-horizontal', 'id' => 'form_career_lowongan', 'method' => 'POST']); ?>
+               <?= form_open(site_url('administrator/career_lowongan/edit_save/' . (int) $lowongan->id_job_posting), ['name' => 'form_career_lowongan', 'id' => 'form_career_lowongan', 'method' => 'POST']); ?>
                <?= career_csrf_field(); ?>
                   <div class="labs-form-group">
                      <label for="title" class="labs-form-label">Judul <i class="required">*</i></label>
-                     <div class="col-sm-8 col-xs-12">
-                        <input type="text" class="form-control" name="title" id="title" value="<?= set_value('title', $lowongan->title); ?>" maxlength="200">
-                        <small class="info help-block">Wajib, maks 200 karakter.</small>
-                     </div>
+                     <input type="text" class="form-control" name="title" id="title" value="<?= set_value('title', $lowongan->title); ?>" maxlength="200">
+                     <small class="info help-block">Wajib, maks 200 karakter.</small>
                   </div>
                   <div class="labs-form-group">
                      <label for="description" class="labs-form-label">Deskripsi</label>
-                     <div class="col-sm-8 col-xs-12">
-                        <textarea class="form-control" name="description" id="description" rows="6"><?= set_value('description', $lowongan->description); ?></textarea>
-                        <small class="info help-block">Teks murni (di-escape saat tampil ke kandidat), maks 10.000 karakter.</small>
-                     </div>
+                     <textarea class="form-control" name="description" id="description" rows="6"><?= set_value('description', $lowongan->description); ?></textarea>
+                     <small class="info help-block">Teks murni (di-escape saat tampil ke kandidat), maks 10.000 karakter.</small>
                   </div>
                   <div class="labs-form-group">
                      <span class="labs-form-label">Periode <i class="required">*</i></span>
@@ -75,20 +71,25 @@
                   </div>
                   <div class="labs-form-group">
                      <label for="education_level" class="labs-form-label">Jenjang pendidikan</label>
-                     <div class="col-sm-8 col-xs-12">
-                        <input type="text" class="form-control" name="education_level" id="education_level" value="<?= set_value('education_level', $lowongan->education_level); ?>" maxlength="20">
-                        <small class="info help-block">Teks opsional, maks 20 karakter.</small>
-                     </div>
+                     <input type="text" class="form-control" name="education_level" id="education_level" value="<?= set_value('education_level', $lowongan->education_level); ?>" maxlength="20">
+                     <small class="info help-block">Teks opsional, maks 20 karakter.</small>
+                  </div>
+                  <div class="labs-form-group">
+                     <label for="job_type" class="labs-form-label">Tipe lowongan</label>
+                     <select class="form-control" name="job_type" id="job_type">
+                        <option value="guru" <?= set_select('job_type', 'guru', $lowongan->job_type !== 'karyawan'); ?>>Guru</option>
+                        <option value="karyawan" <?= set_select('job_type', 'karyawan', $lowongan->job_type === 'karyawan'); ?>>Karyawan</option>
+                     </select>
+                     <small class="info help-block">Guru = lowongan untuk guru, karyawan = lowongan staf/karyawan.</small>
                   </div>
                   <div class="labs-form-group">
                      <span class="labs-form-label">Publikasi</span>
-                     <div class="col-sm-8 col-xs-12">
-                        <label class="radio-inline"><input type="radio" name="is_published" value="1" <?= set_radio('is_published', '1', (int) $lowongan->is_published === 1); ?>> Terbit</label>
-                        <label class="radio-inline"><input type="radio" name="is_published" value="0" <?= set_radio('is_published', '0', (int) $lowongan->is_published === 0); ?>> Draf / unpublikasi</label>
-                        <small class="info help-block">Terbit butuh min. 1 persyaratan + tanggal sah (dicek juga saat draf → terbit lewat simpan).</small>
-                     </div>
+                     <label class="radio-inline"><input type="radio" name="is_published" value="1" <?= set_radio('is_published', '1', (int) $lowongan->is_published === 1); ?>> Terbit</label>
+                     <label class="radio-inline"><input type="radio" name="is_published" value="0" <?= set_radio('is_published', '0', (int) $lowongan->is_published === 0); ?>> Draf / unpublikasi</label>
+                     <small class="info help-block">Terbit butuh min. 1 persyaratan + tanggal sah (dicek juga saat draf → terbit lewat simpan).</small>
                   </div>
                   <div class="message"></div>
+                  <?php if (!empty($bisa_update)): ?>
                   <div class="row-fluid col-md-7 col-xs-12 container-button-bottom labs-flex labs-flex-gap-2 labs-mt-5">
                      <button class="labs-btn labs-btn--primary btn_save btn_action" id="btn_save" data-stype='stay' title="Simpan (Ctrl+s)">
                         <i class="fa fa-save"></i> Simpan
@@ -104,6 +105,10 @@
                         <i>Menyimpan data…</i>
                      </span>
                   </div>
+                  <?php else: ?>
+                  <!-- Read-only (pemegang career_lowongan_view tanpa update): tanpa aksi simpan. -->
+                  <a class="labs-btn labs-btn--default btn_action" id="btn_cancel" title="Batal (Ctrl+x)"><i class="fa fa-undo"></i> Kembali</a>
+                  <?php endif; ?>
                <?= form_close(); ?>
 
                <!-- ================= Persyaratan ================= -->
@@ -156,7 +161,8 @@
                   </div>
                   <span style="display:none" id="csrf_holder"><?= career_csrf_field(); ?></span>
 
-                  <!-- Form persyaratan baru (dari template/ad-hoc) -->
+                  <!-- Form persyaratan baru (dari template/ad-hoc) — hanya bisa_update -->
+                  <?php if (!empty($bisa_update)): ?>
                   <div class="labs-filter-inline labs-mt-4">
                      <select class="form-control template_picker" id="req_template">
                         <option value="">-- dari template (opsional) --</option>
@@ -173,11 +179,13 @@
                         <option value="text">Teks</option>
                         <option value="number">Angka</option>
                         <option value="document">Dokumen</option>
+                        <option value="file">File (unggah bebas)</option>
                      </select>
-                     <input type="text" class="form-control" name="allowed_formats" id="req_formats" placeholder="ekstensi koma" disabled>
+                     <input type="text" class="form-control" name="allowed_formats" id="req_formats" placeholder="kosong = bebas (mis. pdf,jpg)" disabled>
                      <input type="number" class="form-control" name="max_file_size_kb" id="req_maxkb" min="1" max="5120" placeholder="maks KB" disabled>
                      <button class="labs-btn labs-btn--success" id="btn_req_save" type="button"><i class="fa fa-plus"></i> Tambah</button>
                   </div>
+                  <?php endif; ?>
                   <div id="req_message" class="help-block labs-mt-2"></div>
 
                   <!-- Dialog ubah persyaratan (inline dgn form kecil) -->
@@ -191,7 +199,7 @@
                            <div class="modal-body">
                               <div class="alert alert-warning hidden" id="edit_lock_note">Baris ini sudah dipakai lamaran — nama/format/ukuran boleh diubah, tipe isian &amp; wajib/opsional terkunci (D12).</div>
                               <form id="form_req_edit" class="form">
-                                 <?php $csrf = career_csrf_token(); ?>
+                                 <?php /* $csrf dihapus: tidak pernah dipakai (CSRF dibaca dari #csrf_holder). */ ?>
                                  <div class="labs-form-group">
                                     <label for="edit_name" class="labs-form-label">Nama</label>
                                     <input type="text" class="form-control" name="requirement_name" id="edit_name" maxlength="200">
@@ -209,14 +217,15 @@
                                        <option value="text">Teks</option>
                                        <option value="number">Angka</option>
                                        <option value="document">Dokumen</option>
+                                       <option value="file">File (unggah bebas)</option>
                                     </select>
                                  </div>
                                  <div class="labs-form-group">
-                                    <label for="edit_formats" class="labs-form-label">Format berkas (document)</label>
-                                    <input type="text" class="form-control" name="allowed_formats" id="edit_formats" placeholder="pdf,jpg">
+                                    <label for="edit_formats" class="labs-form-label">Format berkas (kosong = bebas)</label>
+                                    <input type="text" class="form-control" name="allowed_formats" id="edit_formats" placeholder="mis. pdf,jpg,mp4">
                                  </div>
                                  <div class="labs-form-group">
-                                    <label for="edit_maxkb" class="labs-form-label">Maks KB (document)</label>
+                                    <label for="edit_maxkb" class="labs-form-label">Maks KB (file)</label>
                                     <input type="number" class="form-control" name="max_file_size_kb" id="edit_maxkb" min="1" max="5120">
                                  </div>
                                  <div class="help-block" id="edit_message"></div>
@@ -242,6 +251,12 @@ $(document).ready(function(){
    var ID_POST = <?= (int) $lowongan->id_job_posting; ?>;
    var CSRF    = $('#csrf_holder input[name="career_csrf"]').val();
    var PUNYA   = <?= $punya_lamaran ? 'true' : 'false'; ?>;
+   var BISA_UPDATE = <?= empty($bisa_update) ? 'false' : 'true'; ?>;
+
+   // Read-only: kunci seluruh isian form utk pemegang view tanpa update.
+   if (!BISA_UPDATE) {
+      $('#form_career_lowongan').find('input,select,textarea').prop('disabled', true);
+   }
 
    $('#btn_cancel').click(function(){ window.location.href = BASE_URL + 'administrator/career_lowongan'; return false; });
 
@@ -258,13 +273,21 @@ $(document).ready(function(){
       })
       .done(function(res) {
          if(res.success) {
-            // Selalu ke halaman ubah setelah simpan (anti duplikasi lowongan baru).
-            window.location.href = BASE_URL + 'administrator/career_lowongan/edit/' + ID_POST;
+            // Simpan: tetap di halaman ubah (anti duplikasi lowongan baru).
+            // Simpan & kembali: ke list (UGC m00720).
+            if (save_type == 'back') {
+               window.location.href = BASE_URL + 'administrator/career_lowongan';
+            } else {
+               window.location.href = BASE_URL + 'administrator/career_lowongan/edit/' + ID_POST;
+            }
          } else {
             $('.message').printMessage({message : res.message, type : 'warning'});
          }
       })
-      .fail(function() { $('.message').printMessage({message : 'Error save data', type : 'warning'}); })
+      .fail(function(xhr) {
+         var r = xhr.responseJSON || {};
+         $('.message').printMessage({message : r.message || 'Error save data', type : 'warning'});
+      })
       .always(function() { $('.loading').hide(); });
       return false;
    });
@@ -295,18 +318,37 @@ $(document).ready(function(){
       if (name) { $('#req_name').val(name); }
    });
    $('#req_input').change(function(){
-      var is_doc = $(this).val() === 'document';
-      $('#req_formats').prop('disabled', !is_doc);
-      $('#req_maxkb').prop('disabled', !is_doc);
-      if (is_doc && !$('#req_formats').val()) { $('#req_formats').val('pdf,jpg,jpeg,png,doc,docx'); }
+      var v = $(this).val();
+      var is_berkas = (v === 'document' || v === 'file');
+      $('#req_formats').prop('disabled', !is_berkas);
+      $('#req_maxkb').prop('disabled', !is_berkas);
+      if (v === 'document' && !$('#req_formats').val()) { $('#req_formats').val('pdf,jpg,jpeg,png,doc,docx'); }
+      if (v === 'file') { $('#req_formats').val(''); }
    });
 
    function reloadPage(){
       window.location.href = BASE_URL + 'administrator/career_lowongan/edit/' + ID_POST;
    }
 
+   // ---- tampil error persyaratan: pesan merah + tandai input (field) merah ----
+   var REQ_FIELD_IDS = {
+      add:  { requirement_type:'#req_type', input_type:'#req_input', requirement_name:'#req_name', allowed_formats:'#req_formats', max_file_size_kb:'#req_maxkb' },
+      edit: { requirement_type:'#edit_type', input_type:'#edit_input', requirement_name:'#edit_name', allowed_formats:'#edit_formats', max_file_size_kb:'#edit_maxkb' }
+   };
+   function reqShowError(scope, field, msg){
+      var map = REQ_FIELD_IDS[scope] || {}, $msg = (scope === 'edit') ? $('#edit_message') : $('#req_message');
+      $msg.closest('div').find('.req-invalid').removeClass('req-invalid');
+      if (field && map[field]) { $(map[field]).addClass('req-invalid'); }
+      $msg.html('<span class="text-danger"><i class="fa fa-exclamation-circle"></i> ' + (msg || 'Gagal.') + '</span>');
+   }
+   function reqClearError(scope){
+      var map = REQ_FIELD_IDS[scope] || {}, k;
+      for (k in map) { $(map[k]).removeClass('req-invalid'); }
+   }
+
    // ---- tambah persyaratan (konfirmasi utk WAJIB di lowongan berlamaran) ----
    $('#btn_req_save').click(function(){
+      reqClearError('add');
       $('#req_message').text('Menyimpan…');
       var payload = {
          career_csrf: CSRF,
@@ -324,11 +366,11 @@ $(document).ready(function(){
             else if (PUNYA && $('#req_type').val() === 'required' && confirm(res.message + '\n\nTambahkan tetap?')) {
                payload.konfirmasi = '1';
                $.post(BASE_URL + 'administrator/career_lowongan/requirement_add/' + ID_POST, payload,
-                  function(r2){ if (r2.success) { reloadPage(); } else { $('#req_message').text(r2.message || 'Gagal.'); } }, 'json')
-                  .fail(function(){ $('#req_message').text('Error jaringan.'); });
+                  function(r2){ if (r2.success) { reloadPage(); } else { reqShowError('add', r2.field, r2.message); } }, 'json')
+                  .fail(function(xhr){ var r = xhr.responseJSON || {}; reqShowError('add', r.field, r.message || 'Error jaringan.'); });
             }
-            else { $('#req_message').text(res.message || 'Gagal.'); }
-         }, 'json').fail(function(){ $('#req_message').text('Error jaringan.'); });
+            else { reqShowError('add', res.field, res.message); }
+         }, 'json').fail(function(xhr){ var r = xhr.responseJSON || {}; reqShowError('add', r.field, r.message || 'Error jaringan.'); });
       return false;
    });
 
@@ -345,15 +387,17 @@ $(document).ready(function(){
       if (PUNYA || terkunci) {
          $('#edit_type').val($tr.find('td:eq(2)').text().indexOf('Wajib') === 0 ? 'required' : 'optional');
       }
-      var is_doc = $(this).data('input') === 'document';
-      $('#edit_formats').prop('disabled', !is_doc);
-      $('#edit_maxkb').prop('disabled', !is_doc);
+      var is_berkas = ($(this).data('input') === 'document' || $(this).data('input') === 'file');
+      $('#edit_formats').prop('disabled', !is_berkas);
+      $('#edit_maxkb').prop('disabled', !is_berkas);
       $('#edit_message').text('');
+      $('#modal_req_edit').find('.req-invalid').removeClass('req-invalid');
       $('#modal_req_edit').data('rid', $(this).data('rid')).modal('show');
       return false;
    });
    $('#btn_req_edit_save').click(function(){
       var rid = $('#modal_req_edit').data('rid');
+      reqClearError('edit');
       $('#edit_message').text('Menyimpan…');
       $.post(BASE_URL + 'administrator/career_lowongan/requirement_update/' + rid,
          { career_csrf: CSRF,
@@ -364,8 +408,8 @@ $(document).ready(function(){
            max_file_size_kb: $('#edit_maxkb').is(':disabled') ? '' : $('#edit_maxkb').val() },
          function(res){
             if (res.success) { reloadPage(); }
-            else { $('#edit_message').text(res.message || 'Gagal.'); }
-         }, 'json').fail(function(){ $('#edit_message').text('Error jaringan.'); });
+            else { reqShowError('edit', res.field, res.message); }
+         }, 'json').fail(function(xhr){ var r = xhr.responseJSON || {}; reqShowError('edit', r.field, r.message || 'Error jaringan.'); });
       return false;
    });
 
@@ -394,16 +438,5 @@ $(document).ready(function(){
       return false;
    });
 
-   // ---- hapus lowongan — konfirmasi + POST + CSRF ----
-   $('.btn_delete_row').on('click', function(){
-      var url = $(this).data('href');
-      if (!confirm('Hapus lowongan ini?')) { return false; }
-      $.post(url, { career_csrf: CSRF },
-         function(res){
-            if (res.success) { window.location.href = BASE_URL + 'administrator/career_lowongan'; }
-            else { alert(res.message || 'Gagal menghapus.'); }
-         }, 'json').fail(function(){ alert('Ditolak (403).'); });
-      return false;
-   });
 });
 </script>

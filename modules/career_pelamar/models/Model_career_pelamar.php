@@ -75,6 +75,24 @@ class Model_career_pelamar extends MY_Model {
         return (int) $this->db->get()->row()->n;
     }
 
+    /** Baris export excel daftar pelamar — filter sama dgn daftar();
+     *  alias kolom jadi header sheet (pola My_Model::export). */
+    public function daftar_export($filter = array())
+    {
+        $this->_where_filter($filter);
+        return $this->db->select("a.id_application AS id, c.full_name AS nama, c.email AS email,
+                              prof.phone AS telepon, p.title AS lowongan, a.status AS status,
+                              CONCAT(st.stage_order, ' - ', st.name) AS tahap_berjalan,
+                              a.submitted_at AS tanggal_submit")
+            ->from($this->table_name . ' a')
+            ->join('career_candidates c', 'c.id_candidate = a.id_candidate', 'inner')
+            ->join('career_job_postings p', 'p.id_job_posting = a.id_job_posting', 'inner')
+            ->join('career_candidate_profiles prof', 'prof.id_candidate = a.id_candidate', 'left')
+            ->join('career_stages st', 'st.id_stage = a.current_stage_id', 'left')
+            ->order_by('a.id_application', 'DESC')
+            ->get();
+    }
+
     private function _where_filter($filter)
     {
         if (isset($filter['id_job_posting']) && (int) $filter['id_job_posting'] > 0) {
@@ -112,7 +130,7 @@ class Model_career_pelamar extends MY_Model {
     public function find_lamaran($id_application)
     {
         return $this->db->select('a.*, c.full_name, c.email,
-                                  p.title AS posting_title, p.closing_date')
+                                  p.title AS posting_title, p.closing_date, p.job_type')
             ->from($this->table_name . ' a')
             ->join('career_candidates c', 'c.id_candidate = a.id_candidate', 'inner')
             ->join('career_job_postings p', 'p.id_job_posting = a.id_job_posting', 'inner')
@@ -311,13 +329,14 @@ public function set_verifikasi($id_application_requirement, $baris_req, $app, $k
 
 /**
  * Keputusan tahap (D16) — PANGGIL dalam transaksi + lamaran SUDAH
- * terkunci FOR UPDATE. $n = stage order 1..5, $keputusan = passed/failed.
+ * terkunci FOR UPDATE. $n = stage order 1..N (job_type lamaran),
+ * $keputusan = passed/failed.
  */
 public function putus_tahap($id_application, $n, $keputusan)
 {
     $tahapan = career_stages_rekap($id_application);
-    if (count($tahapan) !== 5) {
-        return array(FALSE, '409|Perangkat tahap belum lengkap (5 tahap wajib).');
+    if (count($tahapan) < 1) {
+        return array(FALSE, '409|Perangkat tahap belum lengkap.');
     }
     list($ok, $pesan) = career_stage_keputusan_valid($tahapan, $n, $keputusan);
     if ( ! $ok) { return array(FALSE, $pesan); }
@@ -341,7 +360,7 @@ public function putus_tahap($id_application, $n, $keputusan)
         career_notify($app->id_candidate, 'stage_failed',
             'Hasil tahap seleksi',
             'Anda tidak melanjutkan ke tahap berikutnya. Terima kasih atas partisipasi Anda.');
-    } elseif ((int) $n < 5) {
+    } elseif ((int) $n < count($tahapan)) {
         career_notify($app->id_candidate, 'stage_passed',
             'Tahap seleksi lulus',
             'Anda melanjutkan ke tahap berikutnya. Pantau halaman riwayat untuk informasi jadwal.');
@@ -372,7 +391,7 @@ public function koreksi_tahap($id_application, $n, $keputusan_baru, $alasan)
         return array(FALSE, '409|Koreksi hanya untuk lamaran submitted/in_process/accepted/not_accepted.');
     }
     $tahapan = career_stages_rekap($id_application);
-    if (count($tahapan) !== 5 || ! isset($tahapan[$n - 1])) {
+    if (count($tahapan) < 1 || ! isset($tahapan[$n - 1])) {
         return array(FALSE, '404|Tahap tidak ditemukan.');
     }
     $cur = $tahapan[$n - 1];
@@ -395,7 +414,7 @@ public function koreksi_tahap($id_application, $n, $keputusan_baru, $alasan)
     // Butir #5: koreksi un-publish jadwal tahap N + semua tahap
     // berikutnya; tahap berikutnya yang sudah diputuskan kembali
     // pending (jadwal/scheduled yatim tidak boleh tertinggal).
-    for ($i = (int) $n; $i <= 5; $i++) {
+    for ($i = (int) $n; $i <= count($tahapan); $i++) {
         $t = $tahapan[$i - 1];
         $this->db->where('id_application_stage', (int) $t->id_application_stage)
             ->where('is_published', 1)
@@ -433,16 +452,16 @@ public function koreksi_tahap($id_application, $n, $keputusan_baru, $alasan)
     return array(TRUE, 'Koreksi keputusan disimpan.');
 }
 
-/** Status akhir "Diterima" — eksplisit, hanya bila tahap 1..5 semua passed (D16.4). */
+/** Status akhir "Diterima" — eksplisit, hanya bila semua tahap lamaran passed (D16.4). */
 public function terima_akhir($id_application)
 {
     $tahapan = career_stages_rekap($id_application);
-    if (count($tahapan) !== 5) {
-        return array(FALSE, '409|Perangkat tahap belum lengkap (5 tahap wajib).');
+    if (count($tahapan) < 1) {
+        return array(FALSE, '409|Perangkat tahap belum lengkap.');
     }
     foreach ($tahapan as $t) {
         if ($t->status !== 'passed') {
-            return array(FALSE, '409|Diterima hanya bila tahap 1-5 semua lulus.');
+            return array(FALSE, '409|Diterima hanya bila semua tahap lulus.');
         }
     }
     $app = $this->db->where('id_application', (int) $id_application)->get('career_applications')->row();

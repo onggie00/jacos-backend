@@ -66,6 +66,9 @@ if ( ! function_exists('labs_initials')) {
                   <?php foreach ($ringkasan as $k_ => $c_): ?>
                      <span class="labs-badge labs-badge--default"><?= $k_; ?>: <?= (int) $c_; ?></span>
                   <?php endforeach; ?>
+                  <?php is_allowed('career_pelamar_export', function() use ($base_query) { ?>
+                     <a class="labs-btn labs-btn--success labs-btn--sm" title="Export excel daftar pelamar (mengikuti filter aktif)" href="<?= site_url('administrator/career_pelamar/export'); ?><?= $base_query !== '' ? '?' . $base_query : ''; ?>"><i class="fa fa-file-excel-o"></i> Export XLS</a>
+                  <?php }); ?>
                </div>
 
                <div class="labs-table-wrap labs-mt-3">

@@ -36,9 +36,10 @@ class Career_guru extends Admin
 		$this->is_allowed('career_pelamar_to_guru');
 
 		$id_application = (int) $id_application;
-		$app = $this->db->select('ap.id_application, ap.status, ap.id_candidate, ap.submitted_at, c.full_name, c.email')
+		$app = $this->db->select('ap.id_application, ap.status, ap.id_candidate, ap.submitted_at, c.full_name, c.email, p.job_type')
 			->from('career_applications ap')
 			->join('career_candidates c', 'c.id_candidate = ap.id_candidate', 'INNER')
+			->join('career_job_postings p', 'p.id_job_posting = ap.id_job_posting', 'INNER')
 			->where('ap.id_application', $id_application)
 			->limit(1)
 			->get()
@@ -51,6 +52,13 @@ class Career_guru extends Admin
 
 		if ($app->status !== 'accepted') {
 			set_message('Hanya lamaran dengan status Diterima yang dapat dikonversi.', 'error');
+			redirect('administrator/career_pelamar/view/' . $id_application);
+		}
+
+		// GURU.1 guard job_type: hanya lamaran lowongan guru (bukan karyawan)
+		// yang boleh dikonversi menjadi guru.
+		if ($app->job_type !== 'guru') {
+			set_message('Hanya lamaran lowongan guru yang dapat dikonversi menjadi guru.', 'error');
 			redirect('administrator/career_pelamar/view/' . $id_application);
 		}
 
