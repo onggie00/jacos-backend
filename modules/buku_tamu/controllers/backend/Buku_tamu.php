@@ -21,10 +21,19 @@ class Buku_tamu extends Admin
 	}
 
 	/**
-	 * Dashboard: kartu statistik + grafik.
+	 * Halaman utama modul: DAFTAR tamu (dengan filter + pagination).
 	 *
 	 */
 	public function index()
+	{
+		$this->tamu(0);
+	}
+
+	/**
+	 * Dashboard: kartu statistik + grafik.
+	 *
+	 */
+	public function dashboard()
 	{
 		$this->is_allowed('bukutamu_view');
 
@@ -33,7 +42,7 @@ class Buku_tamu extends Admin
 		$this->data['grafik']         = $this->model_buku_tamu->grafik();
 		$this->data['badge']          = $this->_badge_map();
 
-		$this->template->title('Buku Tamu');
+		$this->template->title('Buku Tamu Dashboard');
 		$this->render('backend/standart/administrator/buku_tamu/buku_tamu_dashboard', $this->data);
 	}
 

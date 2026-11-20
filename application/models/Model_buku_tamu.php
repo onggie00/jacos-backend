@@ -349,8 +349,6 @@ class Model_buku_tamu extends CI_Model {
 	 * - per_jenjang/sumber: count created_at bulan berjalan (group_by kolom).
 	 * - topik: decode JSON topik_ditanyakan rows bulan berjalan (PHP json_decode),
 	 *   loop frekuensi tiap topik.
-	 * - tren: array of array('tanggal','total') 14 hari terakhir created_at
-	 *   (group_by tanggal, hari kosong diisi 0).
 	 */
 	public function grafik()
 	{
@@ -395,28 +393,10 @@ class Model_buku_tamu extends CI_Model {
 		}
 		arsort($topik);
 
-		$tren = array();
-		$by_date = array();
-		$start = date('Y-m-d 00:00:00', strtotime('-13 days'));
-		$this->db->select('DATE(created_at) AS tanggal, COUNT(*) AS total', FALSE)
-			->where('deleted_at IS NULL', NULL, FALSE)
-			->where('created_at >=', $start)
-			->group_by('DATE(created_at)');
-		foreach ($this->db->get('buku_tamu')->result_array() as $r)
-		{
-			$by_date[$r['tanggal']] = (int) $r['total'];
-		}
-		for ($i = 13; $i >= 0; $i--)
-		{
-			$d = date('Y-m-d', strtotime('-' . $i . ' days'));
-			$tren[] = array('tanggal' => $d, 'total' => isset($by_date[$d]) ? $by_date[$d] : 0);
-		}
-
 		return array(
 			'per_jenjang' => $per_jenjang,
 			'sumber'      => $sumber,
 			'topik'       => $topik,
-			'tren'        => $tren,
 		);
 	}
 
