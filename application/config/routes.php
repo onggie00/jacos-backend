@@ -169,3 +169,8 @@ $route['apiweb/psb/export_pdf_siswa'] = 'apiweb/psb/Export_pdf_siswa';
 $route['apiweb/ketentuan/ketentuan_pendaftaran_sd'] = 'apiweb/ketentuan/Ketentuan_pendaftaran_sd';
 $route['apiweb/ketentuan/ketentuan_pendaftaran_kb'] = 'apiweb/ketentuan/Ketentuan_pendaftaran_kb';
 $route['apiweb/ketentuan/ketentuan_pendaftaran_tk'] = 'apiweb/ketentuan/Ketentuan_pendaftaran_tk';
+
+// Bukutamu admin API — class 'Admin' sudah terpakai core (My_Controller.php:456),
+// controller-nya bernama Bukutamu_admin; URL tetap /apibukutamu/admin/<method>.
+$route['apibukutamu/admin/(:any)'] = 'apibukutamu/bukutamu_admin/$1';
+$route['apibukutamu/admin/(:any)/(:num)'] = 'apibukutamu/bukutamu_admin/$1/$2';
