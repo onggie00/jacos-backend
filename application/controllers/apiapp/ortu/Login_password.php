@@ -24,7 +24,7 @@ class Login_password extends REST_Controller {
       if(isset($headers['x-token']))
         $token =  $headers['x-token'];
 
-        $email = $this->post("email_office");
+        $email = $this->post("email");
         $data_login = array();
         //Priorias cek email Pimpinan dari FT, SMA, SMP, SD
         //FT
@@ -254,6 +254,11 @@ class Login_password extends REST_Controller {
                     	return;
                     }
                     $get_siswa_aktif = $this->mymodel->getbywhere("siswa_sd_aktif", "id_siswa_sd", $cek_email_ortu->id_siswa, "row");
+                    if (empty($get_siswa_aktif)) {
+                        $msg = array('status' => 0, 'message' => 'Data siswa aktif tidak ditemukan', 'data' => array());
+                        $this->response($msg, "200");
+                        return;
+                    }
                     //insert id siswa
                     $data_ortu->id_siswa_aktif=$get_siswa_aktif->id_siswa_sd_aktif;
                     $data_ortu->is_active=$get_siswa_aktif->is_active;
@@ -280,6 +285,11 @@ class Login_password extends REST_Controller {
                 	return;
                 }
                 $get_siswa_aktif = $this->mymodel->getbywhere("siswa_smp_aktif", "id_siswa_smp", $cek_email_ortu->id_siswa, "row");
+                if (empty($get_siswa_aktif)) {
+                    $msg = array('status' => 0, 'message' => 'Data siswa aktif tidak ditemukan', 'data' => array());
+                    $this->response($msg, "200");
+                    return;
+                }
                 //insert id siswa
                 $data_ortu->id_siswa_aktif=$get_siswa_aktif->id_siswa_smp_aktif;
                 $data_ortu->is_active=$get_siswa_aktif->is_active;
@@ -306,6 +316,11 @@ class Login_password extends REST_Controller {
                 	return;
                 }
                 $get_siswa_aktif = $this->mymodel->getbywhere("siswa_sma_aktif", "id_siswa_sma", $cek_email_ortu->id_siswa, "row");
+                if (empty($get_siswa_aktif)) {
+                    $msg = array('status' => 0, 'message' => 'Data siswa aktif tidak ditemukan', 'data' => array());
+                    $this->response($msg, "200");
+                    return;
+                }
                 //insert id siswa  
                 $data_ortu->id_siswa_aktif=$get_siswa_aktif->id_siswa_sma_aktif;
                 $data_ortu->is_active=$get_siswa_aktif->is_active;
@@ -332,6 +347,11 @@ class Login_password extends REST_Controller {
             	return;
             }
             $get_siswa_aktif = $this->mymodel->getbywhere("siswa_ft_aktif", "id_siswa_ft", $cek_email_ortu->id_siswa, "row");
+            if (empty($get_siswa_aktif)) {
+                $msg = array('status' => 0, 'message' => 'Data siswa aktif tidak ditemukan', 'data' => array());
+                $this->response($msg, "200");
+                return;
+            }
             //insert id siswa    
             $data_ortu->id_siswa_aktif=$get_siswa_aktif->id_siswa_ft_aktif;
             $data_ortu->is_active=$get_siswa_aktif->is_active;
@@ -342,6 +362,72 @@ class Login_password extends REST_Controller {
             }
             $data_ortu->jenjang = "ft";
             }
+
+        //Priorias cek email dari Guru KB (login app baru)
+        if (empty($data_guru)) {
+          $cek_email_guru = $this->mymodel->withquery("select * from guru_kb where email_ms_office = '$email' and deleted_at is null","row");
+          if (!empty($cek_email_guru)) {
+            if (!jacos_verify_password($this->post("password"), $cek_email_guru->password)) {
+              $msg = array('status' => 0, 'message' => 'Email atau password salah', 'data' => array());
+              $status = "200";
+              $this->response($msg,$status);
+              return;
+            }
+            if (empty($cek_email_guru->is_login_app)) {
+            	$msg = array('status' => 0, 'message' => 'Akun tidak memiliki akses login aplikasi', 'data' => array());
+            	$status = "200";
+            	$this->response($msg,$status);
+            	return;
+            }
+            $data_guru = $cek_email_guru;
+            $data_guru->jenjang="kb";
+            if (date("Y-m-d H:i:s", strtotime($data_guru->token_expired)) < date("Y-m-d H:i:s") || empty($data_guru->token) || $data_guru->token_expired == "0000-00-00 00:00:00") {
+            $token_new = md5($data_guru->email." ".date("YmdHis"));
+            $this->mymodel->update("guru_kb",array("token" => $token_new, "token_expired" => date("Y-m-d H:i:s",strtotime("+3 days"))), "email_ms_office", $email );
+            $data_guru->token = $token_new;
+            $data_guru->token_expired=date("Y-m-d H:i:s",strtotime("+3 days"));
+            }
+          }
+        }
+
+        //Priorias cek email dari Ortu KB & TK (login app baru)
+        if (empty($data_ortu)) {
+          foreach (array("kb", "tk") as $jenjang_kbtk) {
+            $cek_email_ortu = $this->mymodel->withquery("select id_siswa_".$jenjang_kbtk." as id_siswa, nama_lengkap,nama_ayah,nama_ibu, email, email_ms_office_ortu as email_ms_office, token_ortu, token_expired_ortu, password_ortu, is_login_app_ortu from siswa_".$jenjang_kbtk." where email_ms_office_ortu = '".$email."' and deleted_at_ortu is null","row");
+            if (empty($cek_email_ortu)) {
+              continue;
+            }
+            $data_ortu = $cek_email_ortu;
+            if (!jacos_verify_password($this->post("password"), $data_ortu->password_ortu)) {
+              $msg = array('status' => 0, 'message' => 'Email atau password salah', 'data' => array());
+              $status = "200";
+              $this->response($msg,$status);
+              return;
+            }
+            if (empty($data_ortu->is_login_app_ortu)) {
+            	$msg = array('status' => 0, 'message' => 'Akun tidak memiliki akses login aplikasi', 'data' => array());
+            	$status = "200";
+            	$this->response($msg,$status);
+            	return;
+            }
+            $get_siswa_aktif = $this->mymodel->getbywhere("siswa_".$jenjang_kbtk."_aktif", "id_siswa_".$jenjang_kbtk, $data_ortu->id_siswa, "row");
+            if (empty($get_siswa_aktif)) {
+              $msg = array('status' => 0, 'message' => 'Data siswa aktif tidak ditemukan', 'data' => array());
+              $this->response($msg, "200");
+              return;
+            }
+            //insert id siswa
+            $data_ortu->id_siswa_aktif=$get_siswa_aktif->{"id_siswa_".$jenjang_kbtk."_aktif"};
+            $data_ortu->is_active=$get_siswa_aktif->is_active;
+            if (date("Y-m-d H:i:s", strtotime($data_ortu->token_expired_ortu)) < date("Y-m-d H:i:s") || empty($data_ortu->token_expired_ortu)) {
+            $token_new = md5($data_ortu->email." ".date("YmdHis"));
+            $this->mymodel->update("siswa_".$jenjang_kbtk,array("token_ortu" => $token_new, "token_expired_ortu" => date("Y-m-d H:i:s",strtotime("+3 days"))), "email_ms_office_ortu", $email );
+            $data_ortu->token = $token_new;
+            }
+            $data_ortu->jenjang = $jenjang_kbtk;
+            break;
+          }
+        }
 
         if (!empty($data_ortu)) {
             unset($data_ortu->password_ortu);

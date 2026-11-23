@@ -226,6 +226,21 @@ class Login_v2 extends REST_Controller {
             $data_ortu->jenjang = "ft";
             }
 
+        //Priorias cek email dari Guru KB (login app baru)
+        if (empty($data_guru)) {
+          $cek_email_guru = $this->mymodel->withquery("select * from guru_kb where email_ms_office = '$email' and deleted_at is null","row");
+          if (!empty($cek_email_guru)) {
+            $data_guru = $cek_email_guru;
+            $data_guru->jenjang="kb";
+            if (date("Y-m-d H:i:s", strtotime($data_guru->token_expired)) < date("Y-m-d H:i:s") || empty($data_guru->token) || $data_guru->token_expired == "0000-00-00 00:00:00") {
+            $token_new = md5($data_guru->email." ".date("YmdHis"));
+            $this->mymodel->update("guru_kb",array("token" => $token_new, "token_expired" => date("Y-m-d H:i:s",strtotime("+3 days"))), "email_ms_office", $email );
+            $data_guru->token = $token_new;
+            $data_guru->token_expired=date("Y-m-d H:i:s",strtotime("+3 days"));
+            }
+          }
+        }
+
         if (!empty($data_guru)) {
           unset($data_guru->password);
           if (!empty($data)) unset($data->password);

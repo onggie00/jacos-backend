@@ -24,7 +24,7 @@ class Login_password extends REST_Controller {
       if(isset($headers['x-token']))
         $token =  $headers['x-token'];
 
-        $email = $this->post("email_office");
+        $email = $this->post("email");
 
         //Priorias cek email dari FT, SMA, SMP, SD
         //FT
@@ -164,6 +164,45 @@ class Login_password extends REST_Controller {
             
           }
           $data->jenjang = "ft";
+        }
+
+        //Priorias cek email dari KB & TK (login app baru)
+        if (empty($data)) {
+          foreach (array("kb", "tk") as $jenjang_kbtk) {
+            $cek_email = $this->mymodel->withquery("select id_siswa_".$jenjang_kbtk." as id_siswa, nama_lengkap, email, email_ms_office, token, token_expired, password, is_login_app from siswa_".$jenjang_kbtk." where email_ms_office = ".$this->db->escape($email)." and deleted_at is null order by id_siswa_".$jenjang_kbtk." DESC","result");
+            if (empty($cek_email)) {
+              continue;
+            }
+            $data = $cek_email[0];
+            if (!jacos_verify_password($this->post("password"), $data->password)) {
+              $msg = array('status' => 0, 'message' => 'Email atau password salah', 'data' => array());
+              $status = "200";
+              $this->response($msg,$status);
+              return;
+            }
+            if (empty($data->is_login_app)) {
+            	$msg = array('status' => 0, 'message' => 'Akun tidak memiliki akses login aplikasi', 'data' => array());
+            	$status = "200";
+            	$this->response($msg,$status);
+            	return;
+            }
+            $get_siswa_aktif = $this->mymodel->getbywhere("siswa_".$jenjang_kbtk."_aktif", "id_siswa_".$jenjang_kbtk, $data->id_siswa, "row");
+            if (empty($get_siswa_aktif)) {
+              $msg = array('status' => 0, 'message' => 'Data siswa aktif tidak ditemukan', 'data' => array());
+              $this->response($msg, "200");
+              return;
+            }
+            //insert id siswa
+            $data->id_siswa_aktif=$get_siswa_aktif->{"id_siswa_".$jenjang_kbtk."_aktif"};
+            $data->is_active=$get_siswa_aktif->is_active;
+            if (date("Y-m-d H:i:s", strtotime($data->token_expired)) < date("Y-m-d H:i:s") || empty($data->token_expired)) {
+              $token_new = md5($data->email." ".date("YmdHis"));
+              $this->mymodel->update("siswa_".$jenjang_kbtk,array("token" => $token_new, "token_expired" => date("Y-m-d H:i:s",strtotime("+7 days"))), "email_ms_office", $email );
+              $data->token = $token_new;
+            }
+            $data->jenjang = $jenjang_kbtk;
+            break;
+          }
         }
 
         if (!empty($data)) {
