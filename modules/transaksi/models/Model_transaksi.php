@@ -52,9 +52,9 @@ class Model_transaksi extends MY_Model {
             }
             $where = '(' . implode(' OR ', $conds) . ')';
         } elseif (in_array($field, $this->field_search_siswa)) {
-            // field biodata: cari di 4 tabel siswa
+            // field biodata: cari di 6 tabel siswa
             $conds = array();
-            foreach (array('sd', 'smp', 'sma', 'ft') as $t) {
+            foreach (array('sd', 'smp', 'sma', 'ft', 'kb', 'tk') as $t) {
                 $conds[] = "COALESCE(siswa_" . $t . "." . $field . ", '') LIKE '%" . $q . "%'";
             }
             $where = '(' . implode(' OR ', $conds) . ')';

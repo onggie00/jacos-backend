@@ -179,12 +179,12 @@
                               <input type="checkbox" class="flat-red check" name="id[]" value="<?= $transaksi->id_transaksi; ?>">
                            </td>
                            <td><span class="labs-fw-semi"><?= _ent($transaksi->no_transaksi); ?></span></td>
-                           <!-- Biodata siswa dari join 4 tabel siswa_* -->
+                           <!-- Biodata siswa dari join 6 tabel siswa_*; fallback user_name transaksi bila baris siswa tidak ditemukan (mis. siswa sudah dihapus) -->
                            <?php
                               $biodata_nama = '';
                               $biodata_nisn = '';
                               $biodata_no_peserta = '';
-                              foreach (array('sd', 'smp', 'sma', 'ft') as $t) {
+                              foreach (array('sd', 'smp', 'sma', 'ft', 'kb', 'tk') as $t) {
                                  $id_field = 'id_siswa_' . $t;
                                  if (!empty($transaksi->$id_field)) {
                                     $biodata_nama = $transaksi->{'nama_lengkap_' . $t};
@@ -193,13 +193,18 @@
                                     break;
                                  }
                               }
+                              $biodata_fallback = '';
+                              if ($biodata_nama == '' && !empty($transaksi->user_name)) {
+                                 $biodata_nama = $transaksi->user_name;
+                                 $biodata_fallback = '<br><small class="labs-text-light">biodata siswa tidak ditemukan</small>';
+                              }
                            ?>
                            <td>
                               <?php if ($biodata_nama != '') : ?>
                                  <div class="labs-name-cell">
                                     <span class="labs-avatar labs-avatar--sm"><i class="fa fa-user"></i></span>
                                     <span>
-                                       <span class="labs-fw-semi"><?= _ent($biodata_nama); ?></span><br>
+                                       <span class="labs-fw-semi"><?= _ent($biodata_nama); ?></span><?= $biodata_fallback; ?><br>
                                        <small class="labs-text-muted">NISN: <?= _ent($biodata_nisn != '' ? $biodata_nisn : '-'); ?> &bull; No. Peserta: <?= _ent($biodata_no_peserta != '' ? $biodata_no_peserta : '-'); ?></small>
                                     </span>
                                  </div>
@@ -235,7 +240,7 @@
                                  <?php is_allowed('transaksi_delete', function() use ($transaksi){?>
                                  <a href="javascript:void(0);" data-href="<?= site_url('administrator/transaksi/delete/' . $transaksi->id_transaksi); ?>" class="labs-btn labs-btn--danger labs-btn--sm remove-data" title="<?= cclang('remove_button'); ?>"><i class="fa fa-trash"></i></a>
                                  <?php }) ?>
-                                 <a href="<?= site_url('administrator/transaksi/reactivate_va/' . $transaksi->id_transaksi); ?>" class="labs-btn labs-btn--default labs-btn--sm" title="Reactivate VA"><i class="fa fa-ban"></i></a>
+                                 <a href="<?= site_url('administrator/transaksi/reactivate_va/' . $transaksi->id_transaksi); ?>" class="labs-btn labs-btn--default labs-btn--sm" title="Reactivate VA"><i class="fa fa-refresh"></i></a>
                               </div>
                            </td>
                         </tr>
