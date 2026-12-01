@@ -1,0 +1,42 @@
+info:
+  name: Generate Tagihan Sandbox - Inquiry (BNI Dev)
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/psb/generate_tagihan_sandbox/inquiry"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: trx_id
+        type: text
+        value: ""
+        description: WAJIB — invoice/billing id (nilai 'trx_id' dari response createbilling). Isi trx_id yang tidak ada untuk uji abnormal response 101 Billing not found.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  INQUIRY BILLING BNI SANDBOX (POST {{base_url_prod}}/apiweb/psb/generate_tagihan_sandbox/inquiry, header x-api-key).
+  Mengambil status/detail billing yang sudah dibuat lewat 'Generate Tagihan Sandbox (BNI Dev)'.
+  Sesuai dok BNI VA Credit 3.0.9 §2.2 (type = inquirybilling). Tidak menulis data apa pun.
+
+  NORMAL: isi trx_id billing aktif. Response sukses memuat data.detail:
+    va_status: 1 = active, 2 = inactive
+    payment_amount / payment_ntb / datetime_payment: terisi bila sudah dibayar
+    billing_type, trx_amount, virtual_account, datetime_expired, dst.
+
+  ABNORMAL (UAT "Abnormal Inquirybilling"): isi trx_id yang tidak ada ->
+  response gagal dengan bni_raw status 101 "Billing not found."
+
+  Gunakan endpoint ini juga untuk memastikan hasil pembayaran Payment Simulator
+  (bni-ecollection.com) sudah masuk sebelum lanjut skenario UAT berikutnya.

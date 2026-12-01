@@ -1,0 +1,67 @@
+info:
+  name: Generate Tagihan Sandbox - Update (BNI Dev)
+  type: http
+  seq: 17
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/psb/generate_tagihan_sandbox/update"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: trx_id
+        type: text
+        value: ""
+        description: WAJIB — invoice/billing id yang mau diupdate (dari response createbilling). Isi yang tidak ada untuk uji abnormal 101 Billing not found.
+      - name: nominal
+        type: text
+        value: ""
+        description: OPSIONAL — amount baru. Uji Abnormal Updatebilling Amount Partial Payment 107 — billing yang SUDAH dibayar (fixed terbayar / partial terbayar sebagian) diupdate dengan nominal < total terbayar, response 107 Amount can not be changed.
+      - name: masa_aktif_jam
+        type: text
+        value: ""
+        description: OPSIONAL — masa aktif baru dalam jam dihitung dari sekarang (uji "Updatebilling Expired Date"). Kosong = expired lama dipertahankan.
+      - name: nama
+        type: text
+        value: ""
+        description: OPSIONAL — nama customer baru (default = nilai lama dipertahankan)
+      - name: email
+        type: text
+        value: ""
+        description: OPSIONAL — email customer baru (default = nilai lama dipertahankan)
+      - name: description
+        type: text
+        value: ""
+        description: OPSIONAL — deskripsi billing baru
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  UPDATE BILLING BNI SANDBOX (POST {{base_url_prod}}/apiweb/psb/generate_tagihan_sandbox/update, header x-api-key).
+  Sesuai dok BNI VA Credit 3.0.9 §2.3 (type = updatebilling).
+
+  PERILAKU PENTING: menurut dok §2.3, field updatebilling yang TIDAK dikirim akan DITIMPA string
+  kosong di bank. Karena itu endpoint ini selalu INQUIRY dulu untuk mengambil nilai eksisting
+  (trx_id, billing_type, virtual_account, nama, email, expired) — baru parameter yang dikirim
+  yang dioverride. trx_id / billing_type / virtual_account TIDAK BOLEH berubah per dok.
+
+  PARAMETER WAJIB: trx_id. Tidak dikenal -> response gagal bni_raw status 101 "Billing not found."
+  (UAT "Abnormal-Updatebilling 101 Billing Not found").
+
+  SKENARIO UAT:
+  - Update amount (normal): billing belum pernah dibayar, isi nominal baru -> sukses.
+  - Update expired date: isi masa_aktif_jam -> datetime_expired diperpanjang, sukses.
+  - 107 Amount can not be changed: billing sudah dibayar (bayar dulu via Payment Simulator
+    bni-ecollection.com), lalu update dengan nominal < total terbayar -> bni_raw status 107.
+
+  CATATAN: billing yang sudah dibayar tidak bisa dikembalikan; untuk UAT 107 gunakan billing
+  uji coba, bukan billing pendaftaran asli.

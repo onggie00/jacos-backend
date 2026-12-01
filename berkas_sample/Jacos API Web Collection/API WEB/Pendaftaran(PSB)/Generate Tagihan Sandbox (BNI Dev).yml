@@ -14,7 +14,7 @@ http:
     data:
       - name: nominal
         type: text
-        value: "10000"
+        value: "50000"
         description: OPSIONAL — nominal tagihan uji coba (default 50000)
       - name: nama
         type: text
@@ -28,6 +28,22 @@ http:
         type: text
         value: "24"
         description: OPSIONAL — masa aktif VA dalam jam (default 24)
+      - name: billing_type
+        type: text
+        value: i
+        description: OPSIONAL — tipe billing dok BNI 3.0.9 Appendix A (c = fixed default, o = open, i = partial/installment, m = minimum, n = open minimum, x = open maximum). Untuk 'o' nominal otomatis 0 (wajib per dok, else error 011).
+      - name: trx_id
+        type: text
+        value: ""
+        description: OPSIONAL — override trx_id. Isi trx_id billing lama untuk uji abnormal 105 Duplicate Billing ID. Kosong = trx_id baru otomatis.
+      - name: va_number
+        type: text
+        value: ""
+        description: OPSIONAL — override nomor VA (16 digit). Isi format salah untuk uji abnormal 006 Invalid VA Number; isi VA billing aktif lain untuk uji abnormal 102 VA Number is in use. Kosong = VA baru otomatis.
+      - name: omit
+        type: text
+        value: ""
+        description: OPSIONAL — daftar field yang DIBUANG dari payload (dipisah koma), uji abnormal 001 Incomplete/invalid Parameter(s). Contoh omit=customer_name.
   auth: inherit
 
 settings:
@@ -45,6 +61,19 @@ docs: |-
 
   Gunakan endpoint ini untuk menguji kredensial sandbox (bni_client_id, bni_secret_key, bni_prefix)
   sebelum mencoba 'Pendaftaran SD/KB/TK (Kanal Website)'.
+
+  TIPE BILLING (param billing_type, dok 3.0.9 Appendix A):
+    c = Fixed payment (default)      — dibayar exact sesuai nominal
+    o = Open payment                 — nominal otomatis 0, boleh dibayar berkali-kali
+    i = Partial payment              — boleh dibayar berkali-kali selama < nominal
+    m = Minimum payment              — dibayar >= nominal, sekali
+    n = Open minimum payment         — dibayar >= nominal, berkali-kali
+    x = Open maximum payment         — dibayar <= nominal, berkali-kali
+
+  PARAMETER UJI ABNORMAL:
+    trx_id  : isi trx_id lama  -> 105 Duplicate Billing ID
+    va_number: isi format salah -> 006 Invalid VA Number; isi VA aktif lain -> 102 VA Number is in use
+    omit    : buang field payload, mis. omit=customer_name -> 001 Incomplete/invalid Parameter(s)
 
   RESPONSE GAGAL (contoh nyata saat IP server belum di-whitelist BNI):
   {
