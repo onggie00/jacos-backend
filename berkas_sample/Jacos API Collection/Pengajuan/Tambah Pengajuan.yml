@@ -1,0 +1,57 @@
+info:
+  name: Tambah Pengajuan
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url_dev}}/apiapp/pengajuan/tambah_pengajuan"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+    - name: x-api-token
+      value: 5e9e85ee115d7b987b20bdb3973dd2b9
+  body:
+    type: multipart-form
+    data:
+      - name: npp
+        type: text
+        value: 123.25.123
+      - name: nama_lengkap
+        type: text
+        value: Richi Pimpinan Tes
+      - name: submission_code
+        type: text
+        value: CUTI
+      - name: notes
+        type: text
+        value: Cuti saja
+      - name: date_start
+        type: text
+        value: 2026-04-29
+      - name: date_end
+        type: text
+        value: 2026-04-30
+      - name: role
+        type: text
+        value: director
+        description: director, teacher, employee
+      - name: jenjang
+        type: text
+        value: SMA
+        description: required if director / teacher
+      - name: file_submission
+        type: file
+        value:
+          - postman-cloud:///1f0b9180-78a1-4950-8f30-93cc391e6057
+        description: optional / required based on submission_code
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

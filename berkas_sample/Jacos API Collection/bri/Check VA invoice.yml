@@ -1,0 +1,38 @@
+info:
+  name: Check VA invoice
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/check_invoice?bank=BRI&va_number=1380380246366"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  params:
+    - name: no_transaksi
+      value: LDUI-FT-202411301710-563
+      type: query
+      disabled: true
+    - name: bank
+      value: BRI
+      type: query
+    - name: va_number
+      value: "1380380246366"
+      type: query
+  body:
+    type: multipart-form
+    data:
+      - name: no_transaksi
+        type: text
+        value: LDUI-FT-20241130-563
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,42 @@
+info:
+  name: Riwayat Presensi by NPP
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/presensi_office/riwayat_presensi_by_npp?start_date=2026-09-08&end_date=2026-09-08"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-api-token
+      value: 70a333239c8ce5298ac1d0b55c0f5fec
+    - name: x-token
+      value: 70a333239c8ce5298ac1d0b55c0f5fec
+  params:
+    - name: start_date
+      value: 2026-09-08
+      type: query
+      description: opsional (default hari ini )
+    - name: end_date
+      value: 2026-09-08
+      type: query
+      description: opsional (default hari ini)
+    - name: npp
+      value: 15.11.411
+      type: query
+      description: opsional
+      disabled: true
+    - name: presensi_code
+      value: H
+      type: query
+      description: opsional
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

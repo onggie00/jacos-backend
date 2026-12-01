@@ -1,0 +1,25 @@
+info:
+  name: Get Tingkatan List
+  type: http
+  seq: 18
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/pimpinan/get_tingkatan?jenjang=ft"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  params:
+    - name: jenjang
+      value: ft
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

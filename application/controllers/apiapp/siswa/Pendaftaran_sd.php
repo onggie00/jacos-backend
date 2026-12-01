@@ -236,6 +236,14 @@ class Pendaftaran_sd extends REST_Controller {
                     $bank_aktif = strtoupper($value->value);
                   }
                 }
+                //pilihan bank user (whitelist bank aktif dari tabel bank, config VA terisi);
+                //kosong/tidak valid -> fallback flag bank_psb_sd (perilaku lama)
+                $bank_post = strtoupper(trim($this->post('bank')));
+                $bank_list_sd = array();
+                foreach (bank_get_aktif() as $row_bank) {
+                  $bank_list_sd[] = strtoupper($row_bank->nama_bank);
+                }
+                $bank_aktif = in_array($bank_post, $bank_list_sd) ? $bank_post : $bank_aktif;
                 if ($bank_aktif == 'BNI') {
                   //VA BNI (kode 01 = SD)
                   foreach ($get_flag as $key => $value) {
@@ -268,7 +276,7 @@ class Pendaftaran_sd extends REST_Controller {
                   $this->mymodel->update("siswa_sd", array("no_transaksi" => $no_transaksi, "va_number" => $payment_response['virtual_account']), "id_siswa_sd", $id_siswa);
                   $res_data = $payment_response;
                 }
-                if ($bank_aktif != 'BNI') {
+                else if ($bank_aktif == 'BRI') {
                 //get prefix client ID for VA
                 #####
                 // $get_setting = $this->mymodel->getall("pengaturan_akun");
@@ -353,7 +361,12 @@ class Pendaftaran_sd extends REST_Controller {
                 $data_transaksi['va_number'] = $va_number_bri;
                 $id_transaksi = $this->mymodel->insertid("transaksi",$data_transaksi);
                 $this->mymodel->update("siswa_sd", array("no_transaksi" => $no_transaksi, "va_number_bri" => $va_number_bri), "id_siswa_sd", $id_siswa);
-                } //end if ($bank_aktif != 'BNI')
+                } //end if ($bank_aktif == 'BRI')
+                else {
+                  //bank lain (mis. BSI): transfer manual, tagihan tanpa VA
+                  $data_transaksi['nama_bank'] = $bank_aktif;
+                  $res_data = array('va_number' => '', 'status' => 'manual');
+                }
                 $this->cetak_slip(array("id_siswa" => $id_siswa, "tipe_siswa" => "sd"));
                 $get_transaksi = $this->mymodel->withquery("select id_transaksi, no_transaksi, va_number, nama_bank, total_biaya, expired_datetime from transaksi where id_transaksi = '".$id_transaksi."'","row");
                 //kirim email slip pembayaran

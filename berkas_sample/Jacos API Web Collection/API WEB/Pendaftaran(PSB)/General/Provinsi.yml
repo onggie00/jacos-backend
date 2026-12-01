@@ -1,0 +1,40 @@
+info:
+  name: Provinsi
+  type: http
+  seq: 16
+
+http:
+  method: GET
+  url: "{{base_url_dev_api}}/apiweb/psb/provinsi?keyword=jawa"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  params:
+    - name: keyword
+      value: jawa
+      type: query
+  body:
+    type: multipart-form
+    data:
+      - name: keyword
+        type: text
+        value: "' UNION SELECT 1, database(), calon_siswa_sd() -- "
+        description: injection union
+        disabled: true
+      - name: keyword
+        type: text
+        value: jawa
+        description: true , normal
+      - name: keyword
+        type: text
+        value: "' or '1' = 1 -- "
+        description: injection, bypass password
+        disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

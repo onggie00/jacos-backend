@@ -1,0 +1,50 @@
+info:
+  name: get user profile
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: https://lms.labschoolcibubur.sch.id/webservice/rest/server.php
+  params:
+    - name: wstoken
+      value: 68f037919beedb5924280f96eca9c2d7
+      type: query
+      disabled: true
+    - name: wsfunction
+      value: core_course_get_categories
+      type: query
+      disabled: true
+    - name: moodlewsrestformat
+      value: json
+      type: query
+      disabled: true
+    - name: criteria[0][key]
+      value: id
+      type: query
+      disabled: true
+    - name: criteria[0][value]
+      value: "13"
+      type: query
+      disabled: true
+  body:
+    type: form-urlencoded
+    data:
+      - name: wstoken
+        value: 47c9b9f355c15f6125e78fc554157a3e
+      - name: wsfunction
+        value: core_user_get_users
+      - name: moodlewsrestformat
+        value: json
+      - name: criteria[0][key]
+        value: email
+      - name: criteria[0][value]
+        value: richi@labschoolcibubur.sch.id
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

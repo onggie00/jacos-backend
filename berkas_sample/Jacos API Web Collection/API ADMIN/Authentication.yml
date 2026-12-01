@@ -1,0 +1,30 @@
+info:
+  name: Authentication
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url_dev}}/apiadmin/auth/login"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: email
+        type: text
+        value: onggiedanny@labschoolcibubur.sch.id
+        description: required email
+      - name: role
+        type: text
+        value: pegawai
+        description: required (pimpinan, pegawai, guru_ft, guru_sma, guru_smp, guru_sd)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

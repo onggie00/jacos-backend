@@ -1,0 +1,7 @@
+info:
+  name: API Dummy
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit

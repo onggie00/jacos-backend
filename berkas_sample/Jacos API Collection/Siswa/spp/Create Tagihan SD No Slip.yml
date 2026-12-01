@@ -1,0 +1,30 @@
+info:
+  name: Create Tagihan SD No Slip
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/spp/create_tagihan_sd_noslip"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: id_transaksi
+        value: "123778"
+      - name: id_siswa_aktif
+        value: "1782"
+      - name: total_biaya
+        value: "1900000"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

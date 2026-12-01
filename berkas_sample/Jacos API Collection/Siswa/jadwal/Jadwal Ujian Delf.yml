@@ -1,0 +1,29 @@
+info:
+  name: Jadwal Ujian Delf
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{base_url_local}}/apiapp/siswa/jadwal_ujian_delf"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: id_siswa_aktif
+        value: "9"
+        description: "isi utk filter ex: ganjil,genap"
+      - name: hari
+        value: senin
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

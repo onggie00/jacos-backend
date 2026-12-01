@@ -41,7 +41,13 @@ class Generate_tagihan extends REST_Controller
       $get_tagihan = $this->mymodel->withquery("select t.*, tm.tipe_bank, s.id_tahun_ajaran, s.id_kelas from transaksi_lain_".strtolower($jenjang)." t join siswa_".strtolower($jenjang)."_aktif s on t.id_siswa_aktif = s.id_siswa_".strtolower($jenjang)."_aktif join transaksi_lain_".strtolower($jenjang)."_manajemen tm on t.id_transaksi_lain = tm.id where t.id = ". $id_tagihan , "row");
     //}
 
-    if($jenjang=='sd'){
+    if($jenjang=='kb'){
+      $code='35';
+      $get_siswa = $this->mymodel->withquery("select sa.*,s.*,k.*,t.*,t.label as tahun_ajaran,s.nama_lengkap as nama_lengkap,s.id_siswa_kb as id_siswa, sa.id_siswa_kb_aktif as id_siswa_aktif from siswa_kb_aktif sa join siswa_kb s on s.id_siswa_kb = sa.id_siswa_kb join tahun_ajaran t on t.id_tahun_ajaran = sa.id_tahun_ajaran left join kelas_kb k on k.id_kelas_kb = sa.id_kelas where id_siswa_kb_aktif = ".$id_siswa."","row");
+    }else if($jenjang=='tk'){
+      $code='45';
+      $get_siswa = $this->mymodel->withquery("select sa.*,s.*,k.*,t.*,t.label as tahun_ajaran,s.nama_lengkap as nama_lengkap,s.id_siswa_tk as id_siswa, sa.id_siswa_tk_aktif as id_siswa_aktif from siswa_tk_aktif sa join siswa_tk s on s.id_siswa_tk = sa.id_siswa_tk join tahun_ajaran t on t.id_tahun_ajaran = sa.id_tahun_ajaran left join kelas_tk k on k.id_kelas_tk = sa.id_kelas where id_siswa_tk_aktif = ".$id_siswa."","row");
+    }else if($jenjang=='sd'){
       $code='85';
       $get_siswa = $this->mymodel->withquery("select sa.*,s.*,k.*,t.*,t.label as tahun_ajaran,s.nama_lengkap as nama_lengkap,s.id_siswa_sd as id_siswa, sa.id_siswa_sd_aktif as id_siswa_aktif from siswa_sd_aktif sa join siswa_sd s on s.id_siswa_sd = sa.id_siswa_sd join tahun_ajaran t on t.id_tahun_ajaran = sa.id_tahun_ajaran left join kelas_sd k on k.id_kelas_sd = sa.id_kelas where id_siswa_sd_aktif = ".$id_siswa."","row");
     }else if($jenjang=='smp'){
@@ -55,10 +61,35 @@ class Generate_tagihan extends REST_Controller
       $get_siswa = $this->mymodel->withquery("select sa.*,s.*,k.*,t.*,t.label as tahun_ajaran,s.nama_lengkap as nama_lengkap,s.id_siswa_ft as id_siswa, sa.id_siswa_ft_aktif as id_siswa_aktif from siswa_ft_aktif sa join siswa_ft s on s.id_siswa_ft = sa.id_siswa_ft join tahun_ajaran t on t.id_tahun_ajaran = sa.id_tahun_ajaran left join kelas_ft k on k.id_kelas_ft = sa.id_kelas where id_siswa_ft_aktif = ".$id_siswa."","row");
     }
     
+    //pilihan bank user (whitelist bank aktif dari tabel bank, config VA terisi);
+    //kosong/tidak valid -> ikut tipe_bank manajemen (perilaku lama)
+    $bank_post = strtoupper(trim($this->post('bank')));
+    $bank_aktif = array();
+    foreach (bank_get_aktif() as $row_bank) {
+      $bank_aktif[] = strtoupper($row_bank->nama_bank);
+    }
+    $bank_pilihan = in_array($bank_post, $bank_aktif) ? $bank_post : strtoupper(trim($get_tagihan->tipe_bank));
+
     //get va prefix
     $get_setting = $this->mymodel->getall("pengaturan_akun");
-    if ($get_tagihan->tipe_bank == "BNI") {
-      if ($jenjang == 'ft') {
+    if ($bank_pilihan == "BNI") {
+      if ($jenjang == 'kb' || $jenjang == 'tk') {
+        //client id per jenjang (bni_client_id_spp_kb / _tk), fallback ke bni_client_id_spp kalau kosong
+        $client_id_key = "bni_client_id_spp_".$jenjang;
+        foreach ($get_setting as $key => $value) {
+          if ($value->name_setting == $client_id_key) {
+            $client_id = $value->value;
+          }
+          if ($value->name_setting == "bni_client_id_spp") {
+            $client_id_spp = $value->value;
+          }
+          if ($value->name_setting == "bni_prefix") {
+            $prefix = $value->value;
+          }
+        }
+        $client_id = (!empty($client_id)) ? $client_id : $client_id_spp;
+      }
+      else if ($jenjang == 'ft') {
         foreach ($get_setting as $key => $value) {
           if ($value->name_setting == "bni_client_id_ft") {
             $client_id = $value->value;
@@ -80,7 +111,7 @@ class Generate_tagihan extends REST_Controller
         }
       }
     }
-    else if($get_tagihan->tipe_bank == "BRI"){
+    else if($bank_pilihan == "BRI"){
       foreach ($get_setting as $key => $value) {
           if (ENVIRONMENT == "production") {
             if ($value->name_setting == "bri_no_briva_prod_close") {
@@ -95,14 +126,14 @@ class Generate_tagihan extends REST_Controller
     }
 
     //cek va sudah tersedia / belum
-    $cek_tagihan = $this->mymodel->withquery("select t.va_number from transaksi_lain_".strtolower($jenjang)." t join transaksi_lain_".strtolower($jenjang)."_manajemen tm on t.id_transaksi_lain = tm.id where t.id_siswa_aktif = '".$get_siswa->id_siswa_aktif."' and t.va_number != '' and tm.tipe_bank = '".$get_tagihan->tipe_bank."' order by t.id ASC" , "row");
+    $cek_tagihan = $this->mymodel->withquery("select t.va_number from transaksi_lain_".strtolower($jenjang)." t join transaksi_lain_".strtolower($jenjang)."_manajemen tm on t.id_transaksi_lain = tm.id where t.id_siswa_aktif = '".$get_siswa->id_siswa_aktif."' and t.va_number != '' and tm.tipe_bank = '".$bank_pilihan."' order by t.id ASC" , "row");
     if (!empty($cek_tagihan) && $va_number == "") {
       $va_number = $cek_tagihan->va_number;
     }
     else{
-      //cek VA dari tabel spp
+      //cek VA dari tabel spp (hanya BNI — VA BNI reusable antar jenis tagihan; VA BRI tidak)
       $cek_tagihan_spp = $this->mymodel->withquery("select va_number from transaksi_spp where id_siswa_aktif = '".$get_siswa->id_siswa_aktif."' and no_transaksi like '%".$jenjang."%' and id_tahun_ajaran = '".$get_siswa->id_tahun_ajaran."' and va_number != ''" , "row");
-      if (!empty($cek_tagihan_spp) && $va_number == "") {
+      if (!empty($cek_tagihan_spp) && $va_number == "" && $bank_pilihan == 'BNI') {
         $va_number = $cek_tagihan_spp->va_number;
       }
     }
@@ -110,7 +141,7 @@ class Generate_tagihan extends REST_Controller
     $nis = substr($nis, 3);
 
     if ($va_number == "") {
-      if ($get_tagihan->tipe_bank == "BNI") {
+      if ($bank_pilihan == "BNI") {
         $thn_ajar = substr($thn_ajar, 0,2);
         $va_number = $prefix.$client_id.$code.$nis;
         $tagihan_code="OT".date("imy")."-".strtoupper($jenjang)."-".$va_number;
@@ -118,7 +149,7 @@ class Generate_tagihan extends REST_Controller
         //print_r($payment_response);
         //print_r($get_siswa); echo "test1";
       }
-      else if($get_tagihan->tipe_bank == "BRI"){
+      else if($bank_pilihan == "BRI"){
         //print_r($get_siswa); echo "test2";
         $thn_ajar = substr($thn_ajar, 0,2);
         $va_number = $brivaNo.$code.$nis;
@@ -132,23 +163,28 @@ class Generate_tagihan extends REST_Controller
           'expiredDate' => date("Y-m-d H:i:s", strtotime("+24 hours")),
         );
         $payment_response = $this->create_va_bri($datas);
-        if ($payment_response['responseCode'] != '00' && $get_tagihan->tipe_bank == "BRI") {
+        if ($payment_response['responseCode'] != '00' && $bank_pilihan == "BRI") {
           /* $payment_response = $this->update_va_bri($datas);
           $update_payment = $this->update_va_bri_status($datas); */
           $delete_response = $this->delete_va_bri(array("brivaNo" => $datas["brivaNo"], "custCode" => $datas["custCode"]));
           $payment_response = $this->create_va_bri($datas);
         }
       }
+      else {
+        //bank lain (BSI - integrasi VA belum tersedia, dok menunggu): transfer manual
+        $tagihan_code = "OT".date("imy")."-".strtoupper($jenjang)."-MANUAL";
+        $payment_response = array("virtual_account" => null, "responseCode" => "manual", "status" => "manual", "message" => "Pembayaran transfer manual ".$bank_pilihan." (VA belum tersedia)");
+      }
     }
     else{
-      if ($get_tagihan->tipe_bank == "BNI") {
+      if ($bank_pilihan == "BNI") {
         $tagihan_code="OT".date("imy")."-".strtoupper($jenjang)."-".$va_number;
         $datas = array("nama" => $get_siswa->nama_lengkap, "email" => $get_siswa->email, "va_number" => $va_number);
         $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $tagihan_code,strtoupper($jenjang), $datas);
         $datas["tagihan_code"] = $tagihan_code;
         $datas["total_biaya"] = $total_biaya;
       }
-      else if($get_tagihan->tipe_bank == "BRI" && $va_number != ""){
+      else if($bank_pilihan == "BRI" && $va_number != ""){
         $tagihan_code="OT".date("imy")."-".strtoupper($jenjang)."-".$va_number;
         $datas = array(
           'brivaNo' => $brivaNo,
@@ -162,33 +198,35 @@ class Generate_tagihan extends REST_Controller
         $payment_response = $this->update_va_bri($datas);
         $update_payment = $this->update_va_bri_status($datas);
       }
+      else {
+        //bank lain (BSI - integrasi VA belum tersedia, dok menunggu): transfer manual
+        $tagihan_code = "OT".date("imy")."-".strtoupper($jenjang)."-MANUAL";
+        $payment_response = array("virtual_account" => null, "responseCode" => "manual", "status" => "manual", "message" => "Pembayaran transfer manual ".$bank_pilihan." (VA belum tersedia)");
+      }
     }
     //print_r($payment_response);
     //echo "<br/>";
     //print_r($total_biaya."<br/>".$tagihan_code."<br/>".$jenjang."<br/>nama". $get_siswa->nama_lengkap."<br/>". "email"." ". $get_siswa->email."<br/>". "va_number"." ". $va_number);
     // $data['payment_respon']=$payment_response;
    
-    if(!$payment_response['virtual_account'] && $get_tagihan->tipe_bank == "BNI"){
+    if(!$payment_response['virtual_account'] && $bank_pilihan == "BNI"){
       $msg = array('status' => 0, 'message'=>'Terjadi Kesalahan Ketika Pembuatan VA' ,'data'=>$payment_response, 'req_parameters' => $datas);
       $status="200";
       $this->mymodel->insertid("error_log_bni",array("status"=>$payment_response['status'],"message"=>$payment_response['message'],"va_number"=>$va_number));
       $this->response($msg,$status);
     }
-    else if ($payment_response['responseCode'] != '00' && $get_tagihan->tipe_bank == "BRI") {
+    else if ($payment_response['responseCode'] != '00' && $bank_pilihan == "BRI") {
       $msg = array('status' => 0, 'message'=>'Terjadi Kesalahan Ketika Pembuatan VA' ,'data'=>$payment_response, 'req_parameters' => $datas);
       $status="200";
       $this->response($msg,$status);
     }
 
-    if ($get_tagihan->tipe_bank == "BNI") {
-      $logo = base_url().'/uploads/logo_bni.png';
-    }
-    else if($get_tagihan->tipe_bank == "BRI"){
-      $logo = base_url().'/uploads/logo_bri.png';
-    }
+    //logo bank dinamis dari tabel bank (img_bank), fallback map lama via helper
+    $logo = bank_logo_url($bank_pilihan);
 
         $data = array(
           "status_transaksi" => '1',
+          "nama_bank" => $bank_pilihan,
           "va_number" => $va_number,
           "kode_tagihan" => $tagihan_code,
           "expired_at" => date("Y-m-d H:i:s", strtotime("+24 hours")),
@@ -219,6 +257,20 @@ class Generate_tagihan extends REST_Controller
         if ($value->name_setting == "bni_secret_key_ft") {
           $secret_key = $value->value;
         }
+      }else if($jenjang=="kb" || $jenjang=="tk"){
+        //ponytail: client per jenjang (bni_client_id_spp_kb/_tk), fallback ke spp kalau kosong
+        if ($value->name_setting == "bni_client_id_spp_".$jenjang) {
+          $client_id = $value->value;
+        }
+        if ($value->name_setting == "bni_secret_key_spp_".$jenjang) {
+          $secret_key = $value->value;
+        }
+        if ($value->name_setting == "bni_client_id_spp") {
+          $client_id_spp = $value->value;
+        }
+        if ($value->name_setting == "bni_secret_key_spp") {
+          $secret_key_spp = $value->value;
+        }
       }else{
         if ($value->name_setting == "bni_client_id_spp") {
           $client_id = $value->value;
@@ -243,6 +295,11 @@ class Generate_tagihan extends REST_Controller
       }
     }
     
+    if ($jenjang=="kb" || $jenjang=="tk") {
+      $client_id = (!empty($client_id)) ? $client_id : $client_id_spp;
+      $secret_key = (!empty($secret_key)) ? $secret_key : $secret_key_spp;
+    }
+
     $date_va=(24) * 3600;
 
     $data_asli = array(
@@ -299,6 +356,20 @@ class Generate_tagihan extends REST_Controller
         }
         if ($value->name_setting == "bni_secret_key_ft") {
           $secret_key = $value->value;
+        }
+      }else if($jenjang=="kb" || $jenjang=="tk"){
+        //ponytail: client per jenjang (bni_client_id_spp_kb/_tk), fallback ke spp kalau kosong
+        if ($value->name_setting == "bni_client_id_spp_".$jenjang) {
+          $client_id = $value->value;
+        }
+        if ($value->name_setting == "bni_secret_key_spp_".$jenjang) {
+          $secret_key = $value->value;
+        }
+        if ($value->name_setting == "bni_client_id_spp") {
+          $client_id_spp = $value->value;
+        }
+        if ($value->name_setting == "bni_secret_key_spp") {
+          $secret_key_spp = $value->value;
         }
       }else{
         if ($value->name_setting == "bni_client_id_spp") {

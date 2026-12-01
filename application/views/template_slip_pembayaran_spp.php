@@ -9,8 +9,8 @@
 	<?php $tahun_ajaran = $this->mymodel->getbywhere("tahun_ajaran","id_tahun_ajaran", $id_tahun_ajaran,"row")->label; ?>
 		<table border="0" style="margin-top: 20px;">
 			<tr>
-				<td style="width: 100; text-align: center;padding-left: 20px"><img style="width:160px;height:50px;" src="<?php echo FCPATH . '/uploads/logo_labschool_cibubur_new.png'; ?>" /></td>
-				<td style="width: 400; text-align: center;text-align: center;font-weight:bold;font-size: 15pt;"><?php echo ($tipe_siswa == "ft") ? 'FRANCE TRACK' : strtoupper($tipe_siswa); ?> LABSCHOOL CIBUBUR<br/>TAHUN AJARAN <?php echo str_replace("/", "-", $tahun_ajaran);//date('Y', strtotime('+1 years')) . '/' . date('Y', strtotime('+2 years')) ?></td>
+				<td style="width: 100; text-align: center;padding-left: 20px"><img style="width:160px;height:50px;" src="<?php echo FCPATH . '/uploads/image_assets/logo_jacos_horizontal.png'; ?>" /></td>
+				<td style="width: 400; text-align: center;text-align: center;font-weight:bold;font-size: 15pt;"><?php echo ($tipe_siswa == "ft") ? 'FRANCE TRACK' : strtoupper($tipe_siswa); ?> JAKARTA COSMOPOLITE ISLAMIC SCHOOL<br/>TAHUN AJARAN <?php echo str_replace("/", "-", $tahun_ajaran);//date('Y', strtotime('+1 years')) . '/' . date('Y', strtotime('+2 years')) ?></td>
 				<td style="width: 100; text-align: center;padding-right: 20px;"><img style="width:130px;height:50px;" src="<?php echo FCPATH . '/uploads/'.$logo; ?>" /></td>
 			</tr>
 		</table>

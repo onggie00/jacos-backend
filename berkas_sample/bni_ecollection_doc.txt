@@ -1,0 +1,1026 @@
+Technical Specification
+  BNI Direct VA Credit
+
+          Version 3.0.9
+
+     Dokumen Terbatas
+               2023
+Technical Specification BNI Direct VA Credit 3.0.9
+
+Version History
+
+Version Version Date                        Description                      Author
+                                                                              Nura
+1.0 23 June 2015          Initial Document                                    Nura
+                                                                              Nura
+ 1.1   24 June 2015       Revision the security data.                         Nura
+ 1.2   25 June 2015       API for bank client request.                        Nura
+ 1.3   22 September 2015                                                      Nura
+ 1.4   25 September 2015  Fix format virtual account number, update flow      Nura
+ 1.5   26 October 2015    process transaction, domain for access.            Candra
+ 1.6   28 October 2015                                                       Candra
+ 1.7   14 January 2016    Information for Client Portal System.              Candra
+ 1.8   23 February 2016                                                      Candra
+1.8.1  16 Mei 2016        Add information payment messaging for biller.
+1.9.0  14 July 2016                                                           Zola
+                          Update flow architecture and process payment
+1.9.1  14 September 2017  notification to biller.                             Zola
+                                                                              Zola
+1.9.2  19 December 2017   Added field description to the API; transaction
+3.0.0  27 April 2018      amount can now be updated when the transaction
+                          has not been paid.
+
+                          Added field billing_type to the API;
+
+                          Changed trx_amount maximum length to 14.
+
+                          Renew outdated library links.
+
+                          - All datetime parameters can now accept
+
+                          ISO8601 format;
+
+                          - Added new parameter to inquirybilling
+
+                          response;
+
+                          - Added new parameter to payment notification
+
+                          system;
+
+                          - Added section 3.5 Parameter Information.
+
+                          - Updated section 3.1;
+
+                          - Added 2 (two) types of billing/invoice,
+
+                          minimum payment (m) and open minimum
+
+                          payment (n);
+
+                          - Updated section 3.5, changed notes for
+
+                          parameter                 type,  customer_name,
+
+                          customer_phone, va_status;
+
+                          - Updated section 4, added status code 013,
+
+                          107, 200, 201;
+
+                          - Updated                 Appendix             C;
+
+                          Updated Appendix D;
+
+                          - Added library link for Node.js.
+
+                          - Added 1 (one) types of billing/invoice, open
+
+                          maximum payment (x);
+
+                          - Added library link for Golang.
+
+                                     1
+Technical Specification BNI Direct VA Credit 3.0.9
+
+3.0.1  14 Agustus 2019    Update 2.1. Virtual Account Number; Update 3.6       Shella
+3.0.2  09 September 2019  Parameter Information                                Shella
+                           - Update 3.1 Create Invoice/Billing add prefix on
+3.0.3  08 Oktober 2019                                                         Shella
+3.0.4  09 November 2020       Request                                         Adrian P
+3.0.5  19 Januari 2021     - Update 3.2 Inquiry Invoice/Billing add prefix    William
+3.0.6  9 Februari 2021                                                        William
+3.0.7  17 Februari 2022       on Request                                      William
+3.0.8  13 Desember 2023    - Update 3.3 Update Transaction add prefix on
+3.0.9  21 Februari 2024                                                         Wury
+                              Request                                           Wury
+                           - Update Encryption Library on Appendix and
+
+                              Parameter Information on billing_type
+                           - Add Prefix on Parameter Information
+                           - Update URL Payment simulation for
+
+                              development
+                           - Added Status Code Message
+
+                          Added Status Code Message
+
+                          Update Appendix E, Encryption Library Links
+
+                          Added Status Code Message for Fraud
+                          countermeasure.
+
+                          Update datetime_expired in example request raw
+                          data create invoice/billing
+
+                          Updates:                           Update
+
+                              - Update Business Flow
+                              - Update request body
+
+                                   Invoice/Billing
+                              - Adjustment some description
+
+                          2
+Technical Specification BNI Direct VA Credit 3.0.9
+
+Contents
+
+Version History...........................................................................................................................1
+Contents ..................................................................................................................................... 3
+1. Introduction .......................................................................................................................4
+
+   General Usage .......................................................................................................................5
+   Biller Client Detail..................................................................................................................5
+   Virtual Account Number .......................................................................................................6
+   Data Security System ............................................................................................................6
+2. Service API..........................................................................................................................7
+   Create Invoice/Billing ............................................................................................................8
+   Inquiry Invoice/Billing .........................................................................................................10
+   Update Invoice/Billing.........................................................................................................13
+   Transaction Payment Notification (eCollection to Biller Client).........................................16
+3. Status Code Message .......................................................................................................18
+4. Appendix ..........................................................................................................................20
+
+                                                        3
+       Technical Specification BNI Direct VA Credit 3.0.9
+
+1. Introduction
+
+       Biller client is a merchant who integrated with the BNI Direct system
+       BNI Direct system to provide these services:
+
+           � Create invoice/billing (API)
+           � Inquiry invoice/billing details (API)
+           � Update invoice/billing details (API)
+           � Payment notification (callback)
+
+                                                               4
+Technical Specification BNI Direct VA Credit 3.0.9
+
+1.1. General Usage
+
+Biller will interact with BNI Direct web API using JSON POST on a single URL:
+
+Development URL : https://apibeta.bni-ecollection.com/
+
+Production URL      : https://api.bni-ecollection.com/
+
+These are the basic rules to integrate with BNI Direct web API system:
+    � Using HTTP POST
+    � Header Content-Type should be application/json
+    � Request data should be encrypted with BNI Direct encryption method
+    � Response data should be decrypted with BNI Direct decryption method
+
+Biller can make payments at the development stage by using: Payment Simulator (bni-
+ecollection.com)
+
+1.2. Biller Client Detail
+
+       Biller client should be able to provide technical data for the integration purpose, which
+       consist:
+
+           � Company name
+           � Public IP address to be used to integrate with BNI Direct
+           � A callback URL to receive payment notification from BNI Direct
+           � Default billing lifetime, number of hours a billing can stay active
+
+       During the integration process, each biller will be given credential data that will be used to
+       access the API such as:
+
+           � Prefix
+           � Client Id
+           � Secret Key
+
+                    5
+Technical Specification BNI Direct VA Credit 3.0.9
+
+1.3. Virtual Account Number
+
+The virtual account number has 16 digits long and consists of 3 components, below are the
+
+details:
+
+Prefix VA                Client ID                  Free Digit
+
+� Prefix VA   : number that given by BNI
+� Client ID   : number id client that is given by BNI along with the Secret Key
+� Free Digit  
+
+1.4. Data Security System
+
+       For security purposes, all messages that are sent from and to BNI Direct will be encrypted
+       with a library (provided, see Appendix E). The encryption algorithm needs a secret key which
+       will be provided by BNI Direct. The secret key is a regular 32 hexadecimal characters.
+
+Sample of a secret key:      ea0c88921fb033387e66ef7d1e82ab83
+
+The encryption also uses time to validate the request. Biller client should be able to make sure
+the time on the machine which making a request is set properly, though there is a 5 (five)
+minutes tolerance.
+
+                                    6
+       Technical Specification BNI Direct VA Credit 3.0.9
+
+2. Service API
+
+       Example request of creating an invoice/billing
+
+       Raw data:
+
+        {
+            "client_id": "001",
+            "trx_amount": "100000",
+            "customer_name": "Mr. X",
+            "customer_email": "xxx@email.com",
+            "customer_phone": "08123123123",
+            "virtual_account": "8001000000000001",
+            "trx_id": "1230000001",
+            "datetime_expired": "2016-03-01T16:00:00+07:00",
+            "description": "Payment of transaction ABC",
+            "type": "createBilling"
+
+        }
+
+       Encrypt the raw data before making a request, result of the encryption will look like this:
+
+        GEhHGEwbHh0WE0QNA0ZPTU1VCkVPejghNxFFGgQ9NVxVDnBBAVddWFYDUTQRFBMTGRc3EwgDeFR5B
+        E8KMANACTs3PgJ2XltdUk57BT9IUURRVDcgCQ0OYFRGA0lLfkBLUwIzDTVLXlxWUQN3U0JTTFdVew
+        ggOEYfRhNIGhRERBoWOD0CclFaXldCA3FBR0ZSXlUJCSA3TxdEE0UYE0FCGRNFQhBDGgoVBVUICz9
+        MSAUiCkYYGkVGGEQRRhkEPjRcXQV2A00KTFtHQwp3I0xPUFFVfQgSOHpICUYJUk92ck1bBnpSeUwK
+        JAQTR0MVERMaFhdGBxdLURdEHEUYBQ4
+
+       Note: this is not the real result from encrypting the above JSON, because the result will vary
+
+       over time.
+
+       Send the encrypted data along with the provided Client ID:
+
+        {
+            "client_id": "001",
+            "prefix": "8",
+            "data":
+
+        "GEhHGEwbHh0WE0QNA0ZPTU1VCkVPejghNxFFGgQ9NVxVDnBBAVddWFYDUTQRFBMTGRc3EwgDeFR5
+        BE8KMANACTs3PgJ2XltdUk57BT9IUURRVDcgCQ0OYFRGA0lLfkBLUwIzDTVLXlxWUQN3U0JTTFdVe
+        wggOEYfRhNIGhRERBoWOD0CclFaXldCA3FBR0ZSXlUJCSA3TxdEE0UYE0FCGRNFQhBDGgoVBVUICz
+        9MSAUiCkYYGkVGGEQRRhkEPjRcXQV2A00KTFtHQwp3I0xPUFFVfQgSOHpICUYJUk92ck1bBnpSeUw
+        KJAQTR0MVERMaFhdGBxdLURdEHEUYBQ4"
+        }
+
+       Example response of successful request:
+
+        {
+            "status": "000",
+            "data":
+
+        "GEZHFEMcHh0WE0QNA1ZXRVxcCQggOEYXRQNBC0ZyB0kFUAwCClFaXldCA3FBR0ZSXlUJCSA3TxdE
+        E0UYE0FCGRNFQhBDGgoVBVUICz9MSAUiCkYYGkVGGEQRRhkEDw8"
+        }
+
+       Decrypt the response data:
+
+        {
+
+                                                               7
+Technical Specification BNI Direct VA Credit 3.0.9
+
+   "virtual_account": "8001000000000001",
+   "trx_id": "1230000001"
+}
+
+Example response of failed request (will be sent unencrypted):
+
+{
+   "status": "001",
+   "message": "Incomplete/invalid Parameter(s)."
+
+}
+
+2.1. Create Invoice/Billing
+
+This section provides the information for Biller client to create an invoice/billing.
+
+                             API CREATE BILLING
+
+Path          {url}
+
+HTTP Method POST
+
+Version       1.0
+
+HTTP Headers       Name                             Description                        Mandatory
+              Content-Type
+                             String represents indicate the media type of the          Yes
+
+                             resource (e.g. application/json)
+
+Sample HTTP   Content-Type: application/json
+Headers
+              {
+Request Body     "client_id": "001",
+                 "prefix": "8",
+                 "data":
+
+              "GUtJFEMcHh0WE0QNA0ZPTU1VCkVPejghNxFFGgQ9NVxVDnBBAVddWFYDUTQRFBM
+              TGRc3Ewh4DFoIUQJNVXAASlB6Nbo1NloXAzk4PwJGWVZcVwJLWXR7VXVKAgocNAp
+              gXFV2TnRRVRdFUQM0DQVGWVtbBVNLCHVXfVADTgRLNRgbR0MTRRobGxQUOT4CWkx
+              VXVx2U0V2ekoDVwNcBUs0IRNFQxBDGRgZExFGQxATFQUUCglYX3R_TDYbOBkURUI
+              YFEVBEUQKFQtWWwZ3Ax0FR1pMd1pLWH9TAUoDUAQ9NUxECnZUfVVNSUdZB3tSSUc
+              FIwlHFxdKRBdLD0UZA0JIIxNFTBBDC2U"
+              }
+
+Decrypted     {
+Data             "type": "createbilling",
+                 "client_id": "001",
+                 "trx_id": "1230000001",
+                 "trx_amount": "100000",
+                 "billing_type": "c",
+                 "customer_name": "john",
+                 "customer_email": "user@email.com",
+                 "customer_phone": "08123123123",
+                 "virtual_account": "8001000000000001",
+                 "datetime_expired": "2016-04-01T16:00:00+07:00",
+                 "description": "Payment of Trx 123000001"
+
+              }
+
+                             8
+Technical Specification BNI Direct VA Credit 3.0.9
+
+Request           Field        Type         Mandatory                  Description
+Definition  client_id        String(5)
+                             string(3)
+            prefix                          Yes         Client ID is given by BNI along with the
+                               string
+            data               string                   Secret Key.
+            type
+                             string(5)      Yes         Accepted Value: 1, 2, 3, 4, 5, 7, 8, 9, 99,
+            client_id       string(30)
+            trx_id                                      526, 988, 989
+                            string(14)
+            trx_amount                      Yes         Encrypted Data
+                             string(1)
+            billing_type    string(255)     Yes         This field indicates your type of action, it
+            customer_na     string(255)
+            me              string(15)                  is required for each API request.
+            customer_em
+            ail             string(16)                  Set to createbilling or createbillingsms
+            customer_pho     datetime
+            ne                              Yes         Client ID
+                               string
+            virtual_accoun                  Yes         Invoice/Billing Id. This parameter will
+            t
+            datetime_expi                               be the identifier of each
+            red
+                                                        invoice/billing; thus, it must be
+            description
+                                                        unique.
+
+                                            Yes         Invoice/Billing Amount. Accepts only
+
+                                                        integer value without decimal and/or
+
+                                                        thousand separators.
+
+                                            Yes         Virtual Account Type. See Appendix A
+
+                                            Yes         Customer Name. Accept Alphanumeric
+
+                                                        and Symbols.
+
+                                                    No  Customer Email. Basic Email Address
+
+                                                        Format by RFC 3696
+
+                                                    No  Customer Phone Number
+
+                                                        Accepted:
+
+                                                        - International                Format
+                                                             "+6200000000000"
+
+                                                        - General                      Format
+                                                             "0800000000000"
+
+                                                    No  Virtual Account Number
+
+                                                    No  This parameter will determine VA's
+
+                                                        expiry date & time. It must follow the
+
+                                                        format specified on ISO 8601.
+
+                                                    No  Billing Description for Additional
+
+                                                        Information
+
+                                         9
+Technical Specification BNI Direct VA Credit 3.0.9
+
+Success         {
+Response           "status": "000",
+                   "data":
+
+                "FUpBFUMcHh0WE0QNA1ZXRVxcCQggOEYXRQNBC0ZyB0kFUAwCClFaXldCA3FBR0Z
+                SXlUJCSA3TxdEE0UYE0FCGRNFQhBDGgoVBVUICz9MSAUiCkYYGkVGGEQRRhkEDw8
+                "
+                }
+
+Decrypted Data  {
+                   "virtual_account": "8001000000000001",
+                   "trx_id": "1230000001"
+
+                }
+
+Response                    Field    Type                               Description
+Definition      status             String(3)            Response Code
+
+                data                 string             Encrypted Data
+                virtual_account    string(16)           Virtual Account Number
+
+                trx_id             string(30) Invoice/billing ID
+
+Note: Invoice/billing that has been created cannot be deleted, though it can be deactivated
+         to prevent end-user from paying the associated VA number.
+         If parameter type is set to createbillingsms, BNI Direct will also send an SMS to
+         customer to pay the invoice/billing. SMS will be sent only if the provided number is
+         registered with BNI SMS Banking. The amount of credit charged to customers is
+         adjusted to the rates set by each telco provider with reference to the SMS Banking
+         Service Cooperation Agreement with each telco provider.
+
+2.2. Inquiry Invoice/Billing
+
+This section provides the information for Biller client to retrieve information of the existing
+invoice/billing.
+
+                                   API INQUIRY BILLING
+
+Path            {url}
+
+HTTP Method POST
+
+Version         1.0
+
+                                   10
+Technical Specification BNI Direct VA Credit 3.0.9
+
+HTTP Headers          Name                          Description                      Mandatory
+
+                Content-Type String represents indicate the media type of the        Yes
+
+                             resource (e.g. application/json)
+
+Sample HTTP     Content-Type: application/json
+Headers
+                {
+Request Body       "client_id": "001",
+                   "prefix": "8",
+                   "data":
+
+                "GUpCFUMcHh0WE0QNA0ZPTU1VCkVPejghNxFFGgQ9NvxVDnBJeAoiDBMTSkIQFBM
+                TGRg3EwgJEFd5BE8KTH8DxkwHCyJ8VVRSUUg4EA"
+                }
+
+Decrypted Data  {
+                   "type": "inquirybilling",
+Request            "client_id": "001",
+Definition         "trx_id": "1230000001"
+
+                }
+
+                      Field    Type          Mandatory                  Description
+                client_id    String(5)
+                                                    Yes  Client ID is given by BNI along with the
+
+                                                         Secret Key.
+
+                prefix       string(3)              Yes  Accepted Value: 1, 2, 3, 4, 5, 7, 8, 9, 99,
+
+                                                         526, 988, 989
+
+                data         string                 Yes  Encrypted Data
+
+                type         string                 Yes  This field indicates your type of action,
+
+                                                         it is required for each API request.
+
+                                                         Set to inquirybilling
+
+                client_id    string(5)              Yes  Client ID
+
+                trx_id       string(30)             Yes  This parameter will be used to identify
+
+                                                         which invoice/billing to be presented.
+
+Success         {
+Response           "status": "000",
+                   "data":
+
+                "GkdDFUMcHh0WE0QNA1ZXRVxcCQggOEYXRQNBC0ZyB0kFUAwCCFpgSUtFOUwCFRU
+                WGRdFFxZFSAlABAtRVQUHSk90c0N2WF1XVwNQNRgTFBQYGEUWF0VGGEQRRhkEPjR
+                LWQgFUABNW0hQQwN3Ax0FMVoVNj4IqjhXdloCTlAFclZXeDMaNhgZHBUVTEgXHBw
+
+                                         11
+Technical Specification BNI Direct VA Credit 3.0.9
+
+                FFQl5SFp6C1ABR3RYRAp_TlEJNBo1GxgaGA5GSQ0VfwMaG08Ygk9GITYNOFxUCnF
+                JUQQGTwcKIwsTEkZCERMFEApXd19TewRbdEICWFd_BwodOEIQRBgYGgReFA"
+                }
+
+Decrypted Data  {
+                   "client_id": "001",
+                   "trx_id": "1230000001",
+                   "trx_amount": "100000",
+                   "virtual_account": "8001000000000001",
+                   "customer_name": "john",
+                   "customer_email": "user@email.com",
+                   "customer_phone": "08123123123",
+                   "datetime_created": "2016-03-01 16:00:00",
+                   "datetime_expired": "2016-04-01 16:00:00",
+                   "datetime_last_updated": "2016-03-10 16:00:00",
+                   "datetime_payment": null,
+                   "payment_ntb": null,
+                   "payment_amount": "",
+                   "va_status": "1",
+                   "billing_type": "c",
+                   "description": "Payment of Trx 123000001",
+                   "datetime_created_iso8601": "2016-03-01T16:00:00+07:00",
+                   "datetime_expired_iso8601": "2016-04-01T16:00:00+07:00",
+                   "datetime_last_updated_iso8601": "2016-03-
+
+                10T16:00:00+07:00",
+                   "datetime_payment_iso8601": null
+
+                }
+
+Response                    Field         Type                        Description
+Definition      status                  String(3)   Response Code
+                data                                Encrypted Data
+                client_id                 string    Client ID
+                trx_id                  string(5)   Invoice/billing ID
+                trx_amount             string(30)   Invoice/Billing Amount
+                virtual_account        string(14)   Virtual Account Number
+                customer_name          string(16)   Customer Name
+                customer_email         string(255)  Customer Email
+                customer_phone         string(255)  Customer Phone Number
+                datetime_created       string(15)   Datetime Created.
+                datetime_expired        datetime    Datetime Expired.
+                datetime_last_updated   datetime    Datetime Last Updated.
+                datetime_payment        datetime    Datetime Payment.
+                payment_ntb             datetime    Journal number, also known as reference
+                                        string(6)   number.
+
+                                       12
+Technical Specification BNI Direct VA Credit 3.0.9
+
+                                                    This parameter presents if you do the
+                                                    inquiry virtual account and on Transaction
+                                                    notification. It's a sequence of 6 (six) digit
+                                                    random numbers.
+
+                                                    Example:
+                                                    058305
+
+              payment_amount          string(14)    It will be null when the invoice/billing has
+                                      string(1)     not been paid.
+              va_status
+                                      string(1)     Payment Amount. It will be "null" if no
+              billing_type              string      payment on this Virtual Account
+              description
+              Datetime_created_iso86  datetime      VA Status
+              01                      datetime      1 = "active"
+              datetime_expired_iso86  datetime      2 = "inactive"
+              01                      datetime
+              Datetime_last_updated_                Virtual Account Type. See Appendix A
+              iso8601
+              datetime_payment_iso8                 Billing Description
+              601
+                                                    Datetime Created of Virtual Account in
+                                                    ISO8601
+
+                                                    Datetime Expired of Virtual Account in
+                                                    ISO8601
+
+                                                    Datetime Last Updated of Virtual Account
+                                                    in ISO8601
+
+                                                    Datetime Payment of Virtual Account in
+                                                    ISO8601
+
+2.3. Update Invoice/Billing
+
+This section provides the information for Biller client to update details of the existing
+invoice/billing.
+
+Path          {url}          API UPDATE BILLING               Mandatory
+HTTP Method   POST                               Description
+Version       1.0
+HTTP Headers
+                    Name
+
+                                      13
+Technical Specification BNI Direct VA Credit 3.0.9
+
+                    Content-Type String represents indicate the media type        Yes
+
+                                 of the resource (e.g. application/json)
+
+Sample HTTP         Content-Type: application/json
+Headers
+Request Body        {
+                       "client_id": "001",
+Decrypted Data         "prefix": "8",
+                       "data":
+Request Definition
+                    "GUdEFUMcHh0WE0QNA0ZPTU1VCkVPejghNxFFGgQ9NvxVDnBJeAoiDBMT
+                    SkIQFBMTGRg3EwgJCV9zQwJXWH8GCx03QxBDGRgZBQ04dlVWWFJVTQdFV
+                    XYDTTYbODVUQDJABkEzRAhbXVhPRwhxRlBETVQJUAheDg4nek52Uk4_dl
+                    dQOD0Cd11bXlFOfAQ_VetSV0w3IQhFTxhGFUYaFkJEHAVBNER0XU1dTE5
+                    7ckVbVExaTXkIITdIGEUWQxgYP0UYBEdEG0MYIxkSBEI0VVxTSQohOFtW
+                    endbeiN-VU56AU8Few"
+                    }
+                    {
+
+                         "type": "updatebilling",
+                         "client_id": "001",
+                         "trx_id": "1230000001",
+                         "trx_amount": "100000",
+                         "billing_type": "c",
+                         "customer_name": "john",
+                         "customer_email": "john@email.com",
+                         "customer_phone": "08123123123",
+                         "virtual_account": "8001000000000001",
+                         "datetime_expired": "2016-04-01T16:00:00+07:00",
+                         "description": "Payment of Trx 123000001"
+                    }
+
+                          Field  Type Mandatory                     Description
+
+                    client_id    String(5)          Yes  Client ID is given by BNI along
+
+                                                         with the Secret Key.
+
+                    prefix       string(3)          Yes  Accepted Value: 1, 2, 3, 4, 5, 7,
+
+                                                         8, 9, 99, 526, 988, 989
+
+                    data         string             Yes  Encrypted Data
+
+                    type         string             Yes  This field indicates your type of
+
+                                                         action, it is required for each API
+
+                                                         request.
+
+                                                         Set to updatebilling
+
+                    client_id    string(5)          Yes  Client ID
+                    trx_id
+                                 string(30)         Yes  Invoice/Billing Id. This
+
+                                                         parameter will be used to
+
+                                                         identify which invoice/billing
+
+                                                         to be presented.
+
+                                         14
+Technical Specification BNI Direct VA Credit 3.0.9
+
+                                                         trx_id must match the value at
+                                                         create billing and cannot be
+                                                         changed.
+
+                  trx_amount string(14)             Yes  Invoice/billing       amount.
+
+                                                         Accepts only integer value
+
+                                                         without decimal and/or
+
+                                                         thousand separators.
+
+                  billing_type string(1)            Yes  Virtual Account Type. See
+
+                                                         Appendix A
+
+                                                         billing_type must match the
+                                                         value at create billing and
+                                                         cannot be changed.
+
+                  customer_n   string(25            Yes  Customer Name. Accept
+                  ame              5)
+                                                         Alphanumeric and Symbols.
+
+                  customer_e   string(25            No   Customer Email. Basic Email
+                  mail             5)
+                                                         Address Format by RFC 3696
+
+                  customer_p string(15)             No   Customer Phone Number
+
+                  hone                                   Accepted:
+
+                                                         - International Format
+
+                                                         "+6200000000000"
+
+                                                         - General               Format
+
+                                                         "0800000000000"
+
+                  virtual_acco string(16            No   Virtual Account Number
+
+                  unt          )                         virtual_account must match
+                                                         the value at create billing and
+                                                         cannot be changed.
+
+                  datetime_ex datetime              No   This parameter will determine
+
+                  pired                                  VA's expiry date & time. It
+
+                                                         must follow the format
+
+                                                         specified on ISO 8601.
+
+                  description  string               No   Billing Description
+
+Success Response  {
+                     "status": "000",
+                     "data":
+
+                  "GkxEFUMcHh0WE0QNA1ZXRVxcCQggOEYXRQNBC0ZyB0kFUAwCClFaXldC
+                  A3FBR0ZSXlUJCSA3TxdEE0UYE0FCGRNFQhBDGgoVBVUICz9MSAUiCkYYG
+                  kVGGEQRRhkEDw8"
+                  }
+
+                                       15
+Technical Specification BNI Direct VA Credit 3.0.9
+
+Decrypted Data  {
+                   "virtual_account": "8001000000000001",
+                   "trx_id": "1230000001"
+
+                }
+
+Response                        Field  Type                      Description
+Definition              status
+
+                                       String(3) Response Code
+
+                        data           string Encrypted Data
+
+                        virtual_account string(16) Virtual Account Number
+
+                        trx_id         string(30) Invoice/billing ID
+
+Note:
+
+- To maintain invoice/billing detail, biller client must provide every value that are set
+
+      before when requesting an update to BNI Direct. If, for example, biller client doesn't
+
+      provide customer_email in update request, then its previous value will be replaced with
+
+      an empty string.
+
+- Parameter trx_id, billing_type and virtual_account cannot be updated.
+
+2.4. Transaction Payment Notification (BNI Direct to Biller Client)
+
+                                API PAYMENT NOTIFICATION
+
+Path            **webhook provided by Biller**
+
+HTTP Method POST
+
+HTTP Headers            Name                        Description               Mandatory
+
+                Content-Type String represents indicate the media type of     Yes
+
+                                       the resource (e.g. application/json)
+
+Sample HTTP     Content-Type: application/json
+Headers
+                {
+Request Body       "client_id": "922",
+                   "data":
+
+                "FUdFFUMcHh0WE0QNA1dVXEdQegggOEcZSBFFGRJBQxkFQjNWfVpcX0NNdn
+                NDR1JYV1s3IQhNRxdFEkUYE0FCGRNFQhBECxQLRlYJB09QSVVHVnZTTDdQC
+                mFTRAg6ND4KWAcJQHRVWF5QVjhMAxQTFBgXRggSOAZIDk56V
+                1ZwdFVSC39UNiIKGxIRR0IQBg8FWUgOVEsDC0YCVncKHTNJGhVIQxJGCxQL
+                R0IKeFRMUUhHWHZfVHoEXDYbOBoSQ0cVFEs-EkkIGh0cEkZMERMFYQ"
+                }
+
+Decrypted Data  {
+                   "trx_id": "1230000001",
+                   "virtual_account": "8001000000000001",
+                   "customer_name": "john",
+
+                                       16
+Technical Specification BNI Direct VA Credit 3.0.9
+
+               "trx_amount": "100000",
+               "payment_amount": "100000",
+               "cumulative_payment_amount": "100000",
+               "payment_ntb": "233171",
+               "datetime_payment": "2016-03-11 14:00:00",
+               "datetime_payment_iso8601": "2016-03-11T14:00:00+07:00"
+            }
+
+Request            Field      Type                          Description
+Definition  client_id       string(5)
+                                        Client ID is given by BNI along with the Secret
+                                        Key.
+
+            data            string Encrypted Data
+
+            virtual_account String(16) Virtual Account Number
+
+            customer_name String(255) This parameter will be used as a customer
+                                                    name, which will be displayed when the
+                                                    customer wants to pay the invoice/billing.
+
+            trx_id          String(30)  Invoice/billing ID. This parameter will be the
+                                        identifier of each invoice/billing; thus, it must
+                                        be unique.
+
+            trx_amount      String(14)  Invoice/billing amount. Accepts only integer
+                                        value without decimal and/or thousand
+                                        separators.
+
+            payment_amou    String(14) Paid amount.
+            nt
+                                            This parameter provides two different
+                                            information from each of these scenarios:
+
+                                                  in a response of inquiry virtual
+                                                      account request, it provides the
+                                                      total amount paid by end-user for
+                                                      the corresponding invoice/billing ID.
+
+                                                  in Transaction notification system,
+                                                      this parameter indicates the current
+                                                      amount paid by the end-user.
+
+            cumulative_pay  String(14)  This parameter is present only on Transaction
+            ment_amount                 notification, it provides the total amount paid
+                                        by the end-user for the corresponding
+                                        invoice/billing ID.
+
+            payment_ntb     String(6) Journal number, also known as reference
+                                           number.
+
+                            17
+Technical Specification BNI Direct VA Credit 3.0.9
+
+                                       This parameter presents if you do the inquiry
+                                       virtual account and on Transaction
+                                       notification. It's a sequence of 6 (six) digit
+                                       random numbers.
+
+                                       Example:
+                                       058305
+
+            datetime_paym  datetime    This parameter presents if you do the inquiry
+            ent                        virtual account and on Transaction
+                                       notification. Indicating when the
+                                       invoice/billing was paid.
+
+            datetime_paym                 Example:
+            ent_iso8601                   2015-12-31 23:59:00
+                                          With this format, date & time are presented
+                                          in UTC+7.
+
+                           datetime This parameter is the ISO 8601 version of
+                                          datetime_payment parameter.
+
+                                       Example:
+                                       2015-12-31T23:59:00+07:00
+
+Success     {
+Response       "status": "000"
+
+Response    }
+Definition
+              Field       Type                            Description
+            status      String(3)  Response Code
+
+3. Status Code Message
+
+STATUS                                                     MESSAGE
+  000       Success
+  001       Incomplete/invalid Parameter(s).
+  002       IP address not allowed or wrong Client ID.
+  004       Service not found.
+  005       Service not defined.
+  006       Invalid VA Number.
+
+                                   18
+Technical Specification BNI Direct VA Credit 3.0.9
+
+     007 Invalid Billing Number
+     008 Technical Failure.
+     009 Unexpected Error.
+     010 Request Timeout.
+     011 Billing type does not match billing amount.
+     012 Invalid expiry date/time.
+     013 IDR currency cannot have billing amount with decimal fraction.
+     014 VA Number should not be defined when Billing Number is set.
+     015 Invalid Permission(s)
+     016 Invalid Billing Type
+     017 Customer Name cannot be used.
+     018 VA cannot be used.
+     100 Billing has been paid
+     101 Billing not found.
+     102 VA Number is in use.
+     103 Billing has been expired.
+     104 Billing Number is in use.
+     105 Duplicate Billing ID.
+     107 Amount can not be changed.
+     108 Data not found.
+     109 Amount VA Exceed Limit
+     110 Exceed Daily Limit Transaction
+     200 Failed to send SMS Payment.
+     201 SMS Payment can only be used with Fixed Payment.
+     205 Data not match
+     700 Message sent.
+     701 Phone Number not registered with BNI SMS Banking
+     702 BNI SMS Banking is inactive
+     703 Account cannot be used.
+     706 Not registered with BNI SmartPay.
+     797 Billing was not created with SmartPay method or some parameters not valid anymore.
+     798 Message Pending.
+     801 Billing type not supported for this Client ID.
+
+                                                       19
+       Technical Specification BNI Direct VA Credit 3.0.9
+
+             996 Too many inquiry request per hour.
+             997 System is temporarily offline.
+             998 "Content-Type" header not defined as it should be.
+             999 Internal Error.
+
+4. Appendix
+
+       A. There are 6 (six) types of invoice/billing that can be created:
+                 Open payment: invoice/billing can be paid multiple times as long as it is still
+                    active.
+                    billing_type code: o
+                 Fixed payment: invoice/billing should be paid with exactly the same amount as
+                    requested.
+                    billing_type code: c
+                 Installment/partial payment: invoice/billing can be paid multiple times as long as
+                    paid amount is less than the requested amount and still active.
+
+                         billing_type code: i
+
+                 Minimum payment: invoice/billing can be paid with greater than or equal to the
+                    requested amount.
+                    billing_type code: m
+
+                 Open minimum payment: invoice/billing can be paid greater than or equal to the
+                    requested amount multiple times as long as it is still active.
+
+                         billing_type code: n
+
+                 Open maximum payment: invoice/billing can be paid less than or equal to the
+                    requested amount multiple times as long as it is still active.
+
+                         billing_type code: x
+
+       B. Biller client should set trx_amount parameter to 0 when creating an open payment
+           invoice/billing, otherwise error code 011 will be thrown.
+
+       C. Updating invoice/billing can only be done when it is never been paid before or the new
+           amount is greater than or equal to paid amount, otherwise error code 107 will be
+           thrown.
+
+       D. cumulative_payment_amount will differ from payment_amount when billing_type is set to
+           o (open payment), i (partial payment), n (open minimum payment), or x (open
+           maximum payment) since customer can pay more than once.
+
+                                                              20
+Technical Specification BNI Direct VA Credit 3.0.9
+E. Encryption library:
+
+      a. ASP.NET
+            https://drive.google.com/drive/folders/1FVeMXrulIFYD4wSMu9VZyHBta_u67GmV
+
+      b. Java
+            https://drive.google.com/drive/folders/1HV0ID6kDlhE9wEwyjrIRZKl7rsot-3Ut
+
+      c. PHP
+            https://drive.google.com/drive/folders/1i83VTz8aKM7JreQuxDbUlD0AR5JGb4Zu
+
+      d. Python
+            https://drive.google.com/drive/folders/1f_JSTugu93IsRh2VkypW-3fkZQTPx2sT
+
+      e. Node.Js
+            https://drive.google.com/drive/folders/1zriWgdhvkDrtYSsFse_AK5ygV0uZhMo2
+
+      f. Golang
+            https://drive.google.com/drive/folders/1n1pjMTEmxrrnkQnWZK5iXobCo-a3LDdU
+
+                                                       21
+

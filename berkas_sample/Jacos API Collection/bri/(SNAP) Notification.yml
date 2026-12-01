@@ -1,0 +1,19 @@
+info:
+  name: (SNAP) Notification
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{base_url_production}}/snap/v1.0/transfer-va/notify-payment-intrabank"
+  body:
+    type: json
+    data: '{"path":"\/v2\/exclusive\/bri_va","error":"Internal Server Error","timestamp":"2026-09-01T06:35:09.928Z","status":500}'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

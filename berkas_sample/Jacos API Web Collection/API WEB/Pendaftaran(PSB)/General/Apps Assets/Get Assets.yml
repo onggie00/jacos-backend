@@ -1,0 +1,30 @@
+info:
+  name: Get Assets
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/apps_setting/get_assets?role=siswa&jenjang=sd"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: a9d673e47b4f1362333fcca6c69763e7
+  params:
+    - name: role
+      value: siswa
+      type: query
+      description: required (siswa,ortu,guru,pegawai,pimpinan)
+    - name: jenjang
+      value: sd
+      type: query
+      description: optional (sd,smp,sma,ft)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

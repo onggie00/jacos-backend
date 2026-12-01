@@ -1,0 +1,173 @@
+info:
+  name: "01 - Pendaftaran KB Publik (Website)"
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/psb/pendaftaran_kb"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: nama_lengkap
+        type: text
+        value: Aisyah Putri Ramadhani
+
+      - name: bank
+        type: text
+        value: BNI
+        description: OPSIONAL — nama bank pilihan (lihat endpoint Get Bank). Kosong/tidak valid -> default BNI (kompatibel versi lama). BNI = VA dibuat otomatis; bank lain = transfer manual (tanpa VA) selama integrasi VA BSI belum aktif
+      - name: email
+        type: text
+        value: aisyah.putri.publik@example.com
+        description: Unik — cek duplikat email+nama+tgl lahir (style LIKE website)
+      - name: nisn
+        type: text
+        value: "3098765432"
+      - name: nik
+        type: text
+        value: "3275012345670001"
+      - name: tempat_lahir
+        type: text
+        value: Cibubur
+      - name: tgl_lahir
+        type: text
+        value: 2024-09-01
+        description: "Usia dihitung utk TA MENDATANG (+1): P1 = 2-3 th, P2 = 3-4 th — sesuaikan dgn tingkatan terpilih"
+      - name: id_tingkatan
+        type: text
+        value: 1
+        description: "WAJIB: id tingkatan_kb (1=P1, 2=P2) — id tak ada di jenjang KB (mis. 1 dgn maksud K1 TK) ditolak; biaya per tingkatan di-resolve server (fallback jenjang bila tingkatan tak punya biaya)"
+      - name: jenis_kelamin
+        type: text
+        value: Perempuan
+      - name: agama
+        type: text
+        value: Islam
+      - name: nama_ibu
+        type: text
+        value: Ratna Dewi
+      - name: pekerjaan_ibu
+        type: text
+        value: 1
+        description: id pekerjaan_ortu; isi pekerjaan_ibu_lainnya bila "lainnya"
+      - name: notelp_ibu
+        type: text
+        value: "081234567890"
+      - name: nama_ayah
+        type: text
+        value: Budi Ramadhani
+      - name: pekerjaan_ayah
+        type: text
+        value: 2
+      - name: notelp_ayah
+        type: text
+        value: "081234567891"
+      - name: alamat
+        type: text
+        value: Jl. Raya Cibubur No. 10
+      - name: kelurahan
+        type: text
+        value: "30072"
+      - name: kecamatan
+        type: text
+        value: "2567"
+      - name: kota
+        type: text
+        value: "279"
+      - name: provinsi
+        type: text
+        value: "12"
+      - name: kode_pos
+        type: text
+        value: "13750"
+      - name: provinsi_sekolah
+        type: text
+        value: "12"
+      - name: kota_sekolah
+        type: text
+        value: "279"
+      - name: kecamatan_sekolah
+        type: text
+        value: "2567"
+      - name: kelurahan_sekolah
+        type: text
+        value: "30072"
+      - name: sekolah_asal
+        type: text
+        value: ""
+        description: "id_list_sekolah_kb dari endpoint 'List Sekolah Asal KB' (dropdown); bila sekolah lainnya: kosongkan & isi sekolah_asal_lainnya"
+      - name: sekolah_asal_lainnya
+        type: text
+        value: ""
+      - name: npsn
+        type: text
+        value: ""
+      - name: sumber_informasi
+        type: text
+        value: Instagram
+      - name: alasan_tertarik
+        type: text
+        value: Dekat rumah
+      - name: foto_peserta
+        type: file
+        value: /path/ke/foto.jpg
+      - name: akte_lahir
+        type: file
+        value: /path/ke/akte.pdf
+      - name: kartu_keluarga
+        type: file
+        value: /path/ke/kk.pdf
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Endpoint publik Website PSB (apiweb/psb). Respons JSON: status/message/data/transaksi.
+  VA BNI otomatis dibuat: kode 11 (KB), bank BNI, transaksi JI-KB-YYYYMMDD-<id>.
+  Nominal biaya TIDAK dikirim client — server resolve: per tingkatan → fallback jenjang;
+  internal (sekolah asal is_internal=1) → biaya internal.
+  sekolah_asal = id_list_sekolah_kb (dropdown); bila "sekolah lainnya": sekolah_asal
+  kosong + isi sekolah_asal_lainnya (selalu dianggap non-internal).
+
+  VALIDASI USIA (TA MENDATANG): pendaftaran selalu utk tahun ajaran mendatang, jadi
+  usia = usia-tahun-penuh +1 (setara usia pada tanggal yg sama setahun berjalan).
+  Contoh sample dgn tgl_lahir 2024-09-01: usia kalender 2 (per 2026-10-26),
+  usia TA mendatang 3 → lolos P1 (2-3).
+  Catatan: id_tingkatan mesti dari tingkatan_kb (P1/P2); id tak dikenal di jenjang KB
+  (mis. mengirim id K1 milik TK) ditolak dgn pesan "Tingkatan tidak valid untuk jenjang KB".
+
+  Respons 200 sukses:
+  {
+    "status": 1,
+    "message": "Berhasil melakukan pendaftaran",
+    "data": { "...field siswa...": "", "id_biaya_pendaftaran": 11 },
+    "transaksi": {
+      "no_transaksi": "JI-KB-20261013-7",
+      "va_number": "9889...",
+      "total_biaya": 1000000,
+      "expired_datetime": "...",
+      "id_tingkatan": 1,
+      "tahun_ajaran": "2027/2028"
+    }
+  }
+
+  Respons 200 gagal (status 0, data [], transaksi []):
+  - "Usia calon siswa tidak sesuai dengan tingkatan P1"
+  - "Tingkatan tidak valid untuk jenjang KB"
+  - "Email ... sudah digunakan"
+  Lanjut tes: webhook "Payment Notification PSB (KB/TK)" dgn trx_id tsb.
+  PEMILIHAN BANK (fitur baru): field OPSIONAL 'bank' — daftar bank aktif diambil dari
+  endpoint 'apiapp/spp/get_bank' (BNI/BRI/BSI, dgn img_bank logo & warna_bank). Kosong/tidak
+  valid -> default BNI (kompatibel versi lama). BNI -> VA dibuat otomatis; bank lain -> tagihan
+  dibuat TANPA VA (transfer manual) selama integrasi VA BSI belum aktif (va_number kosong).
+  Logo bank di slip diambil dinamis dari tabel bank.
+

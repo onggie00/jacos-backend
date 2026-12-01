@@ -1,0 +1,7 @@
+info:
+  name: PSB Content Step
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit

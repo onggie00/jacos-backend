@@ -1,0 +1,52 @@
+info:
+  name: "List Sekolah Asal KB (Publik)"
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiweb/psb/list_sekolah_kb?keyword="
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  params:
+    - name: keyword
+      value: ""
+      type: query
+      description: Opsional — cari di nama_sekolah + lokasi
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Dropdown sekolah asal untuk pendaftar P1/P2 (KB). Gantikan input text bebas.
+
+  Respons 200 (sukses):
+  {
+    "status": 1,
+    "message": "Berhasil ambil data",
+    "data": [
+      {
+        "id_list_sekolah_kb": "1",
+        "nama_sekolah": "JACOS PRESCHOOL & KINDERGARTEN (JACOS) DUREN SAWIT",
+        "no_sekolah": "70063244",
+        "lokasi": "Duren Sawit",
+        "is_show": "1",
+        "is_internal": "1"
+      }
+    ]
+  }
+
+  Kosong: status 0 "Data tidak ditemukan", data [].
+  (Terverifikasi server 2026-10-13: keyword=jacos ketemu, keyword=zzz status 0.)
+
+  Pemakaian: `sekolah_asal` di Pendaftaran KB = `id_list_sekolah_kb` dari sini.
+  Bila pilih "sekolah lainnya": kirim `sekolah_asal_lainnya` (text) dan `sekolah_asal` kosong
+  — selalu dianggap non-internal. `is_internal` JANGAN dipakai sebagai logika client;
+  biaya internal diputuskan server.
+

@@ -1,0 +1,60 @@
+info:
+  name: Upload Prestasi SMA (PPSBB Non Akademik)
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{base_url_dev}}/apiapp/siswa/upload_prestasi_sma"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: id_siswa
+        type: text
+        value: "1"
+        description: required id_siswa didapat dari API Pendaftaran
+      - name: jenis_prestasi
+        type: text
+        value: "1"
+        description: required number (API Jenis prestasi)
+      - name: nama_prestasi
+        type: text
+        value: Lomba mewarnai
+        description: required text
+      - name: keterangan_prestasi
+        type: text
+        value: "1"
+        description: required number (API Keterangan Prestasi)
+      - name: keterangan_prestasi_lainnya
+        type: text
+        value: ""
+        description: optional text (wajib diisi bila pilihan lainnya)
+      - name: tahun_prestasi
+        type: text
+        value: "2022"
+        description: required number (4 digit)
+      - name: sertifikat
+        type: file
+        value: []
+        description: required file
+      - name: jenis_jenjang
+        type: text
+        value: "1"
+        description: required number (API Jenis jenjang)
+      - name: jenis_lomba
+        type: text
+        value: "1"
+        description: required number (API Jenis lomba)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

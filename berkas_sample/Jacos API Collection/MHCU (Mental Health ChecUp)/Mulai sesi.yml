@@ -1,0 +1,37 @@
+info:
+  name: Mulai sesi
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiapp/mhcu/mulai_sesi"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: 2c53861e0e6738080896a0e3c14f02c9
+  body:
+    type: multipart-form
+    data:
+      - name: npp
+        type: text
+        value: "68211000"
+      - name: presensi_role
+        type: text
+        value: PIMPINAN
+      - name: id_mhcu_periode
+        type: text
+        value: "1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Buat mhcu_sesi baru untuk user (idempotent - kalau sudah ada sesi belum selesai di periode ini, endpoint mengembalikan sesi yang sama, bukan duplikat).

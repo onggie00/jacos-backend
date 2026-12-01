@@ -240,9 +240,17 @@ class Pendaftaran_kb extends REST_Controller {
               //bila kosong fallback ke baris jenjang KB
               $get_biaya = psb_resolve_biaya($get_tingkatan_kb, "KB");
               $total_biaya = $get_biaya->nominal_pendaftaran; //+ $get_biaya->nominal_daftar_ulang;
+              //pilihan bank user (whitelist bank aktif dari tabel bank, config VA terisi);
+              //kosong/tidak valid -> BNI (kompatibel dgn versi lama)
+              $bank_pilihan = strtoupper(trim($this->post('bank')));
+              $bank_aktif = array();
+              foreach (bank_get_aktif() as $row_bank) {
+                $bank_aktif[] = strtoupper($row_bank->nama_bank);
+              }
+              $bank_pilihan = in_array($bank_pilihan, $bank_aktif) ? $bank_pilihan : 'BNI';
               $data_transaksi = array(
                 "no_transaksi" => $no_transaksi,
-                "nama_bank" => 'BNI',
+                "nama_bank" => $bank_pilihan,
                 "user_email" => $this->post('email'),
                 "user_name" => $this->post('nama_lengkap'),
                 "user_phone" => "",
@@ -276,8 +284,9 @@ class Pendaftaran_kb extends REST_Controller {
                     $prefix = $value->value;
                   }
                 }
-                if ($client_id == '' || $secret_key == '' || $prefix == '') {
-                  //setting BNI kosong: jangan generate VA, cukup tagihan saja (user diarahkan transfer manual di website PSB)
+                //setting BNI kosong ATAU user pilih bank selain BNI (mis. BSI - integrasi VA
+                //belum tersedia, dok menunggu): cukup tagihan saja, transfer manual (pola fallback lama)
+                if ($bank_pilihan != 'BNI' || $client_id == '' || $secret_key == '' || $prefix == '') {
                   $data_transaksi['va_number'] = null;
                   $id_transaksi = $this->mymodel->insertid("transaksi", $data_transaksi);
                   $this->mymodel->update("siswa_kb", array("no_transaksi" => $no_transaksi, "va_number" => null), "id_siswa_kb", $id_siswa);
@@ -293,6 +302,7 @@ class Pendaftaran_kb extends REST_Controller {
                     $no_urut = $no_urut + 1;
                     $no_urut = sprintf("%03d", $no_urut);
                   }
+                  $no_urut_dasar = (empty($get_no_urut)) ? 0 : (int) substr($get_no_urut->va_number, -3);
                   $va_number = $prefix.$client_id.$kode_tahun.$digit_jalur.$no_urut;
                   $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $no_transaksi, array("nama" => $this->post('nama_lengkap'), "email" => $this->post('email'), "va_number" => $va_number));
                   $i = 1;
@@ -300,8 +310,7 @@ class Pendaftaran_kb extends REST_Controller {
                     $i++;
                     $no_transaksi = "JI-KB-".date("Ymd").$i."-".$id_siswa;
                     $data_transaksi['no_transaksi'] = $no_transaksi;
-                    $no_urut = (int) substr($get_no_urut->va_number, -3);
-                    $no_urut = $no_urut + $i;
+                    $no_urut = $no_urut_dasar + $i;
                     $no_urut = sprintf("%03d", $no_urut);
                     $va_number = $prefix.$client_id.$kode_tahun.$digit_jalur.$no_urut;
                     $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $no_transaksi, array("nama" => $this->post('nama_lengkap'), "email" => $this->post('email'), "va_number" => $va_number));
@@ -313,7 +322,7 @@ class Pendaftaran_kb extends REST_Controller {
                     $status = "200";
                     $this->response($msg, $status);
                   }
-                  $data_transaksi['nama_bank'] = 'BNI';
+                  $data_transaksi['nama_bank'] = $bank_pilihan;
                   $data_transaksi['va_number'] = $payment_response['virtual_account'];
                   $id_transaksi = $this->mymodel->insertid("transaksi", $data_transaksi);
                   if (empty($id_transaksi)) {

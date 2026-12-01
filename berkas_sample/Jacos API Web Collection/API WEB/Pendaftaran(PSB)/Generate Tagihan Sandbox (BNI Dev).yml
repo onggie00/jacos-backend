@@ -1,0 +1,90 @@
+info:
+  name: Generate Tagihan Sandbox (BNI Dev)
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/psb/generate_tagihan_sandbox"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: nominal
+        type: text
+        value: "10000"
+        description: OPSIONAL — nominal tagihan uji coba (default 50000)
+      - name: nama
+        type: text
+        value: Test Sandbox JACOS
+        description: OPSIONAL — nama customer pada billing BNI (default "Test Sandbox JACOS")
+      - name: email
+        type: text
+        value: sandbox@jacos.sch.id
+        description: OPSIONAL — email customer pada billing BNI (default sandbox@jacos.id)
+      - name: masa_aktif_jam
+        type: text
+        value: "24"
+        description: OPSIONAL — masa aktif VA dalam jam (default 24)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  UJI COBA VA BNI SANDBOX (POST {{base_url_prod}}/apiweb/psb/generate_tagihan_sandbox, header x-api-key).
+  BNI mewajibkan uji coba integration di sandbox (URL dev, setting 'bni_api_dev_url' = https://apibeta.bni-ecollection.com/)
+  sebelum produksi. Endpoint ini MEMBUAT billing sandbox langsung dan mengembalikan response MENTAH bank
+  (data.bni_raw) supaya kegagalan mudah didiagnosis — tidak menulis data transaksi/siswa apa pun.
+
+  Gunakan endpoint ini untuk menguji kredensial sandbox (bni_client_id, bni_secret_key, bni_prefix)
+  sebelum mencoba 'Pendaftaran SD/KB/TK (Kanal Website)'.
+
+  RESPONSE GAGAL (contoh nyata saat IP server belum di-whitelist BNI):
+  {
+    "status": 0,
+    "message": "Pembuatan VA sandbox gagal (lihat data.bni_raw untuk response bank)",
+    "data": {
+      "environment": "development",
+      "url": "https://apibeta.bni-ecollection.com/",
+      "client_id": "20015",
+      "prefix": "988",
+      "server_ip": "116.197.135.110",
+      "trx_id": "SANDBOX-20261130211534-454",
+      "va_number": "98820015261130211534696",
+      "nominal": 50000,
+      "bni_raw": "{\"message\":\"IP address not allowed or wrong Client ID.\",\"status\":\"002\"}",
+      "bni_response": {"message": "IP address not allowed or wrong Client ID.", "status": "002"}
+    }
+  }
+  Artinya: BNI sandbox hanya menerima request dari IP server yang TERDAFTAR untuk client_id tersebut
+  (atau client_id salah). Solusi: daftarkan IP server (VPS/localhost public IP) ke BNI untuk
+  client_id sandbox yang diberikan, atau gunakan client_id sandbox yang benar.
+
+  SETIAP response menyertakan 'data.server_ip' = IP publik IPv4 server pengirim
+  (diambil via api.ipify.org) — salin nilai ini untuk registrasi whitelist IP ke BNI.
+
+  RESPONSE SUKSES:
+  {
+    "status": 1,
+    "message": "Tagihan sandbox berhasil dibuat (BNI eCollection dev)",
+    "data": {
+      "environment": "development",
+      "virtual_account": "98820015...",
+      "trx_id": "SANDBOX-...",
+      "nominal": 50000,
+      "expired_datetime": "2026-12-01 21:15:34",
+      "bni_response": {"virtual_account": "...", "trx_id": "...", "customer_name": "..."}
+    }
+  }
+
+  CATATAN: response gagal dari pendaftaran_sd/pendaftaran_kb/pendaftaran_tk
+  ("Terjadi Kesalahan Ketika Pembuatan VA") berasal dari kegagalan create_billing yang sama —
+  diagnosa root cause lewat endpoint ini, BUKAN melalui endpoint pendaftaran (yang menyimpan
+  error ke tabel error_log_bni setelah 99 percobaan).

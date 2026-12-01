@@ -59,7 +59,14 @@ class Export_pdf_slip_pembayaran_spp extends MY_Controller {
         $datas['total_biaya'] = $this->input->get("total_biaya");
         $datas['detail_bulan'] = $this->input->get("detail_bulan");
         $datas['mohon_dibaca'] = '';
-        $datas['logo']=($tipe_siswa=='sd')?'logo_bri.png':'logo_bni.png';
+        //logo bank dinamis: param GET 'bank', fallback dari transaksi_spp by va_number, fallback map lama
+        $bank_nama = $this->input->get('bank');
+        if (empty($bank_nama)) {
+          $get_trx_spp = $this->mymodel->withquery("select nama_bank from transaksi_spp where va_number = '".$va_number."' order by id_transaksi DESC","row");
+          $bank_nama = !empty($get_trx_spp->nama_bank) ? $get_trx_spp->nama_bank : '';
+        }
+        $bank_row = bank_get_by_nama($bank_nama);
+        $datas['logo'] = (!empty($bank_row->img_bank)) ? $bank_row->img_bank : (($tipe_siswa=='sd')?'logo_bri.png':'logo_bni.png');
         $datas['id_tahun_ajaran'] = $this->input->get('id_tahun_ajaran');
         $pdf = new HTML2PDF('L', 'A5', 'en');
         ob_start();

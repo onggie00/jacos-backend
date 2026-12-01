@@ -1,0 +1,35 @@
+info:
+  name: "10 - Cek Pengumuman Kelulusan (KB/TK)"
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/siswa/cek_pengumuman"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "tipe_siswa": "kb",
+        "email": "aisyah.putri.publik@example.com",
+        "nama_lengkap": "Aisyah Putri Ramadhani"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Pengumuman kelulusan PSB. tipe_siswa: "kb" / "tk".
+  Ucapan dari tabel pengumuman_ucapan jenjang KB/TK (seed tersedia, editable via admin).
+  Attachmen pengumuman lulus dari web_pengumuman_lulus jenjang kb/tk.
+

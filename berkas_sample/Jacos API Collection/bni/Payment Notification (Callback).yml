@@ -1,0 +1,31 @@
+info:
+  name: Payment Notification (Callback)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/payment_notification_spp"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+      disabled: true
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+              "client_id": "00199",
+              "data": "UENBHh9USkofTE0OB0ZhV1ZVSl5VC3ZACn5ZA01XEnR3fwlmUgY1VRJETEQeGxMRBB4TRFgJDlh-eVN-XkECe0FUMyk3X2RmKDNqZCYwNysKMjYmPl9kNFs_FThLQhIDCnp_VkwCcwxdAAQHCCUOExEcJxcTTj8ZUzQRRyobRU9KTjwUBnd8D0wGAAlTQVNDY19NT1h9A1MATR9PGAJQQFFBQx8aS0s_GFRzRBUdHhobHB0VHExLEUo_DDhYShcCewAOUEV_AhBeBjhOEB0ZERIiIREFQjxZcg1OBF5UdAQTfDMiB1RLRxdFUT4RBFhcYkhJT1sTf1Q0VwtIHRFOTkZBNB0PBgQLTwR6NSANPzETISEjFUs_PGdVDVAoIUVFSFNTHxRFUU4eQk4-GgRZS1xmXUJQfXtDdAReDVsCUEBYSUkZHUxLSx9LUUkYGhwhA2Y"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

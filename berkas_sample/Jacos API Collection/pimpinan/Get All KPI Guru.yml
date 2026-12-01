@@ -1,0 +1,23 @@
+info:
+  name: Get All KPI Guru
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{base_url_dev}}/apiapp/pimpinan/get_all_kpi_guru"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: form-urlencoded
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

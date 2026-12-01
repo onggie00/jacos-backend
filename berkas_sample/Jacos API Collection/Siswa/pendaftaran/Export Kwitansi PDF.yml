@@ -1,0 +1,56 @@
+info:
+  name: Export Kwitansi PDF
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{base_url_production}}/apiapp/siswa/export_pdf_kwitansi?id_siswa=2096&tipe_siswa=sd&jenjang=SD&nama_ortu=Putri Kurnia Rochman&va_number=1380325011251&nama_lengkap=Giandra Alghifari Arzaquna&total_biaya=32500000&total_biaya_terbilang=Tiga puluh dua juta lima ratus ribu Rupiah&no_transaksi=LDUI-SD-20241119142322-2096&jalur=PSB&jenis_kwitansi=UANG DAFTAR ULANG"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+      disabled: true
+  params:
+    - name: id_siswa
+      value: "2096"
+      type: query
+    - name: tipe_siswa
+      value: sd
+      type: query
+    - name: jenjang
+      value: SD
+      type: query
+    - name: nama_ortu
+      value: Putri Kurnia Rochman
+      type: query
+    - name: va_number
+      value: "1380325011251"
+      type: query
+    - name: nama_lengkap
+      value: Giandra Alghifari Arzaquna
+      type: query
+    - name: total_biaya
+      value: "32500000"
+      type: query
+    - name: total_biaya_terbilang
+      value: Tiga puluh dua juta lima ratus ribu Rupiah
+      type: query
+    - name: no_transaksi
+      value: LDUI-SD-20241119142322-2096
+      type: query
+    - name: jalur
+      value: PSB
+      type: query
+    - name: jenis_kwitansi
+      value: UANG DAFTAR ULANG
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

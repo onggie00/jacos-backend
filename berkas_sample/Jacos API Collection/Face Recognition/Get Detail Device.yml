@@ -1,0 +1,23 @@
+info:
+  name: Get Detail Device
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{base_url_dev}}/apiapp/face_recognition/get_device_by_id?device_id=4"
+  headers:
+    - name: x-token
+      value: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzYwOTM3NDI4LCJlbWFpbCI6InJpY2hpQGxhYnNjaG9vbGNpYnVidXIuc2NoLmlkIiwib3JpZ19pYXQiOjE3NjAzMzI2Mjh9.QGcS7xXqCHEmPWb9HEEGVhPIFtPmeHnTSd5R48UhzeI
+  params:
+    - name: device_id
+      value: "4"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

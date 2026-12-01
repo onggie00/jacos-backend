@@ -1,0 +1,42 @@
+info:
+  name: "07 - Pendaftaran SD Website (mode BNI, flag bank_psb_sd=BNI)"
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/psb/pendaftaran_sd"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: nama_lengkap
+        type: text
+        value: Contoh Siswa SD
+      - name: email
+        type: text
+        value: contoh.sd.web@example.com
+      - name: _note_body
+        type: text
+        value: "Body lengkap: duplikat dari request 'Pendaftaran Siswa SD' / 'Pendaftaran Siswa SD Mutasi' di folder Siswa/pendaftaran"
+      - name: id_tingkatan
+        type: text
+        value: ""
+        description: "OPSIONAL: id tingkatan_sd (kelas 1-6). Kosong = biaya fallback jenjang SD. SD external berkuota disc 10% (siswa_sd.id_kuota_diskon); internal (sekolah asal JACOS) dapat DU 40jt + disc 10%"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  kanal WEBSITE (apiweb/psb). Body multipart sama pola request publik di folder 2.
+  BARU: id_tingkatan OPSIONAL (kelas 1-6). Kuota disc 10% hanya pendaftar EXTERNAL, dialokasikan
+  server (28 slot per TA, dikelola admin); habis → respons "Kuota diskon pendaftaran sudah habis".
+  Respons transaksi kini membawa id_tingkatan & tahun_ajaran; data membawa id_biaya_pendaftaran.
+

@@ -1,0 +1,166 @@
+info:
+  name: Pendaftaran Siswa SD
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url_dev}}/apiapp/siswa/pendaftaran_sd"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: nama_lengkap
+        type: text
+        value: Deni Akbar
+        description: required text
+      - name: email
+        type: text
+        value: dnxdenny@gmail.com
+        description: required email form
+      - name: nisn
+        type: text
+        value: "123456789"
+        description: required number only (boleh 0 diawal)
+      - name: tempat_lahir
+        type: text
+        value: Nganjuk
+        description: required text
+      - name: tgl_lahir
+        type: text
+        value: 10-07-2016
+        description: required date form
+      - name: jenis_kelamin
+        type: text
+        value: Laki-laki
+        description: required selectbox/ option (value = Laki-laki , Perempuan)
+      - name: agama
+        type: text
+        value: Islam
+        description: required text
+      - name: nama_ibu
+        type: text
+        value: Sujarningsih
+        description: required text
+      - name: pekerjaan_ibu
+        type: text
+        value: Peg. Swasta
+        description: required text
+      - name: notelp_ibu
+        type: text
+        value: "08123546789"
+        description: required number only (boleh 0 didepan, atau simbol dash bila kosong)
+      - name: nama_ayah
+        type: text
+        value: Alm. Edi Himawan
+        description: required text
+      - name: pekerjaan_ayah
+        type: text
+        value: "-"
+        description: required text
+      - name: notelp_ayah
+        type: text
+        value: "-"
+        description: required number only (boleh 0 didepan, atau simbol dash bila kosong)
+      - name: alamat
+        type: text
+        value: Perum. Graha Sunan Ampel 2 blk. D. 38
+        description: required text
+      - name: kelurahan
+        type: text
+        value: "30072"
+        description: required number
+      - name: kecamatan
+        type: text
+        value: "2567"
+        description: required number
+      - name: kota
+        type: text
+        value: "142"
+        description: required number
+      - name: provinsi
+        type: text
+        value: "11"
+        description: required number
+      - name: kode_pos
+        type: text
+        value: "60228"
+        description: required number (isi kodepos bukan id)
+      - name: sekolah_asal
+        type: text
+        value: TK. Kuncup Bunga
+        description: required text
+      - name: sumber_informasi
+        type: text
+        value: Spanduk, Alumni, Siswa, Lainnya Nenek
+        description: required text (isi dengan value di concat dengan comma). Bila terdapat pilihan Lainnya di concat dengan spasi value text nya
+      - name: alasan_tertarik
+        type: text
+        value: Jarak sekolah dengan tempat tinggal
+        description: required text (isi dengan value pilihan)
+      - name: is_mutasi
+        type: text
+        value: "2"
+        description: required (value 1 = Ya, value 2 = Tidak)
+      - name: kelas_mutasi
+        type: text
+        value: ""
+        description: optional (required bila is_mutasi = 1)
+      - name: foto_peserta
+        type: file
+        value:
+          - /C:/Users/Modern14/Desktop/WORKS/SOLDIG/ss/Screenshot_1.png
+        description: required file (jpg, png, jpeg)
+      - name: akte_lahir
+        type: file
+        value:
+          - /C:/Users/Modern14/Desktop/WORKS/SOLDIG/ss/Screenshot_1.png
+        description: required file (jpg, png , jpeg)
+      - name: kartu_keluarga
+        type: file
+        value:
+          - /C:/Users/Modern14/Desktop/WORKS/SOLDIG/ss/Screenshot_1.png
+        description: required file (jpg, png, jpeg)
+      - name: bank
+        type: text
+        value: BNI
+        description: OPSIONAL — nama bank pilihan (lihat endpoint Get Bank). Kosong/tidak valid -> default BNI (kompatibel versi lama). BNI = VA dibuat otomatis; bank lain = transfer manual (tanpa VA) selama integrasi VA BSI belum aktif
+      - name: provinsi_sekolah
+        type: text
+        value: "11"
+        description: required number
+      - name: kota_sekolah
+        type: text
+        value: "142"
+        description: required number
+      - name: kecamatan_sekolah
+        type: text
+        value: "2567"
+        description: required number
+      - name: kelurahan_sekolah
+        type: text
+        value: "30072"
+        description: required number
+      - name: npsn
+        type: text
+        value: ""
+        description: optional
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: |-
+  PEMILIHAN BANK (fitur baru): field OPSIONAL 'bank' — daftar bank aktif diambil dari
+  endpoint 'apiapp/spp/get_bank' (BNI/BRI/BSI, dgn img_bank logo & warna_bank). Kosong/tidak
+  valid -> default BNI (kompatibel versi lama). BNI -> VA dibuat otomatis; bank lain -> tagihan
+  dibuat TANPA VA (transfer manual) selama integrasi VA BSI belum aktif (va_number kosong).
+  Logo bank di slip diambil dinamis dari tabel bank.
+

@@ -1,0 +1,50 @@
+info:
+  name: Get Riwayat Pramuka
+  type: http
+  seq: 24
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/pimpinanpresensi_pramuka_riwayat?jenjang=smp&tingkatan=2&kelas=47&start_date=2026-07-31&end_date=2026-07-31&limit&offset"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: 72dda45f4c1d4402f796158a6ae9b976
+  params:
+    - name: jenjang
+      value: smp
+      type: query
+      description: mandatory
+    - name: tingkatan
+      value: "2"
+      type: query
+      description: opsional
+    - name: kelas
+      value: "47"
+      type: query
+      description: opsional
+    - name: start_date
+      value: 2026-07-31
+      type: query
+      description: mandatory (default today)
+    - name: end_date
+      value: 2026-07-31
+      type: query
+      description: mandatory (default today)
+    - name: limit
+      value: ""
+      type: query
+      description: opsional default 20
+    - name: offset
+      value: ""
+      type: query
+      description: opsional default 0
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

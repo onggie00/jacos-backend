@@ -1,0 +1,44 @@
+info:
+  name: List Ekskul
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/siswa/get_ekskul"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: asd123
+  params:
+    - name: jenjang
+      value: smp
+      type: query
+      description: (opsional)
+      disabled: true
+  body:
+    type: multipart-form
+    data:
+      - name: jenjang
+        type: text
+        value: sd
+      - name: id_siswa
+        type: text
+        value: "381"
+      - name: semester
+        type: text
+        value: "1"
+        disabled: true
+      - name: tahun_ajaran
+        type: text
+        value: 2025/2026
+        disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

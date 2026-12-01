@@ -1,0 +1,36 @@
+info:
+  name: Get Presensi
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url_api}}/apiapp/siswa/get_presensi"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: jenjang
+        type: text
+        value: sma
+      - name: id_siswa_aktif
+        type: text
+        value: "3309"
+      - name: start_date
+        type: text
+        value: 2026-07-29
+      - name: end_date
+        type: text
+        value: 2026-07-29
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

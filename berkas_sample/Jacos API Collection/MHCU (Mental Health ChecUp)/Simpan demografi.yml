@@ -1,0 +1,76 @@
+info:
+  name: Simpan demografi
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiapp/mhcu/simpan_demografi"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: 2c53861e0e6738080896a0e3c14f02c9
+  body:
+    type: multipart-form
+    data:
+      - name: id_sesi
+        type: text
+        value: "1"
+      - name: jawaban[0][id_demografi_pertanyaan]
+        type: text
+        value: "1"
+      - name: jawaban[0][id_demografi_option]
+        type: text
+        value: "3"
+      - name: jawaban[0][demografi_text_option]
+        type: text
+        value: 35-44 tahun
+      - name: jawaban[1][id_demografi_pertanyaan]
+        type: text
+        value: "2"
+      - name: jawaban[1][id_demografi_option]
+        type: text
+        value: "1"
+      - name: jawaban[1][demografi_text_option]
+        type: text
+        value: Laki-laki
+      - name: jawaban[2][id_demografi_pertanyaan]
+        type: text
+        value: "5"
+      - name: jawaban[2][id_demografi_option]
+        type: text
+        value: "3"
+      - name: jawaban[2][demografi_text_option]
+        type: text
+        value: Guru SD
+      - name: jawaban[3][id_demografi_pertanyaan]
+        type: text
+        value: "9"
+      - name: jawaban[3][id_demografi_option]
+        type: text
+        value: "66"
+      - name: jawaban[3][demografi_text_option]
+        type: text
+        value: "24"
+      - name: jawaban[4][id_demografi_pertanyaan]
+        type: text
+        value: "10"
+      - name: jawaban[4][id_demografi_option]
+        type: text
+        value: "45"
+      - name: jawaban[4][demografi_text_option]
+        type: text
+        value: Koordinator Piket
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Simpan/update jawaban demografi (upsert per id_demografi_pertanyaan). Format form-data pakai notasi bracket jawaban[N][field] supaya array of object bisa dikirim lewat form-data -- di PHP/CI3 ini otomatis ke-parse jadi $this->post('jawaban') berupa array asosiatif. Contoh ini cuma sebagian pertanyaan -- tambahkan baris formdata lain (jawaban[5]..jawaban[11]) untuk melengkapi 12 pertanyaan. Nomor id_demografi_option contoh mengikuti urutan di seed-master-data-mhcu.sql, cek ulang ke DB kalau berbeda.

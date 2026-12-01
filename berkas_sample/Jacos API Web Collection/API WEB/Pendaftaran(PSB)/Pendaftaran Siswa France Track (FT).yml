@@ -1,0 +1,264 @@
+info:
+  name: Pendaftaran Siswa France Track (FT)
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiweb/psb/pendaftaran_ft"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: nama_lengkap
+        type: text
+        value: Test FT Onggie
+        description: required text
+      - name: email
+        type: text
+        value: onggiedannys@gmail.com
+        description: required email form
+      - name: nisn
+        type: text
+        value: "123456789"
+        description: required number only (boleh 0 diawal)
+      - name: tempat_lahir
+        type: text
+        value: Nganjuk
+        description: required text
+      - name: tgl_lahir
+        type: text
+        value: 1996-08-10
+        description: required date form
+      - name: jenis_kelamin
+        type: text
+        value: Laki-laki
+        description: required selectbox/ option (value = Laki-laki , Perempuan)
+      - name: agama
+        type: text
+        value: Islam
+        description: required text
+      - name: nama_ibu
+        type: text
+        value: Sujarningsih
+        description: required text
+      - name: pekerjaan_ibu
+        type: text
+        value: Peg. Swasta
+        description: required text
+      - name: notelp_ibu
+        type: text
+        value: "08123546789"
+        description: required number only (boleh 0 didepan, atau simbol dash bila kosong)
+      - name: nama_ayah
+        type: text
+        value: Alm. Edi Himawan
+        description: required text
+      - name: pekerjaan_ayah
+        type: text
+        value: "-"
+        description: required text
+      - name: notelp_ayah
+        type: text
+        value: "-"
+        description: required number only (boleh 0 didepan, atau simbol dash bila kosong)
+      - name: alamat
+        type: text
+        value: Perum. Graha Sunan Ampel 2 blk. D. 38
+        description: required text
+      - name: kelurahan
+        type: text
+        value: "30072"
+        description: required number
+      - name: kecamatan
+        type: text
+        value: "2567"
+        description: required number
+      - name: kota
+        type: text
+        value: "142"
+        description: required number
+      - name: provinsi
+        type: text
+        value: "11"
+        description: required number
+      - name: kode_pos
+        type: text
+        value: "60228"
+        description: required number (isi kodepos bukan id)
+      - name: sekolah_asal
+        type: text
+        value: SMP Kuncup Bunga
+        description: required text (not included on FT)
+        disabled: true
+      - name: sumber_informasi
+        type: text
+        value: Spanduk, Alumni, Siswa, Lainnya Nenek
+        description: required text (isi dengan value di concat dengan comma). Bila terdapat pilihan Lainnya di concat dengan spasi value text nya
+      - name: alasan_tertarik
+        type: text
+        value: Jarak sekolah dengan tempat tinggal
+        description: required text (isi dengan value pilihan)
+      - name: is_mutasi
+        type: text
+        value: "1"
+        description: required (value 1 = Ya, value 2 = Tidak)
+      - name: kelas_mutasi
+        type: text
+        value: "2"
+        description: optional (required bila is_mutasi = 1)
+      - name: b_inggris
+        type: text
+        value: "80"
+        description: required file (jpg, png, jpeg)
+      - name: b_inggris2
+        type: text
+        value: "80"
+        description: required file (jpg, png , jpeg)
+      - name: b_inggris3
+        type: text
+        value: "80"
+        description: required file (jpg, png, jpeg)
+      - name: b_inggris4
+        type: text
+        value: "70"
+        description: required number (0-100)
+      - name: b_indonesia
+        type: text
+        value: "70"
+        description: required number (0-100)
+      - name: b_indonesia2
+        type: text
+        value: "70"
+        description: required number (0-100)
+      - name: b_indonesia3
+        type: text
+        value: "70"
+        description: required number (0-100)
+      - name: b_indonesia4
+        type: text
+        value: "80"
+        description: required number (0-100)
+      - name: ipa
+        type: text
+        value: "90"
+        description: required number (0-100)
+      - name: ipa2
+        type: text
+        value: "90"
+        description: " required number (0-100)"
+      - name: ipa3
+        type: text
+        value: "90"
+        description: required number (0-100)
+      - name: ipa4
+        type: text
+        value: "80"
+        description: required number (0-100)
+      - name: ips
+        type: text
+        value: "80"
+        description: required number (0-100)
+      - name: ips2
+        type: text
+        value: "80"
+        description: required number (0-100)
+      - name: ips3
+        type: text
+        value: "80"
+        description: required number (0-100)
+      - name: ips4
+        type: text
+        value: "80"
+        description: required number (0-100)
+      - name: matematika
+        type: text
+        value: "70"
+        description: required number (0-100)
+      - name: matematika2
+        type: text
+        value: "70"
+        description: required number (0-100)
+      - name: matematika3
+        type: text
+        value: "70"
+        description: required number (0-100)
+      - name: matematika4
+        type: text
+        value: "90"
+        description: required number (0-100)
+      - name: peminatan_ft
+        type: text
+        value: "1"
+        description: required number (0-100)
+      - name: nama_bank
+        type: text
+        value: BNI
+        description: required BNI
+      - name: npsn
+        type: text
+        value: "123123"
+        description: required number (0-100)
+      - name: nik
+        type: text
+        value: "1233211232"
+        description: required text
+      - name: foto_peserta
+        type: file
+        value:
+          - postman-cloud:///1f0b9180-78a1-4950-8f30-93cc391e6057
+        description: required file (jpg, png, jpeg)
+      - name: akte_lahir
+        type: file
+        value:
+          - postman-cloud:///1f0b9180-78a1-4950-8f30-93cc391e6057
+        description: required file (jpg, png , jpeg)
+      - name: kartu_keluarga
+        type: file
+        value:
+          - postman-cloud:///1f0b9180-78a1-4950-8f30-93cc391e6057
+        description: required file (jpg, png, jpeg)
+      - name: file_raport
+        type: file
+        value:
+          - postman-cloud:///1f0b9184-52cc-4140-ab2a-5b6742923cc6
+      - name: file_raport2
+        type: file
+        value:
+          - postman-cloud:///1f0b9180-78a1-4950-8f30-93cc391e6057
+      - name: file_raport3
+        type: file
+        value:
+          - postman-cloud:///1f0b9180-78a1-4950-8f30-93cc391e6057
+      - name: file_raport4
+        type: file
+        value:
+          - postman-cloud:///1f0b9180-78a1-4950-8f30-93cc391e6057
+      - name: ppsbb
+        type: text
+        value: "1"
+        description: required number (1 = Ya, 2 = Tidak)
+      - name: jenis_ppsbb
+        type: text
+        value: "1"
+        description: required number jika ppsbb = 1  (1 = Akademik, 2 = Non Akademik, 3 / 0 = bila bukan ppsbb)
+      - name: kuesioner
+        type: text
+        value: '[{"id_step_pertanyaan":1,"jawaban":[{"id_web_psb_item":1},{"id_web_psb_item":3}]},{"id_step_pertanyaan":2,"jawaban":[{"id_web_psb_item":6}]},{"id_step_pertanyaan":3,"jawaban":[{"id_web_psb_item":12}]},{"id_step_pertanyaan":4,"jawaban":[{"id_web_psb_item":15}]},{"id_step_pertanyaan":5,"jawaban":[{"id_web_psb_item":20}]}]'
+        description: JSON formatted
+      - name: file_prestasi
+        type: file
+        value: []
+      - name: prestasi
+        type: text
+        value: '[{"id_jenis_prestasi":1,"id_jenis_jenjang":2,"id_keterangan_prestasi":4,"keterangan_lainnya":"Harapan 3","nama_prestasi":"Olimpiade Matematika","jenis_lomba":"OMK","tahun_prestasi":2025}]'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

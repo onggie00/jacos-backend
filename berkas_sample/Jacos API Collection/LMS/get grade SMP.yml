@@ -1,0 +1,44 @@
+info:
+  name: get grade SMP
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: https://cbtsmp.labschoolcibubur.sch.id/webservice/rest/server.php
+  params:
+    - name: wstoken
+      value: 68f037919beedb5924280f96eca9c2d7
+      type: query
+      disabled: true
+    - name: wsfunction
+      value: core_course_get_courses
+      type: query
+      disabled: true
+    - name: moodlewsrestformat
+      value: json
+      type: query
+      disabled: true
+    - name: options[ids][0]
+      value: ""
+      type: query
+      disabled: true
+  body:
+    type: form-urlencoded
+    data:
+      - name: wstoken
+        value: acd372a5007b3b3a7467b9a62ebe11ba
+      - name: wsfunction
+        value: gradereport_overview_get_course_grades
+      - name: moodlewsrestformat
+        value: json
+      - name: userid
+        value: "54"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

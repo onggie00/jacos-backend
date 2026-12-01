@@ -6,12 +6,16 @@
 	<title>SLIP PEMBAYARAN</title>
 </head>
 <body style="font-family: times;">
-	<?php $tahun_ajaran = $this->mymodel->getbywhere("tahun_ajaran_psb","id","1","row")->label; ?>
+	<?php $tahun_ajaran = $this->mymodel->getbywhere("tahun_ajaran_psb","id","1","row")->label;
+		//logo bank dinamis dari tabel bank (img_bank), fallback logo_bni
+		$bank_row = (!empty($transaksi->nama_bank)) ? bank_get_by_nama($transaksi->nama_bank) : null;
+		$logo_bank = (!empty($bank_row->img_bank)) ? FCPATH . '/uploads/' . $bank_row->img_bank : FCPATH . '/uploads/logo_bni.png';
+	?>
 		<table border="0" style="margin-top: 20px;">
 			<tr>
-				<td style="width: 100; text-align: center;padding-left: 20px"><img style="width:160px;height:50px;" src="<?php echo FCPATH . '/uploads/logo_labschool_cibubur_new.png'; ?>" /></td>
-				<td style="width: 400; text-align: center;text-align: center;font-weight:bold;font-size: 14pt;">PENERIMAAN SISWA BARU<br/><?php echo ($tipe_siswa == "ft") ? 'FRANCE TRACK' : strtoupper($tipe_siswa); ?> LABSCHOOL CIBUBUR<br/>TAHUN AJARAN <?php echo $tahun_ajaran;//date('Y', strtotime('+1 years')) . '/' . date('Y', strtotime('+2 years')) ?></td>
-				<td style="width: 100; text-align: center;padding-right: 20px;"><img style="width:130px;height:50px;" src="<?php echo FCPATH . '/uploads/logo_bni.png'; ?>" /></td>
+				<td style="width: 100; text-align: center;padding-left: 20px"><img style="width:160px;height:50px;" src="<?php echo FCPATH . '/uploads/image_assets/logo_jacos_horizontal.png'; ?>" /></td>
+				<td style="width: 400; text-align: center;text-align: center;font-weight:bold;font-size: 14pt;">PENERIMAAN SISWA BARU<br/><?php echo ($tipe_siswa == "ft") ? 'FRANCE TRACK' : strtoupper($tipe_siswa); ?> JAKARTA COSMOPOLITE ISLAMIC SCHOOL<br/>TAHUN AJARAN <?php echo $tahun_ajaran;//date('Y', strtotime('+1 years')) . '/' . date('Y', strtotime('+2 years')) ?></td>
+				<td style="width: 100; text-align: center;padding-right: 20px;"><img style="width:130px;height:50px;" src="<?php echo $logo_bank; ?>" /></td>
 			</tr>
 		</table>
 	<hr style="border-width: 2px;">
@@ -49,7 +53,7 @@
 		<tr>
 			<td style="text-align: left;padding-top:5px;">Pilihan Sekolah</td>
 			<td>:</td>
-			<td style="font-weight: bold;padding-bottom:5px;"><?php echo strtoupper($tipe_siswa); ?> LABSCHOOL CIBUBUR</td>
+			<td style="font-weight: bold;padding-bottom:5px;"><?php echo strtoupper($tipe_siswa); ?> JAKARTA COSMOPOLITE ISLAMIC SCHOOL</td>
 		</tr>
 	</table>
 

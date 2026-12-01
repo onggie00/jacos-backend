@@ -346,9 +346,17 @@ class Pendaftaran_smp extends REST_Controller {
                 $va_number = $prefix.$client_id.$tahun_ajar."06".$no_urut;
               }
               $total_biaya = $get_biaya->nominal_pendaftaran; //+ $get_biaya->nominal_daftar_ulang;
+              //pilihan bank user (whitelist bank aktif); kosong/tak valid -> fallback nama_bank lama, lalu BNI
+              $bank_post = strtoupper(trim($this->post('bank')));
+              $bank_list_smp = array();
+              foreach (bank_get_aktif() as $row_bank) {
+                $bank_list_smp[] = strtoupper($row_bank->nama_bank);
+              }
+              $bank_lama = strtoupper(trim($this->post('nama_bank')));
+              $bank_pilihan = in_array($bank_post, $bank_list_smp) ? $bank_post : (in_array($bank_lama, $bank_list_smp) ? $bank_lama : 'BNI');
               $data_transaksi = array(
                 "no_transaksi" => $no_transaksi,
-                "nama_bank" => $this->post('nama_bank'),
+                "nama_bank" => $bank_pilihan,
                 "user_email" => $this->post('email'),
                 "user_name" => $this->post('nama_lengkap'),
                 "user_phone" => "",
@@ -360,22 +368,27 @@ class Pendaftaran_smp extends REST_Controller {
                 "expired_datetime" => date("Y-m-d H:i:s", strtotime("+3 days"))
               );
               if (!empty($data_transaksi)) {
-                
-                //create billing
-                $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $no_transaksi, array("nama" => $this->post('nama_lengkap'), "email" => $this->post('email'), "va_number" => $va_number ));
-                $data['payment_respon']=$payment_response;
 
-                if(!$payment_response['virtual_account']){
-                  $msg = array('status' => 0, 'message'=>'Terjadi Kesalahan Ketika Pembuatan VA' ,'data'=>array());
-                  $status="200";
-                  $this->mymodel->insertid("error_log_bni",array("status"=>$payment_response['status'],"message"=>$payment_response['message'],"va_number"=>$va_number));
-                  $this->response($msg,$status);
+                if ($bank_pilihan == 'BNI') {
+                  //create billing
+                  $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $no_transaksi, array("nama" => $this->post('nama_lengkap'), "email" => $this->post('email'), "va_number" => $va_number ));
+                  $data['payment_respon']=$payment_response;
+
+                  if(!$payment_response['virtual_account']){
+                    $msg = array('status' => 0, 'message'=>'Terjadi Kesalahan Ketika Pembuatan VA' ,'data'=>array());
+                    $status="200";
+                    $this->mymodel->insertid("error_log_bni",array("status"=>$payment_response['status'],"message"=>$payment_response['message'],"va_number"=>$va_number));
+                    $this->response($msg,$status);
+                  }
+
+                  $data_transaksi['va_number'] = $payment_response['virtual_account'];
                 }
+                //else: bank lain (mis. BSI) -> transfer manual, tagihan tanpa VA
 
-                $data_transaksi['va_number'] = $payment_response['virtual_account'];
-                
                 $id_transaksi = $this->mymodel->insertid("transaksi",$data_transaksi);
-                $this->mymodel->update("siswa_smp", array("no_transaksi" => $no_transaksi, "va_number" => $va_number), "id_siswa_smp", $id_siswa);
+                if ($bank_pilihan == 'BNI') {
+                  $this->mymodel->update("siswa_smp", array("no_transaksi" => $no_transaksi, "va_number" => $va_number), "id_siswa_smp", $id_siswa);
+                }
                 $this->cetak_slip(array("id_siswa" => $id_siswa, "tipe_siswa" => "smp"));
                 $get_transaksi = $this->mymodel->withquery("select id_transaksi, no_transaksi, va_number, nama_bank, total_biaya, expired_datetime from transaksi where id_transaksi = '".$id_transaksi."'","row");
 

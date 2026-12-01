@@ -1,0 +1,40 @@
+info:
+  name: Detail Catatan Jam Pelajaran
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/guru/presensi_siswa_catatan_detail"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: a5fe6135631f1b3f00cd4f4cc03e3f73
+      description: x-token guru
+  body:
+    type: multipart-form
+    data:
+      - name: id_siswa_aktif
+        type: text
+        value: "1607"
+        description: mandatory
+      - name: jenjang
+        type: text
+        value: sd
+      - name: tanggal
+        type: text
+        value: 2026-07-21
+        description: opsional default today
+      - name: semua_tanggal
+        type: text
+        value: "1"
+        description: opsional value 1 untuk semua tanggal
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

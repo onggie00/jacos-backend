@@ -1,0 +1,31 @@
+info:
+  name: List Notifikasi
+  type: http
+  seq: 31
+
+http:
+  method: POST
+  url: "{{base_url_dev_api}}/apiweb/list_notifikasi"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: role
+        type: text
+        value: siswa
+      - name: jenjang
+        type: text
+        value: sd
+      - name: user_id
+        type: text
+        value: "6"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

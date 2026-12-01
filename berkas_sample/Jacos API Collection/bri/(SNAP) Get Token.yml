@@ -1,0 +1,16 @@
+info:
+  name: (SNAP) Get Token
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/bri/Snap_token_request"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

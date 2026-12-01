@@ -1,0 +1,38 @@
+info:
+  name: "09 - Pendaftaran SD Mutasi Website (mode BNI, flag bank_mutasi_sd=BNI)"
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/psb/pendaftaran_sd_mutasi"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: nama_lengkap
+        type: text
+        value: Contoh Siswa SD
+      - name: email
+        type: text
+        value: contoh.sd.web@example.com
+      - name: _note_body
+        type: text
+        value: "Body lengkap: duplikat dari request 'Pendaftaran Siswa SD' / 'Pendaftaran Siswa SD Mutasi' di folder Siswa/pendaftaran"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  kanal WEBSITE (apiweb/psb). FLAG: bank_mutasi_sd.
+  BARU: id_tingkatan OPSIONAL (kelas 1-6, kosong = fallback jenjang SD).
+  Kuota disc 10% hanya EXTERNAL (28 slot/TA, dialokasikan server); habis = "Kuota diskon pendaftaran sudah habis".
+  transaksi membawa id_tingkatan & tahun_ajaran; data membawa id_biaya_pendaftaran.
+

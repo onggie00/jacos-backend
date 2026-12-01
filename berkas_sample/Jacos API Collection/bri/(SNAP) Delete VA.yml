@@ -1,0 +1,35 @@
+info:
+  name: (SNAP) Delete VA
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiapp/bri/snap_delete_va"
+  body:
+    type: multipart-form
+    data:
+      - name: partnerServiceId
+        type: text
+        value: "   22216"
+        description: "mandatory string 8char (controh : 3spasi22222)"
+      - name: customerNo
+        type: text
+        value: "123321125"
+        description: mandatroy numeric
+      - name: virtualAccountNo
+        type: text
+        value: "   22216123321125"
+        description: mandatory string 28 char
+      - name: trxId
+        type: text
+        value: TSLC 280826
+        description: opsional (wajib jika ada value)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

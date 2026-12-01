@@ -1,0 +1,59 @@
+info:
+  name: Request_token
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/face_recognition/test_data"
+  body:
+    type: multipart-form
+    data:
+      - name: token
+        type: text
+        value: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzYwOTM3NDI4LCJlbWFpbCI6InJpY2hpQGxhYnNjaG9vbGNpYnVidXIuc2NoLmlkIiwib3JpZ19pYXQiOjE3NjAzMzI2Mjh9.QGcS7xXqCHEmPWb9HEEGVhPIFtPmeHnTSd5R48UhzeI
+        description: Optional (akan request ketika kosong)
+        disabled: true
+      - name: device_id
+        type: text
+        value: "6"
+        description: Optional (akan mengambil detail_device, jika kosong all_device)
+        disabled: true
+      - name: start_time
+        type: text
+        value: 2025-08-19 06:00:00
+        description: Optional (format Y-m-d H:i:s dan akan diisi waktu hari ini jika kosong)
+        disabled: true
+      - name: end_time
+        type: text
+        value: 2025-08-19 11:00:00
+        description: Optional (format Y-m-d H:i:s dan akan diisi waktu hari +1day ini jika kosong)
+        disabled: true
+      - name: transaction_id
+        type: text
+        value: "6"
+        description: Optional (Required if transaction_id is not empty)
+        disabled: true
+      - name: emp_code
+        type: text
+        value: "232401074"
+        description: nis
+      - name: page_size
+        type: text
+        value: "10"
+      - name: username
+        type: text
+        value: soldig
+        disabled: true
+      - name: password
+        type: text
+        value: password123
+        disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

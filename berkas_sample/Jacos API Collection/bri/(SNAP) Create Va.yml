@@ -1,0 +1,49 @@
+info:
+  name: (SNAP) Create Va
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/bri/snap_create_va"
+  body:
+    type: multipart-form
+    data:
+      - name: virtualAccountName
+        type: text
+        value: Test VA 10K Corp Code
+      - name: totalAmount
+        type: text
+        value: "10000"
+      - name: partnerServiceId
+        type: text
+        value: "   22241"
+        description: opsional (default sandbox 3spasi22216)
+      - name: customerNo
+        type: text
+        value: "123321131"
+        description: opsional 9 digit
+      - name: virtualAccountNo
+        type: text
+        value: "   22241123321131"
+        description: "opsional (default : partnerServiceId + customerNo)"
+      - name: trxId
+        type: text
+        value: TSLC 010926
+        description: opsional (ID Transaksi User)
+      - name: expiredDate
+        type: text
+        value: 2026-09-04T23:59:59+07:00
+        description: "opsional (default now +1 hari, ) contoh : 2026-12-31T23:59:59+07:00"
+      - name: additionalInfo
+        type: text
+        value: Tagihan Sandbox Labschool Cibubur
+        description: 'opsional string (Default : "Tagihan Sandbox Labschool Cibubur  + customerNo")'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,26 @@
+info:
+  name: update_bahasa — pegawai
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{base_url}}/apiapp/pegawai/setting_bahasa/update_bahasa"
+  headers:
+    - name: X-Api-Key
+      value: "{{api_key}}"
+    - name: X-Token
+      value: "{{token}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: kode_bahasa
+        value: "{{kode_bahasa}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

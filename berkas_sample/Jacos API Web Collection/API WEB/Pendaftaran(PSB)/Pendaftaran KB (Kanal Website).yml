@@ -1,0 +1,149 @@
+info:
+  name: Pendaftaran KB (Kanal Website)
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/psb/pendaftaran_kb"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: nama_lengkap
+        type: text
+        value: Aisyah Putri Ramadhani
+
+      - name: bank
+        type: text
+        value: BNI
+        description: OPSIONAL — nama bank pilihan (lihat endpoint Get Bank). Kosong/tidak valid -> default BNI (kompatibel versi lama). BNI = VA dibuat otomatis; bank lain = transfer manual (tanpa VA) selama integrasi VA BSI belum aktif
+      - name: email
+        type: text
+        value: aisyah.putri.kb-web@example.com
+        description: Unik — cek duplikat email+nama+tgl lahir (style LIKE website)
+      - name: nisn
+        type: text
+        value: "3098765432"
+        description: OPSIONAL
+      - name: nik
+        type: text
+        value: "3275012345670001"
+      - name: tempat_lahir
+        type: text
+        value: Cibubur
+      - name: tgl_lahir
+        type: text
+        value: 2024-09-01
+        description: "Usia dihitung utk TA MENDATANG (+1): P1 = 2-3 th, P2 = 3-4 th — sesuaikan dgn tingkatan terpilih. Sample 2024-09-01 = usia TA mendatang 3 → lolos P1"
+      - name: id_tingkatan
+        type: text
+        value: 1
+        description: "id tingkatan_kb (1=P1, 2=P2). Sample 1 = P1. Id tak ada di jenjang KB ditolak dgn 'Tingkatan tidak valid untuk jenjang KB'"
+      - name: jenis_kelamin
+        type: text
+        value: Perempuan
+      - name: agama
+        type: text
+        value: Islam
+      - name: nama_ibu
+        type: text
+        value: Ratna Dewi
+      - name: pekerjaan_ibu
+        type: text
+        value: 3
+        description: id pekerjaan_ortu
+      - name: notelp_ibu
+        type: text
+        value: "081234567890"
+      - name: nama_ayah
+        type: text
+        value: Budi Ramadhani
+      - name: pekerjaan_ayah
+        type: text
+        value: 2
+      - name: notelp_ayah
+        type: text
+        value: "081234567891"
+      - name: alamat
+        type: text
+        value: Jl. Raya Cibubur No. 10
+      - name: kelurahan
+        type: text
+        value: "30072"
+      - name: kecamatan
+        type: text
+        value: "2567"
+      - name: kota
+        type: text
+        value: "279"
+      - name: provinsi
+        type: text
+        value: "12"
+      - name: kode_pos
+        type: text
+        value: "13750"
+      - name: sekolah_asal
+        type: text
+        value: ""
+        description: OPSIONAL — id list_sekolah_kb. Frontend kirim kosong bila pilih "Sekolah lainnya"
+      - name: sekolah_asal_lainnya
+        type: text
+        value: KBIT Teratai
+        description: Wajib diisi bila sekolah_asal kosong. Selalu non-internal
+      - name: npsn
+        type: text
+        value: ""
+      - name: provinsi_sekolah
+        type: text
+        value: "12"
+      - name: kota_sekolah
+        type: text
+        value: "279"
+      - name: kecamatan_sekolah
+        type: text
+        value: "2567"
+      - name: kelurahan_sekolah
+        type: text
+        value: "30072"
+      - name: sumber_informasi
+        type: text
+        value: Instagram
+      - name: alasan_tertarik
+        type: text
+        value: Dekat rumah
+      - name: foto_peserta
+        type: file
+        value: D:/myprojects/jacos/Berkas_sample/file_test_tmp/usia_ta/foto.jpg
+        description: WAJIB .jpg/.png/.jpeg
+      - name: akte_lahir
+        type: file
+        value: D:/myprojects/jacos/Berkas_sample/file_test_tmp/usia_ta/akte.pdf
+        description: WAJIB
+      - name: kartu_keluarga
+        type: file
+        value: D:/myprojects/jacos/Berkas_sample/file_test_tmp/usia_ta/kk.pdf
+        description: WAJIB
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Request PENDAFTARAN KB kanal WEBSITE (POST {{base_url_prod}}/apiweb/psb/pendaftaran_kb, header x-api-key).
+  Endpoint & pola body sama dengan request publik '01 - Pendaftaran KB Publik (Website)' di folder 'PSB KB-TK'; request ini versi ramping di folder PSB untuk smoke test kanal website (skenario KB kelas P1, lahir 2024-09-01 → usia TA mendatang 3).
+  Usia = usia-tahun-penuh +1 (utk TA mendatang). Biaya per tingkatan di-resolve server (fallback jenjang bila tingkatan tak punya biaya). VA BNI otomatis dibuat: kode 11 (KB), transaksi JI-KB-YYYYMMDD-<id>.
+  File dummy upload tersedia di Berkas_sample/file_test_tmp/usia_ta/.
+  Respons 200 sukses: status 1, transaksi JI-KB; respons 200 gagal: "Usia calon siswa tidak sesuai dengan tingkatan P1", "Tingkatan tidak valid untuk jenjang KB", "Email ... sudah digunakan".
+  PEMILIHAN BANK (fitur baru): field OPSIONAL 'bank' — daftar bank aktif diambil dari
+  endpoint 'apiapp/spp/get_bank' (BNI/BRI/BSI, dgn img_bank logo & warna_bank). Kosong/tidak
+  valid -> default BNI (kompatibel versi lama). BNI -> VA dibuat otomatis; bank lain -> tagihan
+  dibuat TANPA VA (transfer manual) selama integrasi VA BSI belum aktif (va_number kosong).
+  Logo bank di slip diambil dinamis dari tabel bank.
+

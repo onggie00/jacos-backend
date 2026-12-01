@@ -1,0 +1,43 @@
+info:
+  name: Send Email
+  type: http
+  seq: 25
+
+http:
+  method: POST
+  url: "{{base_url_local}}/send_email_labschool"
+  body:
+    type: multipart-form
+    data:
+      - name: nama_lengkap
+        type: text
+        value: RADITYA WARDHANA
+      - name: email_ms_office
+        type: text
+        value: 232410259@labschoolcibubur.sch.id
+      - name: password
+        type: text
+        value: Labschool123456
+      - name: pesan_pembuka
+        type: text
+        value: Permintaan Reset Password akun Microsoft Siswa
+      - name: pesan
+        type: text
+        value: "Akun telah berhasil direset, berikut deskripsi permintaan reset password anda :"
+      - name: pesan_penutup
+        type: text
+        value: Pastikan melakukan login di Labscib Apps menggunakan akun yang telah diberikan dan jika masih mengalami kendala silahkan menghubungi IT Center Labschool Cibubur / klik link berikut <a href='https://admin.labschoolcibubur.sch.id/forget_password'>Link Lupa Password</a>
+      - name: judul
+        type: text
+        value: PERMINTAAN RESET PASSWORD
+      - name: to
+        type: text
+        value: nessawilliam99@gmail.com
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

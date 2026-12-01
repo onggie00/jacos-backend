@@ -1,0 +1,24 @@
+info:
+  name: BRI Notification (Callback)
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/notification"
+  headers:
+    - name: BRI-Signature
+      value: sasa
+    - name: BRI-Timestamp
+      value: ""
+  body:
+    type: json
+    data: '{"brivaNo":"1380327013221","billAmount":"500000","transactionDateTime":"20260914131616","terminalId":"8","journalSeq":"2625188886245131616"}'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

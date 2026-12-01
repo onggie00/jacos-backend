@@ -1,0 +1,45 @@
+info:
+  name: Create Tagihan No Slip
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/spp/create_tagihan_noslip"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: id_transaksi
+        value: "116600"
+        description: multiple separated with comma ( , )
+
+      - name: bank
+        type: text
+        value: BNI
+        description: OPSIONAL — nama bank pilihan (lihat endpoint Get Bank). Kosong/tidak valid -> default BNI (kompatibel versi lama). BNI = VA dibuat otomatis; bank lain = transfer manual (tanpa VA) selama integrasi VA BSI belum aktif
+      - name: id_siswa_aktif
+        value: "2055"
+      - name: jenjang
+        value: smp
+      - name: total_biaya
+        value: "2400000"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: |-
+  PEMILIHAN BANK (fitur baru): field OPSIONAL 'bank' — daftar bank aktif diambil dari
+  endpoint 'apiapp/spp/get_bank' (BNI/BRI/BSI, dgn img_bank logo & warna_bank). Kosong/tidak
+  valid -> default BNI (kompatibel versi lama). BNI -> VA dibuat otomatis; bank lain -> tagihan
+  dibuat TANPA VA (transfer manual) selama integrasi VA BSI belum aktif (va_number kosong).
+  Logo bank di slip diambil dinamis dari tabel bank.
+

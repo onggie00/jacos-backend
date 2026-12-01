@@ -1,0 +1,27 @@
+info:
+  name: Export Kartu Siswa Sementara PDF Siswa
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiweb/psb/export_kartu_siswa_sementara?id_siswa=2544&tipe_siswa=sd"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+      disabled: true
+  params:
+    - name: id_siswa
+      value: "2544"
+      type: query
+    - name: tipe_siswa
+      value: sd
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,23 @@
+info:
+  name: List Guru & Pegawai
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/presensi_office/list_guru_pegawai"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+    - name: x-api-token
+      value: e39e8f6adfff0dd2ed40908d8ba11511
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

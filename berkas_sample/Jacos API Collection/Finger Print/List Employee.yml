@@ -1,0 +1,19 @@
+info:
+  name: List Employee
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: http://116.197.135.106:8091/personnel/api/employees/
+  headers:
+    - name: Authorization
+      value: JWT eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjo3LCJ1c2VybmFtZSI6InNvbGRpZyIsImV4cCI6MTY3NDcyNjE2NywiZW1haWwiOiIiLCJvcmlnX2lhdCI6MTY3NDEyMTM2N30.1YDCKAj4fK0LbVAQmxGskuNnRwFjqFssW6dTYQnHHks
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,12 @@
+info:
+  name: PSB KB-TK
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Fitur PSB KB/TK kanal Website (apiweb). Pendaftaran publik (VA BNI kode 11/12,
+    validasi usia tingkatan) + cek status/pengumuman. Auth: x-api-key.
+  type: text/markdown

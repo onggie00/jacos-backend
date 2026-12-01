@@ -1,0 +1,54 @@
+info:
+  name: (SNAP) Update Detail VA
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiapp/bri/snap_update_va"
+  body:
+    type: multipart-form
+    data:
+      - name: virtualAccountName
+        type: text
+        value: Test Sandbox VA 10K
+      - name: totalAmount[value]
+        type: text
+        value: "10000"
+        description: mandatory
+      - name: totalAmount[currency]
+        type: text
+        value: IDR
+        description: opsional (default IDR)
+      - name: partnerServiceId
+        type: text
+        value: "   22216"
+        description: opsional (default sandbox 3spasi22216)
+      - name: customerNo
+        type: text
+        value: "123321123"
+        description: opsional 9 digit
+      - name: virtualAccountNo
+        type: text
+        value: "   22216123321123"
+        description: "opsional (default : partnerServiceId + customerNo)"
+      - name: trxId
+        type: text
+        value: TSLC 123321123
+        description: opsional (ID Transaksi User)
+      - name: expiredDate
+        type: text
+        value: 2026-09-03T23:59:59+07:00
+        description: "opsional (default now +1 hari, ) contoh : 2026-12-31T23:59:59+07:00"
+      - name: additionalInfo[description]
+        type: text
+        value: '{"description": "Tagihan Sandbox Labschool Cibubur 0903"}'
+        description: 'opsional string (Default : "Tagihan Sandbox Labschool Cibubur  + customerNo")'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

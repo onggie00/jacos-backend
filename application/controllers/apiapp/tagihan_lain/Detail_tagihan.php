@@ -29,7 +29,7 @@ class Detail_tagihan extends REST_Controller {
           $where .= " and t.id = ".$id_tagihan;
         }
 
-        $data = $this->mymodel->withquery("select t.id as id_tagihan, t.tanggal_bayar, t.va_number, t.file_kwitansi, t.nominal_bayar, t.status_transaksi, m.nama_transaksi, m.id_tahun_ajaran, m.tipe_bank, ta.label as tahun_ajaran, k.nama_kategori, t.updated_at, t.expired_at from transaksi_lain_".$jenjang." t join transaksi_lain_".$jenjang."_manajemen m on t.id_transaksi_lain = m.id join transaksi_lain_kategori k on m.id_kategori = k.id_kategori join tahun_ajaran ta on m.id_tahun_ajaran = ta.id_tahun_ajaran where t.id_siswa_aktif = '".$id_siswa_aktif."' ".$where." order by t.id DESC, m.id_tahun_ajaran DESC limit 1","result");
+        $data = $this->mymodel->withquery("select t.id as id_tagihan, t.tanggal_bayar, t.va_number, t.nama_bank, t.file_kwitansi, t.nominal_bayar, t.status_transaksi, m.nama_transaksi, m.id_tahun_ajaran, m.tipe_bank, ta.label as tahun_ajaran, k.nama_kategori, t.updated_at, t.expired_at from transaksi_lain_".$jenjang." t join transaksi_lain_".$jenjang."_manajemen m on t.id_transaksi_lain = m.id join transaksi_lain_kategori k on m.id_kategori = k.id_kategori join tahun_ajaran ta on m.id_tahun_ajaran = ta.id_tahun_ajaran where t.id_siswa_aktif = '".$id_siswa_aktif."' ".$where." order by t.id DESC, m.id_tahun_ajaran DESC limit 1","result");
         // dd($where);
         //echo $this->db->last_query();
 
@@ -56,12 +56,8 @@ class Detail_tagihan extends REST_Controller {
             if ($value->status_transaksi == "3") {
               $value->status_text = "Pembayaran Gagal";
             }
-            if ($value->tipe_bank == "BNI") {
-              $value->logo_bank = base_url().'/uploads/logo_bni.png';
-            }
-            else if($value->tipe_bank == "BRI"){
-              $value->logo_bank = base_url().'/uploads/logo_bri.png';
-            }
+            //logo bank dinamis: nama_bank row-level (pilihan user), fallback tipe_bank manajemen
+            $value->logo_bank = bank_logo_url(!empty($value->nama_bank) ? $value->nama_bank : $value->tipe_bank);
           }
           $msg = array('status' => 1, 'message'=>'Berhasil ambil data' ,'data'=>$data);
           $status="200";

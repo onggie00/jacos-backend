@@ -1,0 +1,50 @@
+info:
+  name: Generate Tagihan
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/tagihan_lain/generate_tagihan"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+  body:
+    type: multipart-form
+    data:
+      - name: jenjang
+        type: text
+        value: sd
+        description: mandatory
+
+      - name: bank
+        type: text
+        value: BNI
+        description: OPSIONAL — override bank utk tagihan ini (lihat endpoint Get Bank). Kosong -> pakai tipe_bank dari konfigurasi tagihan manajemen (perilaku lama). BNI -> VA dibuat; bank lain -> tagihan tanpa VA (transfer manual) selama integrasi VA BSI belum aktif
+      - name: id_siswa_aktif
+        type: text
+        value: "693"
+        description: mandatory
+      - name: id_tagihan
+        type: text
+        value: "1756"
+        description: mandatory
+      - name: total_biaya
+        type: text
+        value: "1500000"
+        description: mandatory
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: |-
+  PEMILIHAN BANK (fitur baru): field OPSIONAL 'bank' — kosong -> tipe_bank konfigurasi tagihan
+  (perilaku lama: BNI/BRI sesuai manajemen); diisi valid -> override bank pilihan user.
+  BNI -> VA dibuat/reuse; bank lain -> tagihan tanpa VA (transfer manual, kode_tagihan -MANUAL).
+  Jenjang kb/tk didukung (client id BNI: bni_client_id_spp_kb / _tk, fallback bni_client_id_spp).
+  Kwitansi menampilkan bank aktual (nama_bank tagihan, fallback tipe_bank).
+

@@ -1,0 +1,35 @@
+info:
+  name: (SNAP) Inquiry Status VA
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiapp/bri/Snap_inquiry_status_va"
+  body:
+    type: multipart-form
+    data:
+      - name: partnerServiceId
+        type: text
+        value: "   22216"
+        description: "mandatory string 8char (controh : 3spasi22222)"
+      - name: customerNo
+        type: text
+        value: "123321125"
+        description: mandatroy numeric
+      - name: virtualAccountNo
+        type: text
+        value: "   22216123321125"
+        description: mandatory string 28 char
+      - name: inquiryRequestId
+        type: text
+        value: ""
+        description: mandatory  dari PJP
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

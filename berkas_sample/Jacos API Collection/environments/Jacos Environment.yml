@@ -1,0 +1,14 @@
+name: Jacos Environment
+variables:
+  - name: base_url
+    value: https://admin.jacos.id
+  - name: base_url_prod
+    value: https://admin.jacos.sch.id
+  - name: base_url_dev
+    value: localhost:8080/jacos
+  - name: base_url_api
+    value: ""
+  - name: api_key
+    value: 708B6E99028D8E71E7A7B0BDCAA88E70
+  - name: api_token
+    value: 09b6fa13a53a54d19087e406493b08b6

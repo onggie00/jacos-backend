@@ -1,0 +1,51 @@
+info:
+  name: Export Kwitansi PDF SPP
+  type: http
+  seq: 12
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/siswa/export_pdf_kwitansi_spp?id_siswa=1791&tipe_siswa=sma&jenjang=SMA&va_number=9880019970258957&nama_lengkap=KHAYRU GHAISAN ADRIANSYAH&total_biaya=2600000&total_biaya_terbilang=Dua Juta Enam Ratus Ribu Rupiah&no_transaksi=LISPP-sma-26_27-1791-September&detail_bulan=September"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+      disabled: true
+  params:
+    - name: id_siswa
+      value: "1791"
+      type: query
+    - name: tipe_siswa
+      value: sma
+      type: query
+    - name: jenjang
+      value: SMA
+      type: query
+    - name: va_number
+      value: "9880019970258957"
+      type: query
+    - name: nama_lengkap
+      value: KHAYRU GHAISAN ADRIANSYAH
+      type: query
+    - name: total_biaya
+      value: "2600000"
+      type: query
+    - name: total_biaya_terbilang
+      value: Dua Juta Enam Ratus Ribu Rupiah
+      type: query
+    - name: no_transaksi
+      value: LISPP-sma-26_27-1791-September
+      type: query
+      description: no transaksi
+    - name: detail_bulan
+      value: September
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

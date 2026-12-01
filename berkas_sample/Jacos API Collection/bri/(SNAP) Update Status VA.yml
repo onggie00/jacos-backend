@@ -1,0 +1,39 @@
+info:
+  name: (SNAP) Update Status VA
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiapp/bri/snap_update_status_va"
+  body:
+    type: multipart-form
+    data:
+      - name: partnerServiceId
+        type: text
+        value: "   22216"
+        description: "mandatory string 8char (controh : 3spasi22222)"
+      - name: customerNo
+        type: text
+        value: "322627518"
+        description: mandatroy numeric
+      - name: virtualAccountNo
+        type: text
+        value: "   22216322627518"
+        description: mandatory string 28 char
+      - name: trxId
+        type: text
+        value: TSLC 322627518
+        description: opsional (wajib jika ada value)
+      - name: paidStatus
+        type: text
+        value: N
+        description: mandatory (Y|N)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

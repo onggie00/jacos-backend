@@ -1,0 +1,35 @@
+info:
+  name: Update_device
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{base_url_local}}/apiapp/ortu/update_device"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: 9452df6fd5df922caecdc171c343a175
+  body:
+    type: multipart-form
+    data:
+      - name: device_id
+        type: text
+        value: sadsad
+        description: required
+      - name: user_role
+        type: text
+        value: sd
+        description: required (sd/smp/sma/ft)
+      - name: id_siswa_aktif
+        type: text
+        value: "9"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

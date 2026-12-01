@@ -1,0 +1,25 @@
+info:
+  name: JWT Token
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://116.197.135.106:8091/jwt-api-token-auth/
+  body:
+    type: json
+    data: "{\r
+
+      \    \"username\": \"soldig\",\r
+
+      \    \"password\": \"password123\"\r
+
+      }"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

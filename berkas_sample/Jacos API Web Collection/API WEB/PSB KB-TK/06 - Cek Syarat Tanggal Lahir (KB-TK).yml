@@ -1,0 +1,53 @@
+info:
+  name: "06 - Cek Syarat Tanggal Lahir (KB/TK)"
+  type: http
+  seq: 12
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiweb/siswa/cek_tanggal_lahir?tipe_siswa=kb&tanggal_lahir=2022-05-14&id_tingkatan="
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  params:
+    - name: tipe_siswa
+      value: kb
+      type: query
+    - name: tanggal_lahir
+      value: 2022-05-14
+      type: query
+    - name: id_tingkatan
+      value: ""
+      type: query
+      description: "Opsional — id tingkatan (tingkatan_kb/tk/sd). Bila ada cutoff khusus tingkatan itu dipakai, kalau tidak fallback cutoff jenjang (perilaku lama)"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Cek batas tanggal lahir minimal (tabel pengaturan_tanggal_lahir — cutoff per jenjang,
+  atau per tingkatan bila id_tingkatan dikirim dan barisnya ada). Backward compatible:
+  tanpa id_tingkatan = perilaku lama persis.
+
+  Respons 200 diterima:
+  { "status": 1, "message": "Usia sudah sesuai",
+    "data": { "id": "3", "jenjang": "kb", "date": "2023-08-01", "id_tingkatan": null } }
+
+  Respons 200 ditolak:
+  { "status": 0, "message": "Umur belum memenuhi syarat minimal pendaftaran",
+    "data": { "id": "3", "jenjang": "kb", "date": "2023-08-01", "id_tingkatan": null } }
+
+  Catatan (terverifikasi server 2026-10-13): param id_tingkatan diterima; bila cutoff
+  per tingkatan belum diisi admin, data.id_tingkatan = null (fallback jenjang dipakai).
+
+  PERBEDAAN DGN ENDPOINT PENDAFTARAN: endpoint ini memakai CUTOFF tanggal lahir
+  (pengaturan_tanggal_lahir, berlaku utk semua tingkatan jenjang itu bila tak ada
+  baris per tingkatan) — bukan hitungan usia TA mendatang (+1) yg dipakai endpoint
+  pendaftaran. Samakan nilai cutoff dgn tingkatan termuda agar pre-check tidak
+  menerima kandidat yg nanti ditolak saat submit.
+

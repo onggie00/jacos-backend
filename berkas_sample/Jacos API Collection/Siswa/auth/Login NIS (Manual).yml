@@ -1,0 +1,30 @@
+info:
+  name: Login NIS (Manual)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/siswa/login_nis"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: email_office
+        value: 0000kb@labschool.sch.id
+        description: required (nis / email ms_office)
+      - name: password
+        value: Labschool123
+        description: required
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

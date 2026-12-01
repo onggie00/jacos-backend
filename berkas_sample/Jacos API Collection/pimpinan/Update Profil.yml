@@ -1,0 +1,105 @@
+info:
+  name: Update Profil
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{base_url_local}}/apiapp/pimpinan/update_data_pimpinan"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: id_pimpinan
+        type: text
+        value: "2"
+      - name: jenjang
+        type: text
+        value: sd
+      - name: nama_lengkap
+        type: text
+        value: Hetu Setyadi, S.Pd.I.
+      - name: nik
+        type: text
+        value: " "
+      - name: nuptk
+        type: text
+        value: " "
+      - name: npp
+        type: text
+        value: " "
+      - name: npwp
+        type: text
+        value: " "
+      - name: alamat
+        type: text
+        value: " "
+      - name: agama
+        type: text
+        value: " "
+      - name: jenis_kelamin
+        type: text
+        value: " L"
+      - name: status_menikah
+        type: text
+        value: sudah
+      - name: jumlah_anak
+        type: text
+        value: " 2"
+      - name: no_telp
+        type: text
+        value: " 0979897812"
+      - name: email
+        type: text
+        value: " loginpimpinan@gmail.com"
+      - name: id_posisi
+        type: text
+        value: "2"
+      - name: satuan_pendidikan
+        type: text
+        value: sd
+      - name: unit
+        type: text
+        value: " "
+      - name: id_mapel
+        type: text
+        value: " "
+      - name: status_kepegawaian
+        type: text
+        value: " "
+      - name: informasi_kepala_pimpinan
+        type: text
+        value: ""
+      - name: keterangan_jabatan
+        type: text
+        value: ""
+      - name: jam_ajar
+        type: text
+        value: ""
+      - name: pendidikan_terakhir
+        type: text
+        value: ""
+      - name: universitas
+        type: text
+        value: ""
+      - name: jurusan
+        type: text
+        value: ""
+      - name: tahun_lulus
+        type: text
+        value: ""
+      - name: foto_profil
+        type: file
+        value: []
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

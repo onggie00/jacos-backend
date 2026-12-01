@@ -348,9 +348,17 @@ class Pendaftaran_smp extends REST_Controller {
                 $va_number = $prefix.$client_id.$tahun_ajar."06".$no_urut;
               }
               $total_biaya = $get_biaya->nominal_pendaftaran; //+ $get_biaya->nominal_daftar_ulang;
+              //pilihan bank user (whitelist bank aktif dari tabel bank, config VA terisi);
+              //kosong/tidak valid -> BNI (kompatibel dgn versi lama)
+              $bank_pilihan = strtoupper(trim($this->post('bank')));
+              $bank_aktif = array();
+              foreach (bank_get_aktif() as $row_bank) {
+                $bank_aktif[] = strtoupper($row_bank->nama_bank);
+              }
+              $bank_pilihan = in_array($bank_pilihan, $bank_aktif) ? $bank_pilihan : 'BNI';
               $data_transaksi = array(
                 "no_transaksi" => $no_transaksi,
-                "nama_bank" => $this->post('nama_bank'),
+                "nama_bank" => $bank_pilihan,
                 "user_email" => $this->post('email'),
                 "user_name" => $this->post('nama_lengkap'),
                 "user_phone" => "",
@@ -363,22 +371,28 @@ class Pendaftaran_smp extends REST_Controller {
               );
               if (!empty($data_transaksi)) {
                 $data['expired_datetime'] = $data_transaksi['expired_datetime'];
-                //create billing
-                $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $no_transaksi, array("nama" => $this->post('nama_lengkap'), "email" => $this->post('email'), "va_number" => $va_number ));
-                $data['payment_respon']=$payment_response;
+                //BNI: generate VA. Bank lain (BSI - integrasi VA belum tersedia, dok menunggu):
+                //cukup tagihan saja, transfer manual (pola fallback Pendaftaran sd/kb/tk)
+                if ($bank_pilihan == 'BNI') {
+                  $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $no_transaksi, array("nama" => $this->post('nama_lengkap'), "email" => $this->post('email'), "va_number" => $va_number ));
+                  $data['payment_respon']=$payment_response;
 
-                if(empty($payment_response['virtual_account'])){
-                  // ponytail: fix bug — kondisi sebelumnya !empty() kebalik, VA sukses malah dianggap error
-                  $msg = array('status' => 0, 'message'=>'Terjadi Kesalahan Ketika Pembuatan VA' ,'data'=>array());
-                  $status="200";
-                  $this->mymodel->insertid("error_log_bni",array("status"=>$payment_response['status'],"message"=>$payment_response['message'],"va_number"=>$va_number));
-                  $this->response($msg,$status);
+                  if(empty($payment_response['virtual_account'])){
+                    // ponytail: fix bug — kondisi sebelumnya !empty() kebalik, VA sukses malah dianggap error
+                    $msg = array('status' => 0, 'message'=>'Terjadi Kesalahan Ketika Pembuatan VA' ,'data'=>array());
+                    $status="200";
+                    $this->mymodel->insertid("error_log_bni",array("status"=>$payment_response['status'],"message"=>$payment_response['message'],"va_number"=>$va_number));
+                    $this->response($msg,$status);
+                  }
+
+                  $data_transaksi['va_number'] = $payment_response['virtual_account'];
+                }
+                else {
+                  $data_transaksi['va_number'] = null;
                 }
 
-                $data_transaksi['va_number'] = $payment_response['virtual_account'];
-                
                 $id_transaksi = $this->mymodel->insertid("transaksi",$data_transaksi);
-                $this->mymodel->update("siswa_smp", array("no_transaksi" => $no_transaksi, "va_number" => $va_number), "id_siswa_smp", $id_siswa);
+                $this->mymodel->update("siswa_smp", array("no_transaksi" => $no_transaksi, "va_number" => $data_transaksi['va_number']), "id_siswa_smp", $id_siswa);
                 $this->cetak_slip(array("id_siswa" => $id_siswa, "tipe_siswa" => "smp"));
                 $get_transaksi = $this->mymodel->withquery("select id_transaksi, no_transaksi, va_number, nama_bank, total_biaya, expired_datetime from transaksi where id_transaksi = '".$id_transaksi."'","row");
 

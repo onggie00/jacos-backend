@@ -1,0 +1,155 @@
+info:
+  name: Pendaftaran SD (Kanal Website)
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/psb/pendaftaran_sd"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: nama_lengkap
+        type: text
+        value: Onggie Tes VA1
+      - name: bank
+        type: text
+        value: BNI
+        description: OPSIONAL — nama bank pilihan (lihat endpoint Get Bank). Kosong/tidak valid -> default BNI (kompatibel versi lama). BNI = VA dibuat otomatis; bank lain = transfer manual (tanpa VA) selama integrasi VA BSI belum aktif
+      - name: email
+        type: text
+        value: onggiedannys@gmail.com
+        description: Unik — cek duplikat email+nama+tgl lahir (style LIKE website)
+      - name: nisn
+        type: text
+        value: "3055566677"
+        description: OPSIONAL — diisi bila ada
+      - name: nik
+        type: text
+        value: "3275056789012345"
+      - name: nama_panggilan
+        type: text
+        value: Putra
+      - name: tempat_lahir
+        type: text
+        value: Cibubur
+      - name: tgl_lahir
+        type: text
+        value: 2021-08-01
+        description: Cutoff SD = lahir paling telat 2021-08-01. Sample 2021-08-01 = usia TA mendatang 6 th → cocok kelas 1
+      - name: id_tingkatan
+        type: text
+        value: "1"
+        description: id tingkatan_sd (1-6). Sample 1 = kelas 1. Kosong = biaya fallback jenjang SD
+      - name: jenis_kelamin
+        type: text
+        value: Laki-Laki
+      - name: agama
+        type: text
+        value: Islam
+      - name: nama_ibu
+        type: text
+        value: Sri Wahyuni
+      - name: pekerjaan_ibu
+        type: text
+        value: "3"
+        description: id pekerjaan_ortu
+      - name: notelp_ibu
+        type: text
+        value: "085853224803"
+      - name: nama_ayah
+        type: text
+        value: Mahendra Saputra
+      - name: pekerjaan_ayah
+        type: text
+        value: "2"
+      - name: notelp_ayah
+        type: text
+        value: "085853224803"
+      - name: alamat
+        type: text
+        value: Jl. Transyogi No. 21
+      - name: kelurahan
+        type: text
+        value: "30072"
+      - name: kecamatan
+        type: text
+        value: "2567"
+      - name: kota
+        type: text
+        value: "279"
+      - name: provinsi
+        type: text
+        value: "12"
+      - name: kode_pos
+        type: text
+        value: "13750"
+      - name: sekolah_asal
+        type: text
+        value: ""
+        description: id_list_sekolah_tk dari endpoint 'List Sekolah Asal SD' (dropdown); bila "Sekolah lainnya" kosongkan & isi sekolah_asal_lainnya
+      - name: sekolah_asal_lainnya
+        type: text
+        value: TKIT Al-Haramain
+      - name: npsn
+        type: text
+        value: ""
+      - name: provinsi_sekolah
+        type: text
+        value: "12"
+      - name: kota_sekolah
+        type: text
+        value: "279"
+      - name: kecamatan_sekolah
+        type: text
+        value: "2567"
+      - name: kelurahan_sekolah
+        type: text
+        value: "30072"
+      - name: sumber_informasi
+        type: text
+        value: Instagram
+      - name: alasan_tertarik
+        type: text
+        value: Dekat rumah
+      - name: foto_peserta
+        type: file
+        value:
+          - C:\Users\onggi\Downloads\cat-knight.jpg
+        contentType: image/jpeg
+        description: WAJIB .jpg/.png/.jpeg
+      - name: akte_lahir
+        type: file
+        value:
+          - C:\Users\onggi\Downloads\cat-knight.jpg
+        contentType: image/jpeg
+        description: WAJIB
+      - name: kartu_keluarga
+        type: file
+        value:
+          - C:\Users\onggi\Downloads\cat-knight.jpg
+        contentType: image/jpeg
+        description: WAJIB
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Request PENDAFTARAN SD kanal WEBSITE (POST {{base_url_prod}}/apiweb/psb/pendaftaran_sd, header x-api-key).
+  Endpoint sd ada di folder 'Migrasi BNI SD (Kanal Website)' (request 07/08); request ini versi ramping di folder PSB untuk smoke test kanal website. Endpoint & pola body sama dengan request 'Pendaftaran Siswa SD' (mode BRI default) sebelumnya di folder ini / folder Siswa/pendaftaran.
+  Skenario sample: siswa baru kelas 1 (id_tingkatan 1), lahir 2021-08-01 → usia TA mendatang 6 th.
+  id_tingkatan OPSIONAL (kelas 1-6). Kosong = biaya fallback jenjang SD. Kuota disc 10% hanya EXTERNAL (28 slot/TA); habis = "Kuota diskon pendaftaran sudah habis". Transaksi membawa id_tingkatan & tahun_ajaran; data membawa id_biaya_pendaftaran.
+  File dummy upload tersedia di Berkas_sample/file_test_tmp/usia_ta/.
+  PEMILIHAN BANK (fitur baru): field OPSIONAL 'bank' — daftar bank aktif diambil dari
+  endpoint 'apiapp/spp/get_bank' (BNI/BRI/BSI, dgn img_bank logo & warna_bank). Kosong/tidak
+  valid -> default BNI (kompatibel versi lama). BNI -> VA dibuat otomatis; bank lain -> tagihan
+  dibuat TANPA VA (transfer manual) selama integrasi VA BSI belum aktif (va_number kosong).
+  Logo bank di slip diambil dinamis dari tabel bank.

@@ -1,0 +1,35 @@
+info:
+  name: Send WA BABLAST (Bulk)
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiapp/dummy_test/send_wa_bablas/bulk"
+  body:
+    type: json
+    data: |-
+      {
+           "group_name": "Customers Q4 2023",
+           "message": "Halo {nama},\n\nTerimakasih telah bergabung.\n\nSelamat!",
+           "delay": 0,
+           "kode": "TVS4Y5IT",
+           "contacts": [
+             {
+               "nama": "Onggie",
+               "phone": "6285853224803",
+             },
+             {
+               "nama": "Richi",
+               "phone": "6281584655084",
+             }
+           ]
+         }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

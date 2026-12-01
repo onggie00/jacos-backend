@@ -1,0 +1,30 @@
+info:
+  name: Update Tagihan When Paid Off
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/spp/Update_tagihan_paid_off"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: kode_tagihan
+        type: text
+        value: LISPP-sd-24_25-698-April
+      - name: jenjang
+        type: text
+        value: sd
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

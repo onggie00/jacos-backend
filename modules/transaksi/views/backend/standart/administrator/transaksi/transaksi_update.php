@@ -120,7 +120,7 @@
                                 </small>
                             </div>
                         </div>
-                                                
+                                                 
                                                  <div class="message"></div>
                                                 <div class="row-fluid col-md-7 container-button-bottom">
                             <button class="btn btn-flat btn-primary btn_save btn_action" id="btn_save" data-stype='stay' title="<?= cclang('save_button'); ?> (Ctrl+s)">
@@ -132,6 +132,11 @@
                             <a class="btn btn-flat btn-default btn_action" id="btn_cancel" title="<?= cclang('cancel_button'); ?> (Ctrl+x)">
                             <i class="fa fa-undo" ></i> <?= cclang('cancel_button'); ?>
                             </a>
+                            <?php is_allowed('transaksi_delete', function() use ($transaksi){?>
+                            <a class="btn btn-flat btn-danger btn_action" id="btn_delete" data-href="<?= site_url('administrator/transaksi/delete/' . $transaksi->id_transaksi); ?>" title="<?= cclang('remove_button'); ?>">
+                            <i class="fa fa-trash" ></i> <?= cclang('remove_button'); ?>
+                            </a>
+                            <?php }) ?>
                             <span class="loading loading-hide">
                             <img src="<?= BASE_ASSET; ?>/img/loading-spin-primary.svg"> 
                             <i><?= cclang('loading_saving_data'); ?></i>
@@ -150,10 +155,29 @@
 <!-- Page script -->
 <script>
     $(document).ready(function(){
-       
-      
-             
-      $('#btn_cancel').click(function(){
+
+      $('#btn_delete').click(function(){
+        var url = $(this).attr('data-href');
+        swal({
+            title: "<?= cclang('are_you_sure'); ?>",
+            text: "Transaksi akan DIHAPUS PERMANEN dari database (bukan disembunyikan). Data yang sudah dihapus tidak dapat dikembalikan.",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#DD6B55",
+            confirmButtonText: "Ya, hapus!",
+            cancelButtonText: "Batal",
+            closeOnConfirm: true,
+            closeOnCancel: true
+          },
+          function(isConfirm){
+            if (isConfirm) {
+              window.location.href = url;
+            }
+          });
+        return false;
+      });
+
+    $('#btn_cancel').click(function(){
         swal({
             title: "Are you sure?",
             text: "the data that you have created will be in the exhaust!",

@@ -1,0 +1,29 @@
+info:
+  name: Periode Pendaftaran
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiweb/psb/periode_pendaftaran"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  params:
+    - name: tipe_daftar
+      value: SD
+      type: query
+      disabled: true
+    - name: id_siswa_aktif
+      value: ""
+      type: query
+      description: opsional
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,7 @@
+info:
+  name: Bahasa/Languange
+  type: folder
+  seq: 19
+
+request:
+  auth: inherit

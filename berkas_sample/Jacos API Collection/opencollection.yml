@@ -1,0 +1,37 @@
+opencollection: 1.0.0
+
+info:
+  name: JACOS API Collection
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  variables:
+    - name: base_url_prod
+      value: https://psb.labschoolcibubur.sch.id
+    - name: base_url
+      value: https://labschool.soldig.co.id
+    - name: json_web_token_026a
+      value: ""
+
+docs:
+  content: |-
+    List API used on project Labschool Cibubur
+    -General (API General, mostly dont use token)
+    -Siswa (API Siswa, berkaitan dengan siswa)
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

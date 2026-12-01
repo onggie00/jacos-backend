@@ -1,0 +1,43 @@
+info:
+  name: Get Bank
+  type: http
+  seq: 20
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/spp/get_bank"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Daftar bank pilihan pembayaran (fitur baru). GET/POST {{base_url_prod}}/apiapp/spp/get_bank.
+  Sumber: tabel bank; bank dengan konfigurasi VA kosong di pengaturan_akun disembunyikan
+  (mis. BSI aktif di list setelah kredensial bsi_client_id/bsi_secret_key diisi).
+  Dipakai utk field 'bank' di: pendaftaran SD/SMP (app & web), SPP create tagihan noslip,
+  tagihan lain generate (app + web KB/TK/SD).
+
+  Respons 200 sukses:
+  {
+    "status": 1,
+    "message": "Berhasil ambil data",
+    "data": [
+      { "id_bank": 1, "nama_bank": "BNI", "kode_bank": "009",
+        "img_bank": "https://.../uploads/logo_bni.png", "warna_bank": "#f37021" },
+      { "id_bank": 2, "nama_bank": "BRI", "kode_bank": "002",
+        "img_bank": "https://.../uploads/logo_bri.png", "warna_bank": "#003d79" },
+      { "id_bank": 3, "nama_bank": "BSI", "kode_bank": "451",
+        "img_bank": "https://.../uploads/BSI.png", "warna_bank": "#2E3192" }
+    ]
+  }
+  warna_bank NULL = default JACOS (#2E3192). Tampilkan option dgn img_bank + warna_bank;
+  kirim value = nama_bank ke endpoint pendaftaran/spp/tagihan-lain.
+

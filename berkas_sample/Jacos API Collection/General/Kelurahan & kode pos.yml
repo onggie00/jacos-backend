@@ -1,0 +1,23 @@
+info:
+  name: Kelurahan & kode pos
+  type: http
+  seq: 18
+
+http:
+  method: GET
+  url: "{{base_url_local}}/apiapp/kelurahan_pos?id_kecamatan=2567"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+  params:
+    - name: id_kecamatan
+      value: "2567"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

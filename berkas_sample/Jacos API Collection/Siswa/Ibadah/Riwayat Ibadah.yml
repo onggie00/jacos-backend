@@ -1,0 +1,40 @@
+info:
+  name: Riwayat Ibadah
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/siswa/riwayat_presensi_ibadah"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: 9452df6fd5df922caecdc171c343a175
+  body:
+    type: multipart-form
+    data:
+      - name: id_siswa_aktif
+        type: text
+        value: "1407"
+      - name: jenjang
+        type: text
+        value: sma
+      - name: tanggal_start
+        type: text
+        value: 2026-02-15
+      - name: tanggal_end
+        type: text
+        value: 2026-02-20
+      - name: id_ibadah
+        type: text
+        value: "1"
+        description: 1 dzuhur, 2 ashar, 3 dhuha
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

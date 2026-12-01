@@ -1,0 +1,24 @@
+info:
+  name: Alasan Tertarik
+  type: http
+  seq: 15
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiweb/psb/alasan_tertarik?jenjang=ft"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  params:
+    - name: jenjang
+      value: ft
+      type: query
+      description: sd,smp,sma,ft (required salah satu)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

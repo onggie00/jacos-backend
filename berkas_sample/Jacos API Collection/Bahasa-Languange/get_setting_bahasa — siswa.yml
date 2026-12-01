@@ -1,0 +1,29 @@
+info:
+  name: get_setting_bahasa — siswa
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/apiapp/siswa/setting_bahasa/get_setting_bahasa"
+  headers:
+    - name: X-Api-Key
+      value: "{{api_key}}"
+    - name: X-Token
+      value: "{{token}}"
+    - name: X-Lang
+      value: "{{kode_bahasa}}"
+  body:
+    type: form-urlencoded
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Baca setting bahasa user siswa. Body kosong.
+  Respons 200: {status:1, data:[{kode_bahasa, bahasa, daftar_bahasa:[...]}]}

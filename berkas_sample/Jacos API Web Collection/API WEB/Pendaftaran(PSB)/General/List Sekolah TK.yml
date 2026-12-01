@@ -1,0 +1,23 @@
+info:
+  name: List Sekolah TK
+  type: http
+  seq: 25
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiweb/psb/list_sekolah_tk?keyword=labschool"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  params:
+    - name: keyword
+      value: labschool
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

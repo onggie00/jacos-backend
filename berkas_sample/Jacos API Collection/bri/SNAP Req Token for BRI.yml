@@ -1,0 +1,16 @@
+info:
+  name: SNAP Req Token for BRI
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/snap/v1.0/access-token/b2b"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

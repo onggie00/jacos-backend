@@ -1,0 +1,46 @@
+info:
+  name: Check VA invoice
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/check_invoice?no_transaksi=LISPP-sma-26_27-1909-Oktober&va_number=9880019970254146&jenjang=sma&is_spp=1&bank=BNI"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  params:
+    - name: no_transaksi
+      value: LISPP-sma-26_27-1909-Oktober
+      type: query
+      description: required BNI (kode_tagihan)
+    - name: va_number
+      value: "9880019970254146"
+      type: query
+      description: required BRI
+    - name: jenjang
+      value: sma
+      type: query
+    - name: is_spp
+      value: "1"
+      type: query
+      description: spp atau reguler
+    - name: bank
+      value: BNI
+      type: query
+  body:
+    type: multipart-form
+    data:
+      - name: no_transaksi
+        type: text
+        value: LDUI-FT-20241130-563
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

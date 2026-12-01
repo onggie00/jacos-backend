@@ -1,0 +1,16 @@
+info:
+  name: API WEB
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    common value : /apiweb/endpoint_name
+
+    base url : [https://admin.labschoolcibubur.sch.id](https://admin.labschoolcibubur.sch.id)
+
+    base_url_dev : [https://admindev.labschoolcibubur.sch.id](https://admindev.labschoolcibubur.sch.id)
+  type: text/markdown

@@ -1,0 +1,29 @@
+info:
+  name: Get Penilaian Kinerja
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/pegawai/get_penilaian_kinerja?tahun_ajaran=2023-2024"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+    - name: x-api-token
+      value: 05b106d9f97930e1125a9b88e7bd0560
+  params:
+    - name: tahun_ajaran
+      value: 2023-2024
+      type: query
+  body:
+    type: multipart-form
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

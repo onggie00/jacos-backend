@@ -1,0 +1,31 @@
+info:
+  name: Jadwal Mapel FT
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{base_url_dev}}/apiapp/siswa/jadwal_mapel_ft"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: id_guru
+        type: text
+        value: ""
+        description: isi untuk filter
+      - name: id_siswa_aktif
+        type: text
+        value: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

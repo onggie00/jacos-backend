@@ -59,6 +59,20 @@
                         </div>
 
                         <div class="form-group ">
+                            <label for="bank" class="col-sm-2 control-label">Bank
+                            </label>
+                            <div class="col-sm-8">
+                                <?php //bank aktif dari tabel bank (config VA terisi); kosong -> default per jenjang ?>
+                                <select class="form-control chosen chosen-select-deselect" name="bank" id="bank" data-placeholder="Select Bank">
+                                    <option value=""></option>
+                                    <?php foreach (bank_get_aktif() as $row) : ?>
+                                        <option value="<?= $row->nama_bank ?>"><?= $row->nama_bank ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group ">
                             <label for="id_siswa_aktif" class="col-sm-2 control-label">Id Siswa Aktif
                             </label>
                             <div class="col-sm-8" id="list-sd">

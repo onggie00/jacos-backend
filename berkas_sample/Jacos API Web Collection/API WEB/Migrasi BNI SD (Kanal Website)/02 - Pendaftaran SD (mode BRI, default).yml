@@ -1,0 +1,37 @@
+info:
+  name: "08 - Pendaftaran SD Website (mode BRI, default)"
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiweb/psb/pendaftaran_sd"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: multipart-form
+    data:
+      - name: nama_lengkap
+        type: text
+        value: Contoh Siswa SD
+      - name: email
+        type: text
+        value: contoh.sd.web@example.com
+      - name: _note_body
+        type: text
+        value: "Body lengkap: duplikat dari request 'Pendaftaran Siswa SD' / 'Pendaftaran Siswa SD Mutasi' di folder Siswa/pendaftaran"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  kanal WEBSITE (apiweb/psb). Default BRI. BARU: id_tingkatan OPSIONAL (kelas 1-6, kosong = fallback jenjang).
+  Kuota disc 10% hanya EXTERNAL (28 slot/TA, server); habis = "Kuota diskon pendaftaran sudah habis".
+  transaksi membawa id_tingkatan & tahun_ajaran; data membawa id_biaya_pendaftaran.
+

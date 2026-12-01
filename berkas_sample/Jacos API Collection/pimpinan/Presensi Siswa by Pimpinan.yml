@@ -1,0 +1,47 @@
+info:
+  name: Presensi Siswa by Pimpinan
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/pimpinan/presensi_siswa"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+    - name: ""
+      value: ""
+      disabled: true
+  body:
+    type: multipart-form
+    data:
+      - name: id_siswa_aktif
+        type: text
+        value: 746,1332
+        description: mandatory - multiple
+      - name: waktu_absen
+        type: text
+        value: 20:50:00
+      - name: tanggal_absen
+        type: text
+        value: 2024-07-25
+      - name: hari_absen
+        type: text
+        value: Kamis
+      - name: jenjang
+        type: text
+        value: smp
+      - name: status_hadir
+        type: text
+        value: Hadir
+        description: Hadir, Terlambat, Alfa, Izin, Sakit
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,23 @@
+info:
+  name: Kecamatan
+  type: http
+  seq: 18
+
+http:
+  method: GET
+  url: "{{base_url_dev_api}}/apiweb/psb/kecamatan?id_kota=142"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  params:
+    - name: id_kota
+      value: "142"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

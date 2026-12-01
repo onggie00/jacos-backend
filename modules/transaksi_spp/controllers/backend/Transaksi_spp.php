@@ -185,6 +185,24 @@ class Transaksi_spp extends Admin
 			$get_siswa = $this->mymodel->withquery("select sa.*,s.* from siswa_ft_aktif sa join siswa_ft s on s.id_siswa_ft = sa.id_siswa_ft where sa.id_siswa_ft_aktif =" . $id_siswa, 'row');
 			$bank = 'BNI';
 		}
+		//ponytail: fix bug — kb/tk sebelumnya tidak punya branch, $bank undefined (nama_bank kosong)
+		elseif ($this->input->post('jenjang') == 'kb') {
+			$id_siswa = $this->input->post('id_siswa_kb_aktif');
+			$get_siswa = $this->mymodel->withquery("select sa.*,s.* from siswa_kb_aktif sa join siswa_kb s on s.id_siswa_kb = sa.id_siswa_kb where sa.id_siswa_kb_aktif =" . $id_siswa, 'row');
+			$bank = 'BNI';
+		}
+		elseif ($this->input->post('jenjang') == 'tk') {
+			$id_siswa = $this->input->post('id_siswa_tk_aktif');
+			$get_siswa = $this->mymodel->withquery("select sa.*,s.* from siswa_tk_aktif sa join siswa_tk s on s.id_siswa_tk = sa.id_siswa_tk where sa.id_siswa_tk_aktif =" . $id_siswa, 'row');
+			$bank = 'BNI';
+		}
+		//bank pilihan admin (whitelist bank aktif dari tabel bank); kosong -> default per jenjang
+		$bank_post = strtoupper(trim($this->input->post('bank')));
+		$bank_aktif = array();
+		foreach (bank_get_aktif() as $row_bank) {
+			$bank_aktif[] = strtoupper($row_bank->nama_bank);
+		}
+		$bank = in_array($bank_post, $bank_aktif) ? $bank_post : $bank;
 		// dd($get_siswa);
 		$jenjang = strtoupper($this->input->post('jenjang'));
 
@@ -586,7 +604,11 @@ class Transaksi_spp extends Admin
 		}
 
 		$bank_color = '#95a5a6';
-		if (strtoupper($transaksi_spp->nama_bank) == 'BRI') $bank_color = '#003d79';
+		//warna badge bank dari tabel bank (warna_bank), fallback map lama; default = warna JACOS
+		$bank_color = '#2E3192';
+		$bank_row = bank_get_by_nama($transaksi_spp->nama_bank);
+		if (!empty($bank_row->warna_bank)) $bank_color = $bank_row->warna_bank;
+		elseif (strtoupper($transaksi_spp->nama_bank) == 'BRI') $bank_color = '#003d79';
 		elseif (strtoupper($transaksi_spp->nama_bank) == 'BNI') $bank_color = '#f37021';
 
 		echo json_encode([

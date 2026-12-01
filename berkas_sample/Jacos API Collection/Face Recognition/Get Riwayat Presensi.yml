@@ -1,0 +1,36 @@
+info:
+  name: Get Riwayat Presensi
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{base_url_api}}/apiapp/face_recognition/get_riwayat_presensi?page_size=1000"
+  headers:
+    - name: x-token
+      value: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzYwOTM3NDI4LCJlbWFpbCI6InJpY2hpQGxhYnNjaG9vbGNpYnVidXIuc2NoLmlkIiwib3JpZ19pYXQiOjE3NjAzMzI2Mjh9.QGcS7xXqCHEmPWb9HEEGVhPIFtPmeHnTSd5R48UhzeI
+      disabled: true
+  params:
+    - name: emp_code
+      value: "232401074"
+      type: query
+      disabled: true
+    - name: start_time
+      value: 2025-10-09 06:00:00
+      type: query
+      disabled: true
+    - name: end_time
+      value: 2025-10-09 16:00:00
+      type: query
+      disabled: true
+    - name: page_size
+      value: "1000"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

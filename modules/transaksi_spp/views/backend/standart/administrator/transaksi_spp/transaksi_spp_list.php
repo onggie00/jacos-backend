@@ -510,8 +510,11 @@
                                  <td><?= _ent($transaksi_spp->user_name); ?></td>
                                  <td style="text-align:center">
                                     <?php
-                                       $bank_color = '#95a5a6';
-                                       if (strtoupper($transaksi_spp->nama_bank) == 'BRI') $bank_color = '#003d79';
+                                       //warna badge bank dari tabel bank (warna_bank), fallback map lama; default = warna JACOS
+                                       $bank_color = '#2E3192';
+                                       $bank_row = bank_get_by_nama($transaksi_spp->nama_bank);
+                                       if (!empty($bank_row->warna_bank)) $bank_color = $bank_row->warna_bank;
+                                       elseif (strtoupper($transaksi_spp->nama_bank) == 'BRI') $bank_color = '#003d79';
                                        elseif (strtoupper($transaksi_spp->nama_bank) == 'BNI') $bank_color = '#f37021';
                                     ?>
                                     <span class="label" style="background:<?= $bank_color; ?>"><?= _ent($transaksi_spp->nama_bank); ?></span>

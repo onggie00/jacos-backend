@@ -1,0 +1,32 @@
+info:
+  name: SNAP BRI Request Token Notification
+  type: http
+  seq: 28
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/snap/v1.0/access-token/b2b"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-CLIENT-KEY
+      value: bmf114bUB3BjHsJfRFqXtiafpcG6MMH5
+    - name: X-SIGNATURE
+      value: bjchQP5P5XeoDRweAJB8qNntaKe5J6md0jsu62t/Y4NFA5F4JO0Z6oUEVXtjutl/lzfjdtmrVfg7rGmJ9gc0wMTHr+ZHiwwKzIbHGrfQaUJNy3/40laZFCMrYDZIeRc6e851+TbB9lrTpxAHFbGuZJUQU/z6+dJCwuKCw8KS0XOIdYMuA7151RudWKc/NvfhPZnNOF6ryQXFpA7xQ3IZxMDTGIENzmvKILWDNVK1LL9wOLbT57phQ8wEiEbFMvielbnRDsuLjkTw5HQJUgvB/V4DvWeD9pm5pwmWzggZwm5LhIdzzWX1R2HuSZ+ilpnOAUbrwnE9THctVPEviplUkQ==
+    - name: X-TIMESTAMP
+      value: 2026-08-12T18:22:39+07:00
+  body:
+    type: json
+    data: "{\r
+
+      \    \"grantType\": \"client_credentials\"\r
+
+      }"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -44,7 +44,9 @@ class Export_pdf_kwitansi extends MY_Controller {
         if (!empty($data)) {
 
         //$data->no_peserta = $no_peserta;
-        $datas = array("id_tagihan" => $data->id, "jenjang" => $jenjang, "nama_transaksi" => $data->nama_transaksi, "nama_lengkap" => $nama_lengkap, "va_number" => $va_number, "tahun_ajaran" => $data->tahun_ajaran, "total_biaya" => $total_biaya, "total_biaya_terbilang" => $total_biaya_terbilang , "id_siswa" => $id_siswa, "no_transaksi" => $no_transaksi, "nama_kelas" => $data->nama_kelas , "tipe_bank" => $data->tipe_bank, "keterangan" => $data->keterangan);
+        //bank aktual: nama_bank row (pilihan user) kalau ada, fallback tipe_bank manajemen
+        $tipe_bank_tampil = (!empty($data->nama_bank)) ? $data->nama_bank : $data->tipe_bank;
+        $datas = array("id_tagihan" => $data->id, "jenjang" => $jenjang, "nama_transaksi" => $data->nama_transaksi, "nama_lengkap" => $nama_lengkap, "va_number" => $va_number, "tahun_ajaran" => $data->tahun_ajaran, "total_biaya" => $total_biaya, "total_biaya_terbilang" => $total_biaya_terbilang , "id_siswa" => $id_siswa, "no_transaksi" => $no_transaksi, "nama_kelas" => $data->nama_kelas , "tipe_bank" => $tipe_bank_tampil, "keterangan" => $data->keterangan);
         //print_r($datas);
 
         $pdf = new HTML2PDF('P', 'A4', 'en');

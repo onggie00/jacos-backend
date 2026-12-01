@@ -1,0 +1,511 @@
+info:
+  name: Simpan jawaban instrument
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiapp/mhcu/simpan_jawaban_instrument"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: 4fd8d69321665292774f1b59b07820af
+  body:
+    type: multipart-form
+    data:
+      - name: id_sesi
+        type: text
+        value: "3"
+      - name: jawaban[0][id_instrument]
+        type: text
+        value: "1"
+      - name: jawaban[0][id_instrument_item]
+        type: text
+        value: "1"
+      - name: jawaban[0][id_skala_option]
+        type: text
+        value: "4"
+      - name: jawaban[0][text_value]
+        type: text
+        value: Sering / beberapa kali seminggu
+      - name: jawaban[1][id_instrument]
+        type: text
+        value: "1"
+      - name: jawaban[1][id_instrument_item]
+        type: text
+        value: "2"
+      - name: jawaban[1][id_skala_option]
+        type: text
+        value: "3"
+      - name: jawaban[1][text_value]
+        type: text
+        value: Kurang sering / sekali seminggu
+      - name: jawaban[2][id_instrument]
+        type: text
+        value: "1"
+      - name: jawaban[2][id_instrument_item]
+        type: text
+        value: "3"
+      - name: jawaban[2][id_skala_option]
+        type: text
+        value: "3"
+      - name: jawaban[2][text_value]
+        type: text
+        value: Kurang sering / sekali seminggu
+      - name: jawaban[3][id_instrument]
+        type: text
+        value: "1"
+      - name: jawaban[3][id_instrument_item]
+        type: text
+        value: "4"
+      - name: jawaban[3][id_skala_option]
+        type: text
+        value: "2"
+      - name: jawaban[3][text_value]
+        type: text
+        value: Hampir tidak pernah / sekali dalam 2 minggu
+      - name: jawaban[4][id_instrument]
+        type: text
+        value: "1"
+      - name: jawaban[4][id_instrument_item]
+        type: text
+        value: "5"
+      - name: jawaban[4][id_skala_option]
+        type: text
+        value: "5"
+      - name: jawaban[4][text_value]
+        type: text
+        value: Sering sekali / hampir semua hari dalam seminggu
+      - name: jawaban[5][id_instrument]
+        type: text
+        value: "2"
+      - name: jawaban[5][id_instrument_item]
+        type: text
+        value: "6"
+      - name: jawaban[5][id_skala_option]
+        type: text
+        value: "7"
+      - name: jawaban[5][text_value]
+        type: text
+        value: Sama sekali tidak
+      - name: jawaban[6][id_instrument]
+        type: text
+        value: "2"
+      - name: jawaban[6][id_instrument_item]
+        type: text
+        value: "7"
+      - name: jawaban[6][id_skala_option]
+        type: text
+        value: "10"
+      - name: jawaban[6][text_value]
+        type: text
+        value: Hampir setiap hari
+      - name: jawaban[7][id_instrument]
+        type: text
+        value: "2"
+      - name: jawaban[7][id_instrument_item]
+        type: text
+        value: "8"
+      - name: jawaban[7][id_skala_option]
+        type: text
+        value: "10"
+      - name: jawaban[7][text_value]
+        type: text
+        value: Hampir setiap hari
+      - name: jawaban[8][id_instrument]
+        type: text
+        value: "2"
+      - name: jawaban[8][id_instrument_item]
+        type: text
+        value: "9"
+      - name: jawaban[8][id_skala_option]
+        type: text
+        value: "10"
+      - name: jawaban[8][text_value]
+        type: text
+        value: Hampir setiap hari
+      - name: jawaban[9][id_instrument]
+        type: text
+        value: "2"
+      - name: jawaban[9][id_instrument_item]
+        type: text
+        value: "10"
+      - name: jawaban[9][id_skala_option]
+        type: text
+        value: "7"
+      - name: jawaban[9][text_value]
+        type: text
+        value: Sama sekali tidak
+      - name: jawaban[10][id_instrument]
+        type: text
+        value: "2"
+      - name: jawaban[10][id_instrument_item]
+        type: text
+        value: "11"
+      - name: jawaban[10][id_skala_option]
+        type: text
+        value: "8"
+      - name: jawaban[10][text_value]
+        type: text
+        value: Beberapa hari
+      - name: jawaban[11][id_instrument]
+        type: text
+        value: "2"
+      - name: jawaban[11][id_instrument_item]
+        type: text
+        value: "12"
+      - name: jawaban[11][id_skala_option]
+        type: text
+        value: "8"
+      - name: jawaban[11][text_value]
+        type: text
+        value: Beberapa hari
+      - name: jawaban[12][id_instrument]
+        type: text
+        value: "2"
+      - name: jawaban[12][id_instrument_item]
+        type: text
+        value: "13"
+      - name: jawaban[12][id_skala_option]
+        type: text
+        value: "7"
+      - name: jawaban[12][text_value]
+        type: text
+        value: Sama sekali tidak
+      - name: jawaban[13][id_instrument]
+        type: text
+        value: "2"
+      - name: jawaban[13][id_instrument_item]
+        type: text
+        value: "14"
+      - name: jawaban[13][id_skala_option]
+        type: text
+        value: "7"
+      - name: jawaban[13][text_value]
+        type: text
+        value: Sama sekali tidak
+      - name: jawaban[14][id_instrument]
+        type: text
+        value: "3"
+      - name: jawaban[14][id_instrument_item]
+        type: text
+        value: "15"
+      - name: jawaban[14][id_skala_option]
+        type: text
+        value: "7"
+      - name: jawaban[14][text_value]
+        type: text
+        value: Sama sekali tidak
+      - name: jawaban[15][id_instrument]
+        type: text
+        value: "3"
+      - name: jawaban[15][id_instrument_item]
+        type: text
+        value: "16"
+      - name: jawaban[15][id_skala_option]
+        type: text
+        value: "8"
+      - name: jawaban[15][text_value]
+        type: text
+        value: Beberapa hari
+      - name: jawaban[16][id_instrument]
+        type: text
+        value: "3"
+      - name: jawaban[16][id_instrument_item]
+        type: text
+        value: "17"
+      - name: jawaban[16][id_skala_option]
+        type: text
+        value: "8"
+      - name: jawaban[16][text_value]
+        type: text
+        value: Beberapa hari
+      - name: jawaban[17][id_instrument]
+        type: text
+        value: "3"
+      - name: jawaban[17][id_instrument_item]
+        type: text
+        value: "18"
+      - name: jawaban[17][id_skala_option]
+        type: text
+        value: "9"
+      - name: jawaban[17][text_value]
+        type: text
+        value: Lebih dari separuh waktu yang dimaksud
+      - name: jawaban[18][id_instrument]
+        type: text
+        value: "3"
+      - name: jawaban[18][id_instrument_item]
+        type: text
+        value: "19"
+      - name: jawaban[18][id_skala_option]
+        type: text
+        value: "7"
+      - name: jawaban[18][text_value]
+        type: text
+        value: Sama sekali tidak
+      - name: jawaban[19][id_instrument]
+        type: text
+        value: "3"
+      - name: jawaban[19][id_instrument_item]
+        type: text
+        value: "20"
+      - name: jawaban[19][id_skala_option]
+        type: text
+        value: "8"
+      - name: jawaban[19][text_value]
+        type: text
+        value: Beberapa hari
+      - name: jawaban[20][id_instrument]
+        type: text
+        value: "3"
+      - name: jawaban[20][id_instrument_item]
+        type: text
+        value: "21"
+      - name: jawaban[20][id_skala_option]
+        type: text
+        value: "10"
+      - name: jawaban[20][text_value]
+        type: text
+        value: Hampir setiap hari
+      - name: jawaban[21][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[21][id_instrument_item]
+        type: text
+        value: "22"
+      - name: jawaban[21][id_skala_option]
+        type: text
+        value: "14"
+      - name: jawaban[21][text_value]
+        type: text
+        value: Sering / tinggi
+      - name: jawaban[22][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[22][id_instrument_item]
+        type: text
+        value: "23"
+      - name: jawaban[22][id_skala_option]
+        type: text
+        value: "15"
+      - name: jawaban[22][text_value]
+        type: text
+        value: Selalu / sangat tinggi
+      - name: jawaban[23][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[23][id_instrument_item]
+        type: text
+        value: "24"
+      - name: jawaban[23][id_skala_option]
+        type: text
+        value: "13"
+      - name: jawaban[23][text_value]
+        type: text
+        value: Kadang-kadang / sedang
+      - name: jawaban[24][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[24][id_instrument_item]
+        type: text
+        value: "25"
+      - name: jawaban[24][id_skala_option]
+        type: text
+        value: "12"
+      - name: jawaban[24][text_value]
+        type: text
+        value: Jarang / rendah
+      - name: jawaban[25][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[25][id_instrument_item]
+        type: text
+        value: "26"
+      - name: jawaban[25][id_skala_option]
+        type: text
+        value: "15"
+      - name: jawaban[25][text_value]
+        type: text
+        value: Selalu / sangat tinggi
+      - name: jawaban[26][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[26][id_instrument_item]
+        type: text
+        value: "27"
+      - name: jawaban[26][id_skala_option]
+        type: text
+        value: "11"
+      - name: jawaban[26][text_value]
+        type: text
+        value: Tidak pernah / sangat rendah
+      - name: jawaban[27][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[27][id_instrument_item]
+        type: text
+        value: "28"
+      - name: jawaban[27][id_skala_option]
+        type: text
+        value: "15"
+      - name: jawaban[27][text_value]
+        type: text
+        value: Selalu / sangat tinggi
+      - name: jawaban[28][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[28][id_instrument_item]
+        type: text
+        value: "29"
+      - name: jawaban[28][id_skala_option]
+        type: text
+        value: "12"
+      - name: jawaban[28][text_value]
+        type: text
+        value: Jarang / rendah
+      - name: jawaban[29][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[29][id_instrument_item]
+        type: text
+        value: "30"
+      - name: jawaban[29][id_skala_option]
+        type: text
+        value: "14"
+      - name: jawaban[29][text_value]
+        type: text
+        value: Sering / tinggi
+      - name: jawaban[30][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[30][id_instrument_item]
+        type: text
+        value: "31"
+      - name: jawaban[30][id_skala_option]
+        type: text
+        value: "13"
+      - name: jawaban[30][text_value]
+        type: text
+        value: Kadang-kadang / sedang
+      - name: jawaban[31][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[31][id_instrument_item]
+        type: text
+        value: "32"
+      - name: jawaban[31][id_skala_option]
+        type: text
+        value: "14"
+      - name: jawaban[31][text_value]
+        type: text
+        value: Sering / tinggi
+      - name: jawaban[32][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[32][id_instrument_item]
+        type: text
+        value: "33"
+      - name: jawaban[32][id_skala_option]
+        type: text
+        value: "14"
+      - name: jawaban[32][text_value]
+        type: text
+        value: Sering / tinggi
+      - name: jawaban[33][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[33][id_instrument_item]
+        type: text
+        value: "34"
+      - name: jawaban[33][id_skala_option]
+        type: text
+        value: "14"
+      - name: jawaban[33][text_value]
+        type: text
+        value: Sering / tinggi
+      - name: jawaban[34][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[34][id_instrument_item]
+        type: text
+        value: "35"
+      - name: jawaban[34][id_skala_option]
+        type: text
+        value: "12"
+      - name: jawaban[34][text_value]
+        type: text
+        value: Jarang / rendah
+      - name: jawaban[35][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[35][id_instrument_item]
+        type: text
+        value: "36"
+      - name: jawaban[35][id_skala_option]
+        type: text
+        value: "14"
+      - name: jawaban[35][text_value]
+        type: text
+        value: Sering / tinggi
+      - name: jawaban[36][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[36][id_instrument_item]
+        type: text
+        value: "37"
+      - name: jawaban[36][id_skala_option]
+        type: text
+        value: "11"
+      - name: jawaban[36][text_value]
+        type: text
+        value: Tidak pernah / sangat rendah
+      - name: jawaban[37][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[37][id_instrument_item]
+        type: text
+        value: "38"
+      - name: jawaban[37][id_skala_option]
+        type: text
+        value: "11"
+      - name: jawaban[37][text_value]
+        type: text
+        value: Tidak pernah / sangat rendah
+      - name: jawaban[38][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[38][id_instrument_item]
+        type: text
+        value: "39"
+      - name: jawaban[38][id_skala_option]
+        type: text
+        value: "12"
+      - name: jawaban[38][text_value]
+        type: text
+        value: Jarang / rendah
+      - name: jawaban[39][id_instrument]
+        type: text
+        value: "4"
+      - name: jawaban[39][id_instrument_item]
+        type: text
+        value: "40"
+      - name: jawaban[39][id_skala_option]
+        type: text
+        value: "13"
+      - name: jawaban[39][text_value]
+        type: text
+        value: Kadang-kadang / sedang
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Simpan/update jawaban tiap butir instrument (upsert per id_instrument_item), format form-data pakai notasi bracket jawaban[N][field] sama seperti simpan_demografi. Contoh ini cuma 3 butir -- lengkapi 59 butir sesuai kebutuhan pengujian (lihat seed-skenario-uji-coba-mhcu.sql untuk contoh lengkap 1 skenario penuh).

@@ -1,0 +1,19 @@
+info:
+  name: Sumber Informasi
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{base_url_dev_api}}/apiweb/psb/sumber_informasi"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

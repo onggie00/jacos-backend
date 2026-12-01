@@ -1,0 +1,40 @@
+info:
+  name: Chart_presensi
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/siswa/chart_presensi"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: jenjang
+        type: text
+        value: smp
+      - name: id_siswa_aktif
+        type: text
+        value: "1545"
+      - name: start_date
+        type: text
+        value: 2026-07-11
+      - name: end_date
+        type: text
+        value: 2026-07-14
+      - name: tipe_chart
+        type: text
+        value: harian
+        description: harian,mingguan,bulan (default harian)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

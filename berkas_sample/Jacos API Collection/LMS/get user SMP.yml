@@ -1,0 +1,50 @@
+info:
+  name: get user SMP
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: https://cbtsmp.labschoolcibubur.sch.id/webservice/rest/server.php
+  params:
+    - name: wstoken
+      value: 68f037919beedb5924280f96eca9c2d7
+      type: query
+      disabled: true
+    - name: wsfunction
+      value: core_course_get_categories
+      type: query
+      disabled: true
+    - name: moodlewsrestformat
+      value: json
+      type: query
+      disabled: true
+    - name: criteria[0][key]
+      value: id
+      type: query
+      disabled: true
+    - name: criteria[0][value]
+      value: "13"
+      type: query
+      disabled: true
+  body:
+    type: form-urlencoded
+    data:
+      - name: wstoken
+        value: acd372a5007b3b3a7467b9a62ebe11ba
+      - name: wsfunction
+        value: core_user_get_users
+      - name: moodlewsrestformat
+        value: json
+      - name: criteria[0][key]
+        value: email
+      - name: criteria[0][value]
+        value: sw2@labschoolcibubur.sch.id
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,27 @@
+info:
+  name: Login BRI
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: https://partner.api.bri.co.id/oauth/client_credential/accesstoken?grant_type=client_credentials
+  params:
+    - name: grant_type
+      value: client_credentials
+      type: query
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: BiXr1GIOIEonmfqZGUg2IQVA8x0YmcZc
+      - name: client_secret
+        value: GC43CFNCIMQDAOhb
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

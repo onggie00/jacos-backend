@@ -1,0 +1,28 @@
+info:
+  name: Get Kelas List
+  type: http
+  seq: 17
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/pimpinan/get_kelas?jenjang=ft&id_tingkatan=1"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  params:
+    - name: jenjang
+      value: ft
+      type: query
+    - name: id_tingkatan
+      value: "1"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

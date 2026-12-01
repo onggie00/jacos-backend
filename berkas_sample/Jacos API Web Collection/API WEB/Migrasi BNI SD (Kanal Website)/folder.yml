@@ -1,0 +1,13 @@
+info:
+  name: Migrasi BNI SD (Kanal Website)
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Versi kanal Website (apiweb/psb) dari alur pendaftaran SD yang kena flag
+    bank_psb_sd / bank_mutasi_sd (pengaturan_akun). Default BRI = perilaku lama.
+    Versi kanal Mobile App (apiapp) ada di collection "Jacos API Collection".
+  type: text/markdown

@@ -1,0 +1,264 @@
+info:
+  name: Pendaftaran Siswa France Track (FT) Copy
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{base_url_production}}/apiapp/siswa/pendaftaran_ft"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: ppsbb
+        type: text
+        value: " 0"
+        description: required text
+      - name: jenis_ppsbb
+        type: text
+        value: " 0"
+        description: required email form
+      - name: nama_bank
+        type: text
+        value: " BRI"
+        description: required number only (boleh 0 diawal)
+      - name: nama_lengkap
+        type: text
+        value: " hadeh"
+        description: required text
+      - name: email
+        type: text
+        value: " tafrijiyahfatih@gmail.com"
+        description: required date form
+      - name: tgl_lahir
+        type: text
+        value: " 2012-10-01 00:00:00.000"
+        description: required selectbox/ option (value = Laki-laki , Perempuan)
+      - name: nisn
+        type: text
+        value: " 626564343464"
+        description: required text
+      - name: tempat_lahir
+        type: text
+        value: " Surabaya"
+        description: required text
+      - name: jenis_kelamin
+        type: text
+        value: " Laki-Laki"
+        description: required text
+      - name: agama
+        type: text
+        value: " Islam"
+        description: required number only (boleh 0 didepan, atau simbol dash bila kosong)
+      - name: nama_ibu
+        type: text
+        value: " Karina"
+        description: required text
+      - name: pekerjaan_ibu
+        type: text
+        value: " 1"
+        description: required text
+      - name: pekerjaan_ibu_lainnya
+        type: text
+        value: " "
+        description: required number only (boleh 0 didepan, atau simbol dash bila kosong)
+      - name: notelp_ibu
+        type: text
+        value: " 085764646313"
+        description: required text
+      - name: nama_ayah
+        type: text
+        value: " Hendery"
+        description: required number
+      - name: pekerjaan_ayah
+        type: text
+        value: " 2"
+        description: required number
+      - name: pekerjaan_ayah_lainnya
+        type: text
+        value: " "
+        description: required number
+      - name: notelp_ayah
+        type: text
+        value: " 085764326195"
+        description: required number
+      - name: alamat
+        type: text
+        value: " test"
+        description: required number (isi kodepos bukan id)
+      - name: kelurahan
+        type: text
+        value: " 48302"
+        description: required text (not included on FT)
+      - name: kecamatan
+        type: text
+        value: " 3973"
+        description: required text (isi dengan value di concat dengan comma). Bila terdapat pilihan Lainnya di concat dengan spasi value text nya
+      - name: kota
+        type: text
+        value: " 257"
+        description: required text (isi dengan value pilihan)
+      - name: provinsi
+        type: text
+        value: " 21"
+        description: required (value 1 = Ya, value 2 = Tidak)
+      - name: kelurahan_sekolah
+        type: text
+        value: " "
+        description: optional (required bila is_mutasi = 1)
+      - name: kecamatan_sekolah
+        type: text
+        value: " "
+        description: required file (jpg, png, jpeg)
+      - name: kota_sekolah
+        type: text
+        value: " "
+        description: required file (jpg, png , jpeg)
+      - name: provinsi_sekolah
+        type: text
+        value: " "
+        description: required file (jpg, png, jpeg)
+      - name: kode_pos
+        type: text
+        value: " 48302"
+        description: required number (0-100)
+      - name: sekolah_asal
+        type: text
+        value: " 1"
+        description: required number (0-100)
+      - name: sekolah_asal_lainnya
+        type: text
+        value: " SMP KWANGYA"
+        description: required number (0-100)
+      - name: b_inggris
+        type: text
+        value: " 25"
+        description: required number (0-100)
+      - name: b_indonesia
+        type: text
+        value: " 23"
+        description: required number (0-100)
+      - name: ipa
+        type: text
+        value: " 23"
+        description: required number (0-100)
+      - name: ips
+        type: text
+        value: " 25"
+        description: " required number (0-100)"
+      - name: matematika
+        type: text
+        value: " 36"
+        description: required number (0-100)
+      - name: b_inggris2
+        type: text
+        value: " 25"
+        description: required number (0-100)
+      - name: b_indonesia2
+        type: text
+        value: " 36"
+        description: required number (0-100)
+      - name: ipa2
+        type: text
+        value: " 90"
+        description: required number (0-100)
+      - name: ips2
+        type: text
+        value: " 60"
+        description: required number (0-100)
+      - name: matematika2
+        type: text
+        value: " 80"
+        description: required number (0-100)
+      - name: b_inggris3
+        type: text
+        value: " 90"
+        description: required number (0-100)
+      - name: b_indonesia3
+        type: text
+        value: " 90"
+        description: required number (0-100)
+      - name: ipa3
+        type: text
+        value: " 90"
+        description: required number (0-100)
+      - name: ips3
+        type: text
+        value: " 90"
+        description: required number (0-100)
+      - name: matematika3
+        type: text
+        value: " 90"
+        description: required number (0-100)
+      - name: b_inggris4
+        type: text
+        value: " 90"
+        description: required number (0-100)
+      - name: b_indonesia4
+        type: text
+        value: " 90"
+        description: required number (0-100)
+      - name: ipa4
+        type: text
+        value: " 90"
+        description: required text (value dari API)
+      - name: ips4
+        type: text
+        value: " 90"
+        description: required BNI
+      - name: matematika4
+        type: text
+        value: " 90"
+      - name: sumber_informasi
+        type: text
+        value: " Spanduk"
+      - name: alasan_tertarik
+        type: text
+        value: " Layanan pengembangan bakat dan minat"
+      - name: foto_peserta
+        type: file
+        value:
+          - /C:/Users/Modern14/Desktop/WORKS/SOLDIG/ss/Screenshot_1.png
+        description: required file (jpg, png, jpeg)
+      - name: akte_lahir
+        type: file
+        value:
+          - /C:/Users/Modern14/Desktop/WORKS/SOLDIG/ss/Screenshot_1.pdf
+        description: required file (jpg, png , jpeg)
+      - name: kartu_keluarga
+        type: file
+        value:
+          - /C:/Users/Modern14/Desktop/WORKS/SOLDIG/ss/Screenshot_1.pdf
+        description: required file (jpg, png, jpeg)
+      - name: file_raport
+        type: file
+        value:
+          - /C:/Users/lenovo/Downloads/Logo_nei.png
+      - name: file_raport2
+        type: file
+        value:
+          - /C:/Users/lenovo/Downloads/Lampiran Surat Pernyataan Calon Peserta Seleksi Direktur PDAM.pdf
+      - name: file_raport3
+        type: file
+        value:
+          - /C:/Users/lenovo/Downloads/Lampiran Surat Pernyataan Calon Peserta Seleksi Direktur PDAM.pdf
+      - name: file_raport4
+        type: file
+        value:
+          - /C:/Users/lenovo/Downloads/Lampiran Surat Pernyataan Calon Peserta Seleksi Direktur PDAM.pdf
+      - name: npsn
+        type: text
+        value: ""
+        description: (optional)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

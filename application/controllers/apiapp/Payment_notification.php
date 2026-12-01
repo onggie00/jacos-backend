@@ -53,7 +53,7 @@ class Payment_notification extends MY_Controller
       "text" => $data,
       "sumber_endpoint" => "payment_notification"
     );
-    $this->mymodel->insertid("bni_res", $resp);
+    $id_bni_res = $this->mymodel->insertid("bni_res", $resp);
 
     if (!$data_json) {
       // handling orang iseng
@@ -70,9 +70,12 @@ class Payment_notification extends MY_Controller
         if (!$data_asli) {
           // handling jika waktu server salah/tdk sesuai atau secret key salah
           //echo '{"status":"999","message":"waktu server tidak sesuai NTP atau secret key salah."}';
+          //text_decrypt tetap NULL di baris bni_res = penanda decrypt gagal
           $msg = array('status' => 0, 'message' => 'waktu server tidak sesuai NTP atau secret key salah.', 'data' => array());
           $status = "200";
         } else {
+          //payload hasil decrypt dicatat penuh di baris bni_res yang sama (migration 022)
+          $this->mymodel->update("bni_res", array("text_decrypt" => json_encode($data_asli)), "id", $id_bni_res);
           //push dobel (payment_ntb sama) jangan dicatat dua kali
           $cek_ntb = $this->mymodel->withquery("select id from payment_response_bni where payment_ntb = '" . $this->db->escape_str($data_asli['payment_ntb']) . "'", "row");
           if (empty($cek_ntb)) {
@@ -83,7 +86,8 @@ class Payment_notification extends MY_Controller
               "bill_amount" => isset($data_asli['payment_amount']) ? (int) $data_asli['payment_amount'] : null,
               "va_number" => isset($data_asli['virtual_account']) ? $data_asli['virtual_account'] : null,
               "transaction_date" => isset($data_asli['transaction_datetime']) ? date("Y-m-d H:i:s", strtotime($data_asli['transaction_datetime'])) : date("Y-m-d H:i:s"),
-              "nama_bank" => 'BNI'
+              "nama_bank" => 'BNI',
+              "payment_response" => json_encode($data_asli)
             );
             $this->mymodel->insertid("payment_response_bni", $data_response);
             //akumulasi payment_amount di transaksi (ala Bri_snap_notification)

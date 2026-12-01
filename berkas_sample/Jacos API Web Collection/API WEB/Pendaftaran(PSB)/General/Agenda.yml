@@ -1,0 +1,28 @@
+info:
+  name: Agenda
+  type: http
+  seq: 22
+
+http:
+  method: POST
+  url: "{{base_url_dev_api}}/apiapp/siswa/agenda"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: jenjang
+        value: sd,smp,sma,ft
+        description: sd,smp,sma,ft (bisa isi multiple) (opsional)
+      - name: id_agenda
+        value: "73"
+        description: id_agenda (opsional, wajib bila jenjang kosong)
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

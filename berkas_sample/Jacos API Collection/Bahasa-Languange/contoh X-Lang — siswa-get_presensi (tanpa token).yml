@@ -1,0 +1,36 @@
+info:
+  name: contoh X-Lang — siswa/get_presensi (tanpa token)
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{base_url}}/apiapp/siswa/get_presensi"
+  headers:
+    - name: X-Api-Key
+      value: "{{api_key}}"
+    - name: X-Lang
+      value: en-GB
+  body:
+    type: form-urlencoded
+    data:
+      - name: jenjang
+        value: sd
+      - name: id_siswa_aktif
+        value: "1540"
+      - name: start_date
+        value: 2024-03-11
+      - name: end_date
+        value: 2026-07-21
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Uji X-Lang di endpoint folder role tanpa identitas (path label presensi dilayani kamus).
+  Jika token valid dikirim, token MENANG dan X-Lang diabaikan.

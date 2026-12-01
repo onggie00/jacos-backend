@@ -37,7 +37,7 @@ class List_tagihan extends REST_Controller {
           $where .= " and m.id_tahun_ajaran = ".$tahun_ajaran;
         }
 
-        $data = $this->mymodel->withquery("select t.id as id_tagihan, t.tanggal_bayar, t.va_number, t.file_kwitansi, t.nominal_bayar, t.status_transaksi, m.nama_transaksi, m.id_tahun_ajaran, ta.label as tahun_ajaran, k.nama_kategori, t.updated_at, t.expired_at from transaksi_lain_".$jenjang." t 
+        $data = $this->mymodel->withquery("select t.id as id_tagihan, t.tanggal_bayar, t.va_number, t.nama_bank, t.file_kwitansi, t.nominal_bayar, t.status_transaksi, m.nama_transaksi, m.id_tahun_ajaran, ta.label as tahun_ajaran, k.nama_kategori, t.updated_at, t.expired_at from transaksi_lain_".$jenjang." t 
         join transaksi_lain_".$jenjang."_manajemen m on t.id_transaksi_lain = m.id 
         join transaksi_lain_kategori k on m.id_kategori = k.id_kategori 
         join tahun_ajaran ta on m.id_tahun_ajaran = ta.id_tahun_ajaran 

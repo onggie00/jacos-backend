@@ -1,0 +1,25 @@
+info:
+  name: contoh X-Lang — root/visi_misi (tanpa token)
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{base_url}}/apiapp/visi_misi"
+  headers:
+    - name: X-Api-Key
+      value: "{{api_key}}"
+    - name: X-Lang
+      value: en-GB
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Endpoint publik tanpa identitas — X-Lang dipakai sebagai bahasa cadangan untuk path bersama.
+  Semua host/aktif endpoint menyesuaikan fase go-live server.

@@ -1,0 +1,30 @@
+info:
+  name: Cek Waktu Terlambat
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/siswa/cek_waktu_terlambat"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: jenjang
+        type: text
+        value: smp
+      - name: waktu_absen
+        type: text
+        value: 07:00
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

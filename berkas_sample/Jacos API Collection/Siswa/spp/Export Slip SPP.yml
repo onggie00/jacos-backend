@@ -1,0 +1,47 @@
+info:
+  name: Export Slip SPP
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/siswa/export_pdf_slip_pembayaran_spp?id_siswa=1469&tipe_siswa=sma&va_number=9880019970248734&total_biaya=2100000&detail_bulan=Januari&mohon_dibaca&id_tahun_ajaran=6&tagihan_code=SP190125-SMA-9880019970248734"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+      disabled: true
+  params:
+    - name: id_siswa
+      value: "1469"
+      type: query
+    - name: tipe_siswa
+      value: sma
+      type: query
+    - name: va_number
+      value: "9880019970248734"
+      type: query
+    - name: total_biaya
+      value: "2100000"
+      type: query
+    - name: detail_bulan
+      value: Januari
+      type: query
+    - name: mohon_dibaca
+      value: ""
+      type: query
+    - name: id_tahun_ajaran
+      value: "6"
+      type: query
+    - name: tagihan_code
+      value: SP190125-SMA-9880019970248734
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

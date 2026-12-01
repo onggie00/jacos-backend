@@ -1,0 +1,26 @@
+info:
+  name: update_bahasa — pimpinan
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{base_url}}/apiapp/pimpinan/setting_bahasa/update_bahasa"
+  headers:
+    - name: X-Api-Key
+      value: "{{api_key}}"
+    - name: X-Token
+      value: "{{token}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: kode_bahasa
+        value: "{{kode_bahasa}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,55 @@
+info:
+  name: Export Slip PDF SPP
+  type: http
+  seq: 13
+
+http:
+  method: GET
+  url: "{{base_url_production}}/apiapp/siswa/export_pdf_slip_pembayaran_spp?id_siswa=1832&tipe_siswa=sd&jenjang=SD&va_number=1380380249829&nama_lengkap=SALMA ADZKIYA KIREINA AMIN&total_biaya=950000&total_biaya_terbilang=Sembilan ratus lima puluh ribu Rupiah&no_transaksi=SP510525-SMA-9880019970236027&detail_bulan=April&id_tahun_ajaran=6"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+      disabled: true
+  params:
+    - name: id_siswa
+      value: "1832"
+      type: query
+      description: id_siswa_sd (bukan yg aktif)
+    - name: tipe_siswa
+      value: sd
+      type: query
+    - name: jenjang
+      value: SD
+      type: query
+    - name: va_number
+      value: "1380380249829"
+      type: query
+    - name: nama_lengkap
+      value: SALMA ADZKIYA KIREINA AMIN
+      type: query
+    - name: total_biaya
+      value: "950000"
+      type: query
+    - name: total_biaya_terbilang
+      value: Sembilan ratus lima puluh ribu Rupiah
+      type: query
+    - name: no_transaksi
+      value: SP510525-SMA-9880019970236027
+      type: query
+      description: kode_tagihan
+    - name: detail_bulan
+      value: April
+      type: query
+    - name: id_tahun_ajaran
+      value: "6"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

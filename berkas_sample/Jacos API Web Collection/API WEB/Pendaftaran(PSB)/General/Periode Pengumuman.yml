@@ -1,0 +1,30 @@
+info:
+  name: Periode Pengumuman
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiweb/psb/periode_pengumuman"
+  headers:
+    - name: x-api-key
+      value: "{{api_key}}"
+  params:
+    - name: id_siswa_aktif
+      value: ""
+      type: query
+      description: opsional
+      disabled: true
+    - name: tipe_daftar
+      value: sma_psb
+      type: query
+      description: mandatory (sd,smp_psb,sma_psb,france_track,sd_mutasi,smp_ppsbb,sma_ppsbb)
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

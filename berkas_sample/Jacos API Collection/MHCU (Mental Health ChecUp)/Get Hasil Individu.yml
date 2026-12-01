@@ -1,0 +1,29 @@
+info:
+  name: Get Hasil Individu
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{base_url_prod}}/apiapp/mhcu/hasil?id_sesi=212"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: X-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: X-token
+      value: c61e050aa6e3d84f041e6d8c8640f35d
+  params:
+    - name: id_sesi
+      value: "212"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Ambil mhcu_hasil_individu + breakdown mhcu_instrument_score untuk sesi milik user sendiri.

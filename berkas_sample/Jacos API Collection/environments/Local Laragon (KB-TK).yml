@@ -1,0 +1,29 @@
+name: Local Laragon (KB-TK)
+variables:
+  - name: base_url
+    value: http://jacos.test:8080
+    description: Vhost Laragon (Apache port 8080)
+  - name: base_url_dev
+    value: http://jacos.test:8080
+    description: Sama dgn base_url (dipakai beberapa request lama)
+  - name: api_key
+    value: ""
+    description: "WAJIB DIISI: nilai x-api-key untuk endpoint /apiapp/*. Lihat konvensi collection lama (environments/Labschool Cibubur.yml) — JANGAN commit nilai asli."
+  - name: api_token
+    value: ""
+    description: "WAJIB DIISI: x-token login role terkait (dari response Login V2). Token expired = response Indonesia/401 tergantung endpoint."
+  - name: admin_cookie
+    value: ""
+    description: "WAJIB DIISI: cookie session admin utk endpoint /administrator/*. Login dulu di browser (http://jacos.test:8080/administrator/login), DevTools > Application > Cookies, salin 'nama_cookie=nilai' (biasanya ci_session). Format value: ci_session=xxxxx"
+  - name: bni_client_id
+    value: ""
+    description: Client ID BNI utama utk webhook PSB — dari tabel pengaturan_akun name_setting=bni_client_id (local dev; JANGAN pakai kredensial production untuk test)
+  - name: bni_client_id_spp
+    value: ""
+    description: Client ID BNI SPP utk webhook SPP — pengaturan_akun name_setting=bni_client_id_spp
+  - name: admin_email
+    value: onggie@jacos.id
+    description: Email admin utk endpoint /login_with_password (placeholder — jangan commit nilai asli)
+  - name: admin_password
+    value: admin1234
+    description: Password admin utk endpoint /login_with_password (placeholder — jangan commit nilai asli)

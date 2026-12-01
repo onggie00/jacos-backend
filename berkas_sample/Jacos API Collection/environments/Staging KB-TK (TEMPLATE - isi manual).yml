@@ -1,0 +1,26 @@
+name: Staging KB-TK (TEMPLATE - isi manual)
+variables:
+  - name: base_url
+    value: ""
+    description: "ISI MANUAL: base URL staging, mis. https://staging.example.com"
+  - name: base_url_dev
+    value: ""
+    description: "ISI MANUAL (biasanya sama dgn base_url)"
+  - name: api_key
+    value: ""
+    description: "ISI MANUAL: x-api-key staging"
+  - name: admin_cookie
+    value: ""
+    description: "ISI MANUAL: cookie session admin staging (login browser -> copy). Nilai berubah tiap login/expire — refresh sebelum test"
+  - name: bni_client_id
+    value: ""
+    description: "ISI MANUAL: bni_client_id STAGING dari pengaturan_akun. JANGAN pakai kredensial production"
+  - name: bni_client_id_spp
+    value: ""
+    description: "ISI MANUAL: bni_client_id_spp STAGING"
+  - name: admin_email
+    value: ""
+    description: "Email admin utk endpoint /login_with_password (placeholder — jangan commit nilai asli)"
+  - name: admin_password
+    value: ""
+    description: "Password admin utk endpoint /login_with_password (placeholder — jangan commit nilai asli)"

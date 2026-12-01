@@ -1,0 +1,89 @@
+info:
+  name: Presensi Tadarus (penilaian tadarus)
+  type: http
+  seq: 22
+
+http:
+  method: POST
+  url: "{{base_url_docker_dev}}/apiapp/pimpinan/presensi_tadarus"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: 4a7d30c7c00aeddcc27ec520aae6b03b
+  body:
+    type: multipart-form
+    data:
+      - name: tanggal
+        type: text
+        value: 2026-07-20
+      - name: jenjang
+        type: text
+        value: smp
+        description: sd,smp,sma,ft
+      - name: kelas
+        type: text
+        value: 7 G
+        description: id_kelas
+      - name: siswa[0][id_siswa_aktif]
+        type: text
+        value: "2347"
+      - name: siswa[0][status_hadir]
+        type: text
+        value: Hadir
+      - name: siswa[0][kehadiran]
+        type: text
+        value: "4"
+      - name: siswa[0][kelengkapan]
+        type: text
+        value: "3"
+      - name: siswa[0][adab]
+        type: text
+        value: "4"
+      - name: siswa[0][keaktifan]
+        type: text
+        value: "3"
+      - name: siswa[1][id_siswa_aktif]
+        type: text
+        value: "2344"
+      - name: siswa[1][status_hadir]
+        type: text
+        value: Hadir
+      - name: siswa[1][kehadiran]
+        type: text
+        value: "3"
+      - name: siswa[1][kelengkapan]
+        type: text
+        value: "4"
+      - name: siswa[1][adab]
+        type: text
+        value: "3"
+      - name: siswa[1][keaktifan]
+        type: text
+        value: "4"
+      - name: siswa[2][id_siswa_aktif]
+        type: text
+        value: "2343"
+      - name: siswa[2][status_hadir]
+        type: text
+        value: Sakit
+      - name: siswa[3][id_siswa_aktif]
+        type: text
+        value: "2333"
+      - name: siswa[3][status_hadir]
+        type: text
+        value: Izin
+      - name: siswa[4][id_siswa_aktif]
+        type: text
+        value: "2325"
+      - name: siswa[4][status_hadir]
+        type: text
+        value: Alfa
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

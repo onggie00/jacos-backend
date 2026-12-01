@@ -168,28 +168,46 @@ class Create_tagihan_noslip_admin extends REST_Controller
       }
     }
 
-    //cek va sudah tersedia / belum
-    $get_last_va = $this->mymodel->withquery("select va_number from transaksi_spp where user_name = '".$name."' and status_transaksi = '2' and no_transaksi like '%".strtoupper($jenjang)."%'" , "row");
-    if (!empty($get_last_va) && $va_number == "") {
-      $va_number = $get_last_va->va_number;
+    //pilihan bank (whitelist bank aktif dari tabel bank, config VA terisi);
+    //kosong/tidak valid -> ikut nama_bank baris transaksi; baris kosong -> BNI
+    $get_transaksi_0 = $this->mymodel->withquery("select * from transaksi_spp where id_transaksi = ". (int)$id_trans[0] , "row");
+    $bank_post = strtoupper(trim($this->post('bank')));
+    $bank_aktif = array();
+    foreach (bank_get_aktif() as $row_bank) {
+      $bank_aktif[] = strtoupper($row_bank->nama_bank);
     }
+    $bank_pilihan = in_array($bank_post, $bank_aktif) ? $bank_post : strtoupper(trim($get_transaksi_0->nama_bank));
+    $bank_pilihan = in_array($bank_pilihan, $bank_aktif) ? $bank_pilihan : 'BNI';
 
-    if ($va_number == "") {
-      $thn_ajar = substr($thn_ajar, 0,2);
-      $va_number = $prefix.$client_id.$code.$thn_ajar.rand(1000,9999);
-      $tagihan_code="SP".date("imy")."-".strtoupper($jenjang)."-".$va_number;
-      $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $tagihan_code,$jenjang, array("nama" => str_replace("'", "", $get_siswa->nama_lengkap), "email" => $get_siswa->email, "va_number" => $va_number));
+    if ($bank_pilihan != 'BNI') {
+      //bank lain (mis. BSI - integrasi VA belum tersedia, dok menunggu):
+      //cukup tagihan saja, transfer manual (pola fallback pendaftaran)
+      $payment_response = array('virtual_account' => null, 'status' => 'manual', 'message' => 'Pembayaran transfer manual ' . $bank_pilihan . ' (VA belum tersedia)');
     }
-    else{
-      $tagihan_code="SP".date("imy")."-".strtoupper($jenjang)."-".$va_number;
-      $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $tagihan_code,$jenjang, array("nama" => str_replace("'", "", $get_siswa->nama_lengkap), "email" => $get_siswa->email, "va_number" => $va_number));
+    else {
+      //cek va sudah tersedia / belum
+      $get_last_va = $this->mymodel->withquery("select va_number from transaksi_spp where user_name = '".$name."' and status_transaksi = '2' and no_transaksi like '%".strtoupper($jenjang)."%'" , "row");
+      if (!empty($get_last_va) && $va_number == "") {
+        $va_number = $get_last_va->va_number;
+      }
+
+      if ($va_number == "") {
+        $thn_ajar = substr($thn_ajar, 0,2);
+        $va_number = $prefix.$client_id.$code.$thn_ajar.rand(1000,9999);
+        $tagihan_code="SP".date("imy")."-".strtoupper($jenjang)."-".$va_number;
+        $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $tagihan_code,$jenjang, array("nama" => str_replace("'", "", $get_siswa->nama_lengkap), "email" => $get_siswa->email, "va_number" => $va_number));
+      }
+      else{
+        $tagihan_code="SP".date("imy")."-".strtoupper($jenjang)."-".$va_number;
+        $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $tagihan_code,$jenjang, array("nama" => str_replace("'", "", $get_siswa->nama_lengkap), "email" => $get_siswa->email, "va_number" => $va_number));
+      }
     }
     //print_r($payment_response);
     //echo "<br/>";
     //print_r($total_biaya."<br/>".$tagihan_code."<br/>".$jenjang."<br/>nama". $get_siswa->nama_lengkap."<br/>". "email"." ". $get_siswa->email."<br/>". "va_number"." ". $va_number);
     // $data['payment_respon']=$payment_response;
    
-    if(!$payment_response['virtual_account']){
+    if ($bank_pilihan == 'BNI' && !$payment_response['virtual_account']){
       $msg = array('status' => 0, 'message'=>'Terjadi Kesalahan Ketika Pembuatan VA' ,'data'=>'', 'errResponse' => $payment_response);
       $status="200";
       $this->mymodel->insertid("error_log_bni",array("status"=>$payment_response['status'],"message"=>$payment_response['message'],"va_number"=>$va_number, "keterangan" => json_encode(array("nama" => $get_siswa->nama_lengkap, "email" => $get_siswa->email, "va_number" => $va_number, "jenjang" => $jenjang, "total_biaya" => $total_biaya, "tagihan_code" => $tagihan_code, "id_siswa" => $get_siswa->id_siswa, "id_tahun_ajaran" => $get_siswa->id_tahun_ajaran))));
@@ -216,16 +234,12 @@ class Create_tagihan_noslip_admin extends REST_Controller
 
     foreach ($id_trans as $item) {
       $get_transaksi = $this->mymodel->withquery("select * from transaksi_spp where id_transaksi = ". $item , "row");
-      $logo = "";
-      if ($get_transaksi->nama_bank == "BNI") {
-        $logo = base_url().'/uploads/logo_bni.png';
-      }
-      else if($get_transaksi->nama_bank == "BRI"){
-        $logo = base_url().'/uploads/logo_bri.png';
-      }
+      //logo bank dinamis dari tabel bank (img_bank), fallback map lama via helper
+      $logo = bank_logo_url($bank_pilihan);
 
         $data = array(
             "status_transaksi" => '1',
+            "nama_bank" => $bank_pilihan,
             "va_number" => $va_number,
             "kode_tagihan" => $tagihan_code,
             "expired_datetime" => date("Y-m-d H:i:s", strtotime("+24 hours")),

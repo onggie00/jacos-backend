@@ -1,0 +1,26 @@
+info:
+  name: get token
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: https://lms.labschoolcibubur.sch.id/login/token.php?username=soldig&password=password123&service=mod_soldig
+  params:
+    - name: username
+      value: soldig
+      type: query
+    - name: password
+      value: password123
+      type: query
+    - name: service
+      value: mod_soldig
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

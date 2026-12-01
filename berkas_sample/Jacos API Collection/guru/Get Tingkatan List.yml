@@ -1,0 +1,25 @@
+info:
+  name: Get Tingkatan List
+  type: http
+  seq: 25
+
+http:
+  method: GET
+  url: "{{base_url_api}}/apiapp/guru/get_tingkatan?jenjang=ft"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: 72dda45f4c1d4402f796158a6ae9b976
+  params:
+    - name: jenjang
+      value: ft
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

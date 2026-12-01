@@ -1,0 +1,26 @@
+info:
+  name: Get Riwayat Tadarus Detail
+  type: http
+  seq: 21
+
+http:
+  method: GET
+  url: "{{base_url_docker_dev}}/apiapp/pimpinan/presensi_tadarus_detail?id_presensi_tadarus=3"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: 4a7d30c7c00aeddcc27ec520aae6b03b
+  params:
+    - name: id_presensi_tadarus
+      value: "3"
+      type: query
+      description: mandatory
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

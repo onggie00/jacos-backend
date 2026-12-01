@@ -1730,3 +1730,84 @@ if (!function_exists('spp_diskon_reset')) {
 		return 1;
 	}
 }
+
+/* =============================== BANK (VA) =============================== */
+
+/**
+ * Daftar bank aktif utk pilihan pembayaran (tabel bank, is_show = 1, urut urutan).
+ * Bank dgn konfigurasi VA kosong di pengaturan_akun DISEMBUNYIKAN (keputusan user).
+ * Return: array object baris bank.
+ */
+if (!function_exists('bank_get_aktif')) {
+	function bank_get_aktif()
+	{
+		$ci =& get_instance();
+		$bank_all = $ci->db->query("select * from bank where is_show = 1 order by urutan asc, id_bank asc")->result();
+		if (empty($bank_all)) {
+			return array();
+		}
+
+		//setting pengaturan_akun yang WAJIB terisi agar bank boleh dipilih.
+		//bank tanpa mapping di sini = belum ada integrasi -> disembunyikan.
+		//ponytail: map hard-coded; per bank baru cukup tambah 1 baris di sini.
+		$required = array(
+			'BNI' => array('bni_client_id', 'bni_secret_key', 'bni_prefix'),
+			'BRI' => array('bri_client_id', 'bri_client_secret', 'bri_institution_code'),
+			'BSI' => array('bsi_client_id', 'bsi_secret_key', 'bsi_api_prod_url', 'bsi_prefix'),
+		);
+
+		$settings = array();
+		foreach ($ci->db->query("select name_setting, value from pengaturan_akun")->result() as $row) {
+			$settings[$row->name_setting] = trim((string) $row->value);
+		}
+
+		$aktif = array();
+		foreach ($bank_all as $bank) {
+			$nama = strtoupper($bank->nama_bank);
+			if (!isset($required[$nama])) {
+				continue;
+			}
+			$ok = true;
+			foreach ($required[$nama] as $key) {
+				if (!isset($settings[$key]) || $settings[$key] === '') {
+					$ok = false;
+					break;
+				}
+			}
+			if ($ok) {
+				$aktif[] = $bank;
+			}
+		}
+		return $aktif;
+	}
+}
+
+/**
+ * Ambil satu baris bank by nama (huruf besar-kebebasan).
+ * Return object atau NULL.
+ */
+if (!function_exists('bank_get_by_nama')) {
+	function bank_get_by_nama($nama_bank)
+	{
+		$ci =& get_instance();
+		return $ci->db->query("select * from bank where nama_bank = '" . $ci->db->escape_str(trim($nama_bank)) . "'")->row();
+	}
+}
+
+/**
+ * URL logo bank utk tampilan app/web: dari tabel bank (img_bank),
+ * fallback hard-code lama (logo_bni.png / logo_bri.png).
+ */
+if (!function_exists('bank_logo_url')) {
+	function bank_logo_url($nama_bank)
+	{
+		$bank = bank_get_by_nama($nama_bank);
+		$img = (!empty($bank->img_bank)) ? $bank->img_bank : '';
+		if ($img === '') {
+			$map = array('BNI' => 'logo_bni.png', 'BRI' => 'logo_bri.png', 'BSI' => 'BSI.png');
+			$nama = strtoupper(trim($nama_bank));
+			$img = isset($map[$nama]) ? $map[$nama] : '';
+		}
+		return ($img !== '') ? base_url('uploads/' . $img) : '';
+	}
+}

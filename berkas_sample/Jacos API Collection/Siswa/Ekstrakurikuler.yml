@@ -1,0 +1,31 @@
+info:
+  name: Ekstrakurikuler
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{base_url_prod}}/apiapp/ekstrakurikuler"
+  headers:
+    - name: x-api-key
+      value: 708B6E99028D8E71E7A7B0BDCAA88E70
+    - name: x-token
+      value: "{{api_token}}"
+  body:
+    type: multipart-form
+    data:
+      - name: id
+        type: text
+        value: ""
+        description: isi id jika ingin mengambil detail
+      - name: jenjang
+        type: text
+        value: sd
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
