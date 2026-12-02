@@ -89,7 +89,6 @@
 
                         <div class="form-group ">
                             <label for="email_ms_office" class="col-sm-2 control-label">Email Ms. Office
-                                <i class="required">*</i>
                             </label>
                             <div class="col-sm-8">
                                 <input type="email" class="form-control" name="email_ms_office" id="email_ms_office" placeholder="Email Ms. Office" value="<?= set_value('email_ms_office', $siswa_kb->email_ms_office); ?>">
@@ -106,6 +105,16 @@
                                 <input type="text" class="form-control" name="nisn" id="nisn" placeholder="NISN" value="<?= set_value('nisn', $siswa_kb->nisn); ?>">
                                 <small class="info help-block">
                                     <b>Input Nisn</b> Max Length : 30.</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group ">
+                            <label for="npsn" class="col-sm-2 control-label">NPSN
+                            </label>
+                            <div class="col-sm-8">
+                                <input type="text" class="form-control" name="npsn" id="npsn" placeholder="NPSN" value="<?= set_value('npsn', $siswa_kb->npsn); ?>">
+                                <small class="info help-block">
+                                    <b>Input Npsn</b> Max Length : 10.</small>
                             </div>
                         </div>
 
@@ -168,7 +177,6 @@
 
                         <div class="form-group ">
                             <label for="email_ms_office_ortu" class="col-sm-2 control-label">Email Ms. Office Ortu
-                                <i class="required">*</i>
                             </label>
                             <div class="col-sm-8">
                                 <input type="email" class="form-control" name="email_ms_office_ortu" id="email_ms_office_ortu" placeholder="Email Ms. Office Ortu" value="<?= set_value('email_ms_office_ortu', $siswa_kb->email_ms_office_ortu); ?>">
@@ -400,12 +408,20 @@
 
                         <div class="form-group ">
                             <label for="alasan_tertarik" class="col-sm-2 control-label">Alasan Tertarik
-                                <i class="required">*</i>
                             </label>
                             <div class="col-sm-8">
-                                <input type="text" class="form-control" name="alasan_tertarik" id="alasan_tertarik" placeholder="Alasan Tertarik" value="<?= set_value('alasan_tertarik', $siswa_kb->alasan_tertarik); ?>">
+                                <select class="form-control chosen chosen-select-deselect" name="alasan_tertarik" id="alasan_tertarik" data-placeholder="Select Alasan Tertarik">
+                                    <option value=""></option>
+                                    <?php $alasan_now = set_value('alasan_tertarik', $siswa_kb->alasan_tertarik); $alasan_ketemu = false;
+                                    foreach (db_get_all_data('alasan_tertarik') as $row) : if ($row->alasan == $alasan_now) $alasan_ketemu = true; ?>
+                                        <option <?= $row->alasan == $alasan_now ? 'selected' : ''; ?> value="<?= $row->alasan; ?>"><?= $row->alasan; ?></option>
+                                    <?php endforeach; ?>
+                                    <?php if ($alasan_now && !$alasan_ketemu) : ?>
+                                        <option selected value="<?= $alasan_now; ?>"><?= $alasan_now; ?></option>
+                                    <?php endif; ?>
+                                </select>
                                 <small class="info help-block">
-                                    <b>Input Alasan Tertarik</b> Max Length : 255.</small>
+                                    <b>Alasan Tertarik</b> Opsional.</small>
                             </div>
                         </div>
 
@@ -503,76 +519,6 @@
                             </label>
                             <div class="col-sm-8">
                                 <input type="text" class="form-control" name="no_transaksi" id="no_transaksi" placeholder="No Transaksi" value="<?= set_value('no_transaksi', $siswa_kb->no_transaksi); ?>">
-                                <small class="info help-block">
-                                </small>
-                            </div>
-                        </div>
-
-                        <div class="form-group ">
-                            <label for="provinsi_sekolah" class="col-sm-2 control-label">Provinsi Sekolah Asal
-                                <i class="required">*</i>
-                            </label>
-                            <div class="col-sm-8">
-                                <select class="form-control chosen chosen-select-deselect" name="provinsi_sekolah" id="provinsi_sekolah" data-placeholder="Select Provinsi Sekolah Asal">
-                                    <option value=""></option>
-                                    <?php foreach (db_get_all_data('provinces') as $row) : ?>
-                                        <option <?= $row->id ==  $siswa_kb->provinsi_sekolah ? 'selected' : ''; ?> value="<?= $row->id ?>"><?= $row->name; ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <small class="info help-block">
-                                </small>
-                            </div>
-                        </div>
-
-
-
-                        <div class="form-group ">
-                            <label for="kota_sekolah" class="col-sm-2 control-label">Kota Sekolah Asal
-                                <i class="required">*</i>
-                            </label>
-                            <div class="col-sm-8">
-                                <select class="form-control chosen chosen-select-deselect" name="kota_sekolah" id="kota_sekolah" data-placeholder="Select Kota Sekolah Asal">
-                                    <option value=""></option>
-                                    <?php foreach (db_get_all_data('regencies') as $row) : ?>
-                                        <option <?= $row->id ==  $siswa_kb->kota_sekolah ? 'selected' : ''; ?> value="<?= $row->id ?>"><?= $row->name; ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <small class="info help-block">
-                                </small>
-                            </div>
-                        </div>
-
-
-
-                        <div class="form-group ">
-                            <label for="kecamatan_sekolah" class="col-sm-2 control-label">Kecamatan Sekolah Asal
-                                <i class="required">*</i>
-                            </label>
-                            <div class="col-sm-8">
-                                <select class="form-control chosen chosen-select-deselect" name="kecamatan_sekolah" id="kecamatan_sekolah" data-placeholder="Select Kecamatan Sekolah Asal">
-                                    <option value=""></option>
-                                    <?php foreach (db_get_all_data('districts') as $row) : ?>
-                                        <option <?= $row->id ==  $siswa_kb->kecamatan_sekolah ? 'selected' : ''; ?> value="<?= $row->id ?>"><?= $row->name; ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <small class="info help-block">
-                                </small>
-                            </div>
-                        </div>
-
-
-
-                        <div class="form-group ">
-                            <label for="kelurahan_sekolah" class="col-sm-2 control-label">Kelurahan Sekolah Asal
-                                <i class="required">*</i>
-                            </label>
-                            <div class="col-sm-8">
-                                <select class="form-control chosen chosen-select-deselect" name="kelurahan_sekolah" id="kelurahan_sekolah" data-placeholder="Select Kelurahan Sekolah Asal">
-                                    <option value=""></option>
-                                    <?php foreach (db_get_all_data('areas') as $row) : ?>
-                                        <option <?= $row->id ==  $siswa_kb->kelurahan_sekolah ? 'selected' : ''; ?> value="<?= $row->id ?>"><?= $row->name; ?></option>
-                                    <?php endforeach; ?>
-                                </select>
                                 <small class="info help-block">
                                 </small>
                             </div>
@@ -758,7 +704,7 @@
                 }
             },
             session: {
-                endpoint: BASE_URL + 'administrator/siswa_kb/get_foto_peserta_file/<?= $siswa_kb->id_siswa_kb; ?>',
+                endpoint: '<?= site_url('administrator/siswa_kb/get_foto_peserta_file/' . $siswa_kb->id_siswa_kb); ?>',
                 refreshOnRequest: true
             },
             multiple: false,
@@ -779,10 +725,7 @@
                         toastr['error'](xhr.error);
                     }
                 },
-                onSubmit: function(id, name) {
-                    var uuid = $('#siswa_kb_foto_peserta_uuid').val();
-                    $.get(BASE_URL + '/administrator/siswa_kb/delete_foto_peserta_file/' + uuid);
-                },
+                // ponytail: jangan hapus file lama saat submit — file lama dihapus server setelah update sukses
                 onDeleteComplete: function(id, xhr, isError) {
                     if (isError == false) {
                         $('#siswa_kb_foto_peserta_uuid').val('');
@@ -811,7 +754,7 @@
                 }
             },
             session: {
-                endpoint: BASE_URL + 'administrator/siswa_kb/get_akte_lahir_file/<?= $siswa_kb->id_siswa_kb; ?>',
+                endpoint: '<?= site_url('administrator/siswa_kb/get_akte_lahir_file/' . $siswa_kb->id_siswa_kb); ?>',
                 refreshOnRequest: true
             },
             multiple: false,
@@ -832,10 +775,7 @@
                         toastr['error'](xhr.error);
                     }
                 },
-                onSubmit: function(id, name) {
-                    var uuid = $('#siswa_kb_akte_lahir_uuid').val();
-                    $.get(BASE_URL + '/administrator/siswa_kb/delete_akte_lahir_file/' + uuid);
-                },
+                // ponytail: jangan hapus file lama saat submit — file lama dihapus server setelah update sukses
                 onDeleteComplete: function(id, xhr, isError) {
                     if (isError == false) {
                         $('#siswa_kb_akte_lahir_uuid').val('');
@@ -864,7 +804,7 @@
                 }
             },
             session: {
-                endpoint: BASE_URL + 'administrator/siswa_kb/get_kartu_keluarga_file/<?= $siswa_kb->id_siswa_kb; ?>',
+                endpoint: '<?= site_url('administrator/siswa_kb/get_kartu_keluarga_file/' . $siswa_kb->id_siswa_kb); ?>',
                 refreshOnRequest: true
             },
             multiple: false,
@@ -885,10 +825,7 @@
                         toastr['error'](xhr.error);
                     }
                 },
-                onSubmit: function(id, name) {
-                    var uuid = $('#siswa_kb_kartu_keluarga_uuid').val();
-                    $.get(BASE_URL + '/administrator/siswa_kb/delete_kartu_keluarga_file/' + uuid);
-                },
+                // ponytail: jangan hapus file lama saat submit — file lama dihapus server setelah update sukses
                 onDeleteComplete: function(id, xhr, isError) {
                     if (isError == false) {
                         $('#siswa_kb_kartu_keluarga_uuid').val('');

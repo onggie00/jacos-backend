@@ -113,6 +113,16 @@
                         </div>
 
                         <div class="form-group ">
+                            <label for="npsn" class="col-sm-2 control-label">NPSN
+                            </label>
+                            <div class="col-sm-8">
+                                <input type="text" class="form-control" name="npsn" id="npsn" placeholder="NPSN" value="<?= set_value('npsn'); ?>">
+                                <small class="info help-block">
+                                    <b>Input Npsn</b> Max Length : 10.</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group ">
                             <label for="tempat_lahir" class="col-sm-2 control-label">Tempat Lahir
                                 <i class="required">*</i>
                             </label>
@@ -381,12 +391,16 @@
 
                         <div class="form-group ">
                             <label for="alasan_tertarik" class="col-sm-2 control-label">Alasan Tertarik
-                                <i class="required">*</i>
                             </label>
                             <div class="col-sm-8">
-                                <input type="text" class="form-control" name="alasan_tertarik" id="alasan_tertarik" placeholder="Alasan Tertarik" value="<?= set_value('alasan_tertarik'); ?>">
+                                <select class="form-control chosen chosen-select-deselect" name="alasan_tertarik" id="alasan_tertarik" data-placeholder="Select Alasan Tertarik">
+                                    <option value=""></option>
+                                    <?php foreach (db_get_all_data('alasan_tertarik') as $row) : ?>
+                                        <option value="<?= $row->alasan; ?>"><?= $row->alasan; ?></option>
+                                    <?php endforeach; ?>
+                                </select>
                                 <small class="info help-block">
-                                    <b>Input Alasan Tertarik</b> Max Length : 255.</small>
+                                    <b>Alasan Tertarik</b> Opsional.</small>
                             </div>
                         </div>
 
@@ -821,10 +835,7 @@
                         toastr['error'](xhr.error);
                     }
                 },
-                onSubmit: function(id, name) {
-                    var uuid = $('#siswa_tk_foto_peserta_uuid').val();
-                    $.get(BASE_URL + '/administrator/siswa_tk/delete_foto_peserta_file/' + uuid);
-                },
+                // ponytail: jangan hapus file lama saat submit — file lama dihapus server setelah update sukses
                 onDeleteComplete: function(id, xhr, isError) {
                     if (isError == false) {
                         $('#siswa_tk_foto_peserta_uuid').val('');
@@ -870,10 +881,7 @@
                         toastr['error'](xhr.error);
                     }
                 },
-                onSubmit: function(id, name) {
-                    var uuid = $('#siswa_tk_akte_lahir_uuid').val();
-                    $.get(BASE_URL + '/administrator/siswa_tk/delete_akte_lahir_file/' + uuid);
-                },
+                // ponytail: jangan hapus file lama saat submit — file lama dihapus server setelah update sukses
                 onDeleteComplete: function(id, xhr, isError) {
                     if (isError == false) {
                         $('#siswa_tk_akte_lahir_uuid').val('');
@@ -919,10 +927,7 @@
                         toastr['error'](xhr.error);
                     }
                 },
-                onSubmit: function(id, name) {
-                    var uuid = $('#siswa_tk_kartu_keluarga_uuid').val();
-                    $.get(BASE_URL + '/administrator/siswa_tk/delete_kartu_keluarga_file/' + uuid);
-                },
+                // ponytail: jangan hapus file lama saat submit — file lama dihapus server setelah update sukses
                 onDeleteComplete: function(id, xhr, isError) {
                     if (isError == false) {
                         $('#siswa_tk_kartu_keluarga_uuid').val('');

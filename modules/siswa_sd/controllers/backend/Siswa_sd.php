@@ -119,7 +119,7 @@ class Siswa_sd extends Admin
 		//$this->form_validation->set_rules('siswa_sd_akte_lahir_name', 'Akte Lahir', 'trim|required');
 		//$this->form_validation->set_rules('siswa_sd_kartu_keluarga_name', 'Kartu Keluraga', 'trim|required');
 		$this->form_validation->set_rules('sumber_informasi', 'Sumber Informasi', 'trim|required|max_length[255]');
-		$this->form_validation->set_rules('alasan_tertarik', 'Alasan Tertarik', 'trim|required|max_length[255]');
+		$this->form_validation->set_rules('alasan_tertarik', 'Alasan Tertarik', 'trim|max_length[255]');
 		$this->form_validation->set_rules('is_mutasi', 'Mutasi?', 'trim|required');
 		$this->form_validation->set_rules('kelas_mutasi', 'Kelas Mutasi', 'trim|max_length[11]');
 		$this->form_validation->set_rules('status_lulus', 'Status Lulus', 'trim|required');
@@ -142,6 +142,7 @@ class Siswa_sd extends Admin
 				'email' => $this->input->post('email'),
 				'email_ms_office' => $this->input->post('email_ms_office'),
 				'nisn' => $this->input->post('nisn'),
+				'npsn' => $this->input->post('npsn'),
 				'tempat_lahir' => $this->input->post('tempat_lahir'),
 				'tgl_lahir' => $this->input->post('tgl_lahir'),
 				'jenis_kelamin' => $this->input->post('jenis_kelamin'),
@@ -309,6 +310,8 @@ class Siswa_sd extends Admin
 	public function edit($id)
 	{
 		$this->is_allowed('siswa_sd_update');
+		// ponytail: join duplikat kolom id_siswa_sd menimpa id asli dgn NULL — pilih eksplisit
+		$this->db->select('siswa_sd.*');
 		$this->db->join('status_daftar_ulang_sd daftar_ulang', 'daftar_ulang.id_siswa_sd = siswa_sd.id_siswa_sd', 'LEFT');
 		$this->data['siswa_sd'] = $this->model_siswa_sd->find($id);
 
@@ -386,6 +389,7 @@ class Siswa_sd extends Admin
 				'email' => $this->input->post('email'),
 				'email_ms_office' => $this->input->post('email_ms_office'),
 				'nisn' => $this->input->post('nisn'),
+				'npsn' => $this->input->post('npsn'),
 				'tempat_lahir' => $this->input->post('tempat_lahir'),
 				'tgl_lahir' => $this->input->post('tgl_lahir'),
 				'jenis_kelamin' => $this->input->post('jenis_kelamin'),
@@ -522,6 +526,19 @@ class Siswa_sd extends Admin
 
 			$save_data['is_login_app_ortu'] = $this->input->post('is_login_app_ortu') ? 1 : 0;
 			$save_siswa_sd = $this->model_siswa_sd->change($id, $save_data);
+			// ponytail: file lama dihapus hanya setelah update sukses, bukan saat user memilih file baru
+			if ($save_siswa_sd) {
+				$replaced = array(
+					'foto_peserta'   => !empty($siswa_sd_foto_peserta_uuid),
+					'akte_lahir'     => !empty($siswa_sd_akte_lahir_uuid),
+					'kartu_keluarga' => !empty($siswa_sd_kartu_keluarga_uuid)
+				);
+				foreach ($replaced as $field => $is_replaced) {
+					if ($is_replaced && !empty($old_data->$field) && $old_data->$field != $save_data[$field]) {
+						@unlink(FCPATH . 'uploads/siswa_sd/' . $old_data->$field);
+					}
+				}
+			}
 			$new_data = $this->mymodel->withquery('select * from siswa_sd where id_siswa_sd=' . $id, 'row');
 			if ($save_siswa_sd) {
 				$get_transaksi = $this->mymodel->getbywhere("transaksi", "no_transaksi", $new_data->no_transaksi, "row");
@@ -1201,15 +1218,18 @@ class Siswa_sd extends Admin
 	 */
 	public function get_foto_peserta_file($id)
 	{
+		// ponytail: fineUploader session hanya paham array, error object membuat thumbnail tidak dirender
 		if (!$this->is_allowed('siswa_sd_update', false)) {
-			echo json_encode([
-				'success' => false,
-				'message' => 'Image not loaded, you do not have permission to access'
-			]);
+			echo '[]';
 			exit;
 		}
 
 		$siswa_sd = $this->model_siswa_sd->find($id);
+
+		if (!$siswa_sd || empty($siswa_sd->foto_peserta) || !is_file(FCPATH . 'uploads/siswa_sd/' . $siswa_sd->foto_peserta)) {
+			echo '[]';
+			exit;
+		}
 
 		echo $this->get_file([
 			'uuid'              => $id,
@@ -1275,15 +1295,18 @@ class Siswa_sd extends Admin
 	 */
 	public function get_akte_lahir_file($id)
 	{
+		// ponytail: fineUploader session hanya paham array, error object membuat thumbnail tidak dirender
 		if (!$this->is_allowed('siswa_sd_update', false)) {
-			echo json_encode([
-				'success' => false,
-				'message' => 'Image not loaded, you do not have permission to access'
-			]);
+			echo '[]';
 			exit;
 		}
 
 		$siswa_sd = $this->model_siswa_sd->find($id);
+
+		if (!$siswa_sd || empty($siswa_sd->akte_lahir) || !is_file(FCPATH . 'uploads/siswa_sd/' . $siswa_sd->akte_lahir)) {
+			echo '[]';
+			exit;
+		}
 
 		echo $this->get_file([
 			'uuid'              => $id,
@@ -1349,15 +1372,18 @@ class Siswa_sd extends Admin
 	 */
 	public function get_kartu_keluarga_file($id)
 	{
+		// ponytail: fineUploader session hanya paham array, error object membuat thumbnail tidak dirender
 		if (!$this->is_allowed('siswa_sd_update', false)) {
-			echo json_encode([
-				'success' => false,
-				'message' => 'Image not loaded, you do not have permission to access'
-			]);
+			echo '[]';
 			exit;
 		}
 
 		$siswa_sd = $this->model_siswa_sd->find($id);
+
+		if (!$siswa_sd || empty($siswa_sd->kartu_keluarga) || !is_file(FCPATH . 'uploads/siswa_sd/' . $siswa_sd->kartu_keluarga)) {
+			echo '[]';
+			exit;
+		}
 
 		echo $this->get_file([
 			'uuid'              => $id,
@@ -1796,13 +1822,13 @@ class Siswa_sd extends Admin
 			)
 		);
 		$mail->SMTPAuth = true;
-		$mail->Username = 'noreply@labschoolcibubur.sch.id';
+		$mail->Username = 'noreply@jacos.sch.id';
 		$mail->Password = ''; // [JACOS] TODO(manual): password SMTP Jacos — kredensial lama dihapus
 		$mail->SMTPSecure = 'tls';
 		$mail->Port = 587;
 
-		$mail->addReplyTo('noreply@labschoolcibubur.sch.id', 'Labschool Cibubur');
-		$mail->setFrom('noreply@labschoolcibubur.sch.id', 'Labschool Cibubur');
+		$mail->addReplyTo('noreply@jacos.sch.id', 'Labschool Cibubur');
+		$mail->setFrom('noreply@jacos.sch.id', 'Labschool Cibubur');
 
 		// Menambahkan penerima
 		$mail->addAddress($to);
