@@ -315,23 +315,28 @@ class Pendaftaran_tk extends REST_Controller {
                     $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $no_transaksi, array("nama" => $this->post('nama_lengkap'), "email" => $this->post('email'), "va_number" => $va_number));
                   }
                   if (empty($payment_response['virtual_account'])) {
-                    $this->db->trans_rollback();
+                    //VA gagal dibuat (kredensial salah/API BNI error) → jangan blokir submit:
+                    //fallback transfer manual (va_number null), siswa+transaksi tetap tersimpan,
+                    //tipe pembayaran dipilih belakangan di halaman cek data
                     $this->mymodel->insertid("error_log_bni", array("status" => isset($payment_response['status']) ? $payment_response['status'] : '', "message" => isset($payment_response['message']) ? $payment_response['message']." ".json_encode($payment_response) : '', "va_number" => $va_number));
-                    $msg = array('status' => 0, 'message' => 'Terjadi Kesalahan Ketika Pembuatan VA', 'data' => array(), 'transaksi' => array());
-                    $status = "200";
-                    $this->response($msg, $status);
+                    $data_transaksi['va_number'] = null;
+                    $id_transaksi = $this->mymodel->insertid("transaksi", $data_transaksi);
+                    $this->mymodel->update("siswa_tk", array("no_transaksi" => $no_transaksi, "va_number" => null), "id_siswa_tk", $id_siswa);
+                    $res_data = $data_transaksi;
                   }
-                  $data_transaksi['nama_bank'] = $bank_pilihan;
-                  $data_transaksi['va_number'] = $payment_response['virtual_account'];
-                  $id_transaksi = $this->mymodel->insertid("transaksi", $data_transaksi);
-                  if (empty($id_transaksi)) {
-                    $this->db->trans_rollback();
-                    $msg = array('status' => 0, 'message' => 'Terjadi Kesalahan Ketika Pembuatan Transaksi', 'data' => array(), 'transaksi' => array());
-                    $status = "200";
-                    $this->response($msg, $status);
+                  else {
+                    $data_transaksi['nama_bank'] = $bank_pilihan;
+                    $data_transaksi['va_number'] = $payment_response['virtual_account'];
+                    $id_transaksi = $this->mymodel->insertid("transaksi", $data_transaksi);
+                    if (empty($id_transaksi)) {
+                      $this->db->trans_rollback();
+                      $msg = array('status' => 0, 'message' => 'Terjadi Kesalahan Ketika Pembuatan Transaksi', 'data' => array(), 'transaksi' => array());
+                      $status = "200";
+                      $this->response($msg, $status);
+                    }
+                    $this->mymodel->update("siswa_tk", array("no_transaksi" => $no_transaksi, "va_number" => $payment_response['virtual_account']), "id_siswa_tk", $id_siswa);
+                    $res_data = $payment_response;
                   }
-                  $this->mymodel->update("siswa_tk", array("no_transaksi" => $no_transaksi, "va_number" => $payment_response['virtual_account']), "id_siswa_tk", $id_siswa);
-                  $res_data = $payment_response;
                 }
                 if ($this->db->trans_status() === FALSE) {
                   $this->db->trans_rollback();
