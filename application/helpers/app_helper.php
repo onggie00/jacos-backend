@@ -1750,10 +1750,20 @@ if (!function_exists('bank_get_aktif')) {
 		//setting pengaturan_akun yang WAJIB terisi agar bank boleh dipilih.
 		//bank tanpa mapping di sini = belum ada integrasi -> disembunyikan.
 		//ponytail: map hard-coded; per bank baru cukup tambah 1 baris di sini.
+		//ponytail: daftar kredensial WAJIB per bank, tiap kombinasi = key dgn salah satu penamaan
+		//berlaku (helper lama pakai sufiks _ft, modul sandbox pakai nama polos).
 		$required = array(
-			'BNI' => array('bni_client_id', 'bni_secret_key', 'bni_prefix'),
-			'BRI' => array('bri_client_id', 'bri_client_secret', 'bri_institution_code'),
-			'BSI' => array('bsi_client_id', 'bsi_secret_key', 'bsi_api_prod_url', 'bsi_prefix'),
+			'BNI' => array(
+				array('bni_client_id', 'bni_secret_key', 'bni_prefix'),
+				array('bni_client_id_ft', 'bni_secret_key_ft', 'bni_prefix'),
+				array('bni_client_id_spp', 'bni_secret_key_spp'),
+			),
+			'BRI' => array(
+				array('bri_client_id', 'bri_client_secret', 'bri_institution_code'),
+			),
+			'BSI' => array(
+				array('bsi_client_id', 'bsi_secret_key', 'bsi_api_prod_url', 'bsi_prefix'),
+			),
 		);
 
 		$settings = array();
@@ -1767,15 +1777,18 @@ if (!function_exists('bank_get_aktif')) {
 			if (!isset($required[$nama])) {
 				continue;
 			}
-			$ok = true;
-			foreach ($required[$nama] as $key) {
-				if (!isset($settings[$key]) || $settings[$key] === '') {
-					$ok = false;
+			foreach ($required[$nama] as $keys) {
+				$ok = true;
+				foreach ($keys as $key) {
+					if (!isset($settings[$key]) || $settings[$key] === '') {
+						$ok = false;
+						break;
+					}
+				}
+				if ($ok) {
+					$aktif[] = $bank;
 					break;
 				}
-			}
-			if ($ok) {
-				$aktif[] = $bank;
 			}
 		}
 		return $aktif;

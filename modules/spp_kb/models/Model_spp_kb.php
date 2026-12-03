@@ -58,6 +58,7 @@ class Model_spp_kb extends MY_Model {
     {
         $where = $this->_build_where($q, $field);
 
+        // ponytail: _build_where mereferensi tabel join (siswa_kb_aktif dll) — tanpa join ini error 1054
         $this->join_avaiable()->filter_avaiable();
         $this->db->where($where);
         $query = $this->db->get($this->table_name);
