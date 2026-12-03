@@ -51,6 +51,11 @@ class Login_v2 extends REST_Controller {
                   $status="200";
                 }
                 $data->id_siswa_aktif=$get_siswa_aktif->id_siswa_sd_aktif;
+                // ponytail: app membaca id_siswa sebagai id aktif
+                $data->id_siswa = $data->id_siswa_aktif;
+
+                // ponytail: app membaca id_siswa sebagai id aktif
+
                 $data->is_active=$get_siswa_aktif->is_active;
                 if (date("Y-m-d H:i:s", strtotime($data->token_expired)) < date("Y-m-d H:i:s")) {
                   $token_new = md5($data->email." ".date("YmdHis"));
@@ -70,6 +75,11 @@ class Login_v2 extends REST_Controller {
                 $status="200";
               }
               $data->id_siswa_aktif=$get_siswa_aktif->id_siswa_smp_aktif;
+                // ponytail: app membaca id_siswa sebagai id aktif
+                $data->id_siswa = $data->id_siswa_aktif;
+
+                // ponytail: app membaca id_siswa sebagai id aktif
+
               $data->is_active=$get_siswa_aktif->is_active;
                 if (date("Y-m-d H:i:s", strtotime($data->token_expired)) < date("Y-m-d H:i:s")) {
                   $token_new = md5($data->email." ".date("YmdHis"));
@@ -89,6 +99,11 @@ class Login_v2 extends REST_Controller {
               $status="200";
             }
             $data->id_siswa_aktif=$get_siswa_aktif->id_siswa_sma_aktif;
+                // ponytail: app membaca id_siswa sebagai id aktif
+                $data->id_siswa = $data->id_siswa_aktif;
+
+                // ponytail: app membaca id_siswa sebagai id aktif
+
             $data->is_active=$get_siswa_aktif->is_active;
             if (date("Y-m-d H:i:s", strtotime($data->token_expired)) < date("Y-m-d H:i:s")) {
               $token_new = md5($data->email." ".date("YmdHis"));
@@ -108,6 +123,11 @@ class Login_v2 extends REST_Controller {
             $status="200";
           }  
           $data->id_siswa_aktif=$get_siswa_aktif->id_siswa_ft_aktif;
+                // ponytail: app membaca id_siswa sebagai id aktif
+                $data->id_siswa = $data->id_siswa_aktif;
+
+                // ponytail: app membaca id_siswa sebagai id aktif
+
           $data->is_active=$get_siswa_aktif->is_active;
           if (date("Y-m-d H:i:s", strtotime($data->token_expired)) < date("Y-m-d H:i:s")) {
             $token_new = md5($data->email." ".date("YmdHis"));
@@ -134,6 +154,11 @@ class Login_v2 extends REST_Controller {
             }
             //insert id siswa
             $data->id_siswa_aktif=$get_siswa_aktif->{"id_siswa_".$jenjang_kbtk."_aktif"};
+                // ponytail: app membaca id_siswa sebagai id aktif
+                $data->id_siswa = $data->id_siswa_aktif;
+
+                // ponytail: app membaca id_siswa sebagai id aktif
+
             $data->is_active=$get_siswa_aktif->is_active;
             if (date("Y-m-d H:i:s", strtotime($data->token_expired)) < date("Y-m-d H:i:s") || empty($data->token_expired)) {
               $token_new = md5($data->email." ".date("YmdHis"));

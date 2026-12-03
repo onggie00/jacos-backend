@@ -46,6 +46,11 @@ class Login extends REST_Controller {
                 $get_siswa_aktif = $this->mymodel->getbywhere("siswa_sd_aktif", "id_siswa_sd", $cek_email->id_siswa, "row");
                 //insert id siswa
                 $data->id_siswa_aktif=$get_siswa_aktif->id_siswa_sd_aktif;
+                // ponytail: app membaca id_siswa sebagai id aktif
+                $data->id_siswa = $data->id_siswa_aktif;
+
+                // ponytail: app membaca id_siswa sebagai id aktif
+
                 $data->is_active=$get_siswa_aktif->is_active;
                 if (date("Y-m-d H:i:s", strtotime($data->token_expired_ortu)) < date("Y-m-d H:i:s") || empty($data->token_expired_ortu)) {
                   $token_new = md5($data->email." ".date("YmdHis"));
@@ -60,6 +65,11 @@ class Login extends REST_Controller {
               $get_siswa_aktif = $this->mymodel->getbywhere("siswa_smp_aktif", "id_siswa_smp", $cek_email->id_siswa, "row");
               //insert id siswa
               $data->id_siswa_aktif=$get_siswa_aktif->id_siswa_smp_aktif;
+                // ponytail: app membaca id_siswa sebagai id aktif
+                $data->id_siswa = $data->id_siswa_aktif;
+
+                // ponytail: app membaca id_siswa sebagai id aktif
+
               $data->is_active=$get_siswa_aktif->is_active;
                 if (date("Y-m-d H:i:s", strtotime($data->token_expired_ortu)) < date("Y-m-d H:i:s") || empty($data->token_expired_ortu)) {
                   $token_new = md5($data->email." ".date("YmdHis"));
@@ -74,6 +84,11 @@ class Login extends REST_Controller {
             $get_siswa_aktif = $this->mymodel->getbywhere("siswa_sma_aktif", "id_siswa_sma", $cek_email->id_siswa, "row");
             //insert id siswa  
             $data->id_siswa_aktif=$get_siswa_aktif->id_siswa_sma_aktif;
+                // ponytail: app membaca id_siswa sebagai id aktif
+                $data->id_siswa = $data->id_siswa_aktif;
+
+                // ponytail: app membaca id_siswa sebagai id aktif
+
             $data->is_active=$get_siswa_aktif->is_active;
             if (date("Y-m-d H:i:s", strtotime($data->token_expired_ortu)) < date("Y-m-d H:i:s") || empty($data->token_expired_ortu)) {
               $token_new = md5($data->email." ".date("YmdHis"));
@@ -88,6 +103,11 @@ class Login extends REST_Controller {
           $get_siswa_aktif = $this->mymodel->getbywhere("siswa_ft_aktif", "id_siswa_ft", $cek_email->id_siswa, "row");
           //insert id siswa    
           $data->id_siswa_aktif=$get_siswa_aktif->id_siswa_ft_aktif;
+                // ponytail: app membaca id_siswa sebagai id aktif
+                $data->id_siswa = $data->id_siswa_aktif;
+
+                // ponytail: app membaca id_siswa sebagai id aktif
+
           $data->is_active=$get_siswa_aktif->is_active;
           if (date("Y-m-d H:i:s", strtotime($data->token_expired_ortu)) < date("Y-m-d H:i:s") || empty($data->token_expired_ortu)) {
             $token_new = md5($data->email." ".date("YmdHis"));
