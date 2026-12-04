@@ -28,6 +28,9 @@ class Auth extends Career_base {
 		// H3: blokir dulu, lalu catat SEMUA percobaan (termasuk gagal validasi).
 		if ($this->_register_blocked())
 		{
+			// Retry-After dihitung SEBELUM attempt baru dicatat supaya mencerminkan
+			// sisa window attempt sebelumnya (lihat Career_base::_retry_after).
+			$this->output->set_header('Retry-After: ' . (int) $this->_retry_after('register'));
 			//$email mungkin belum sah; log tanpa email supaya tetap terhitung
 			$this->_log_attempt('register', NULL, FALSE);
 		return $this->_err('Terlalu banyak percobaan pendaftaran. Coba lagi nanti.', 429);
@@ -133,6 +136,8 @@ return $this->_err('email dan password wajib diisi.', 400);
 		// tanpa menblokir password benar dari IP yang tidak melebihi limit.
 		if ($this->_login_blocked($email))
 		{
+			// Retry-After dihitung SEBELUM attempt baru dicatat (Career_base::_retry_after).
+			$this->output->set_header('Retry-After: ' . (int) $this->_retry_after('login'));
 			$this->_log_attempt('login', $email, FALSE);
 		return $this->_err('Terlalu banyak percobaan login gagal. Coba lagi nanti.', 429);
 		}
@@ -216,6 +221,8 @@ return $this->_err('Email atau password salah.', 401);
 		// sini tidak menghitung lockout login.
 		if ($this->_login_blocked($candidate->email))
 		{
+			// F8 + Retry-After: sisa window dihitung SEBELUM log/attempt (Career_base::_retry_after).
+			$this->output->set_header('Retry-After: ' . (int) $this->_retry_after('login'));
 return $this->_err('Terlalu banyak percobaan. Coba lagi nanti.', 429);
 		}
 		$lama  = $this->put('password_lama');

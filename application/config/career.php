@@ -28,7 +28,11 @@ $config['career_login_ip_max_attempts']    = 20;  // gagal per-IP/jendela
 $config['career_login_ip_window']          = 900; // jendela per-IP (detik)
 
 // Rate limit register per-IP (H3: hitung SEMUA percobaan — sukses+gagal+validasi).
-$config['career_register_max_attempts'] = 5;
+// 100/jam (naik dari 5, keputusan Lead): produksi di belakang reverse proxy
+// sempat salah-positif karena SEMUA kandidat dihitung satu IP (proxy_ips
+// kosong di config.php). Limit tetap per-IP, window tetap 3600 detik —
+// resolusi IP asli kandidat diperbaiki lewat proxy_ips (env CI_PROXY_IPS).
+$config['career_register_max_attempts'] = 100;
 $config['career_register_rate_window']  = 3600;
 
 // Purge career_login_attempts lebih tua dari N hari (query cron — lihat

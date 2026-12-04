@@ -33,8 +33,13 @@ Semua respons seragam: `{"status": bool, "message": string, "data": mixed}`.
 ### POST /Auth/register — publik
 Body JSON: `{email, password, full_name}` (password min 8 email ≤190 nama ≤150).
 201 → `{id_candidate, full_name, token, token_type:"Bearer"}`.
-409 email sudah terdaftar; 422 validasi; 429 rate-limit per-IP
-(`career_register_max_attempts` per `career_register_rate_window`).
+409 email sudah terdaftar; 422 validasi; 429 rate-limit per-IP —
+`career_register_max_attempts` (=100, naik dari 5: produksi di belakang reverse
+proxy sempat salah-positif karena semua kandidat dihitung satu IP; lihat
+`docs/PHASES/PHASE_RATELIMIT_REPORT.md`) per `career_register_rate_window`
+(=3600 detik). Respons 429 memuat header **`Retry-After`** (detik integer =
+sisa window berdasarkan attempt tercatat terbaru per-IP; bila tidak ada baris
+→ window penuh).
 Tidak ada email verifikasi (keputusan proyek — lihat PROJECT_REQUIREMENTS.md).
 
 ### POST /Auth/login — publik
@@ -44,8 +49,11 @@ salah (anti-enumerasi; password tetap diverifikasi ke hash dummy).
 Rate-limit (H3/H4): percobaan login GAGAL per (email + IP) maks
 `career_login_email_max_attempts` (=5) per `career_login_email_window` (=900s);
 plus per IP lintas email maks `career_login_ip_max_attempts` (=20) per
-`career_login_ip_window` (=900s) → 429. TIDAK ada lock total akun:
-password benar dari IP yang tidak terblokir tetap bisa login.
+`career_login_ip_window` (=900s) → 429, dengan header **`Retry-After`**
+(detik integer = sisa window; lihat endpoint register). TIDAK ada lock total
+akun: password benar dari IP yang tidak terblokir tetap bisa login. Jalur
+ganti sandi `PUT /Auth/password` memakai limit per-IP yang sama dan juga
+memuat `Retry-After` pada 429.
 
 ### POST /Auth/logout — auth
 Menaikkan `token_version` → token tersebut (dan semua versi lama) invalid. 200.

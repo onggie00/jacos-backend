@@ -297,6 +297,49 @@ abstract class Career_base extends REST_Controller {
 	}
 
 	/**
+	 * Sisa detik window rate-limit untuk header Retry-After pada 429
+	 * (standar HTTP: detik integer). Dihitung dari baris attempt TERCATAT
+	 * TERBARU per-IP dalam window: sisa = window - umur(created_at terbaru),
+	 * dengan umur dihitung DB-side (TIMESTAMPDIFF vs NOW()) memakai jam yang
+	 * SAMA dengan penulis created_at (DEFAULT CURRENT_TIMESTAMP) — aman dari
+	 * selisih timezone PHP vs DB (apicareer tidak melewati My_Controller yang
+	 * menyetel date_default_timezone_set, sehingga PHP jalan UTC sementara
+	 * MySQL jalan jam lokal). Bila tidak ada baris dalam window → sisa =
+	 * window penuh. Dipanggil SEBELUM _log_attempt() pada jalur 429 supaya
+	 * baris attempt yang baru dicatat tidak mereset hitungan sisa.
+	 *
+	 * @param string $type 'register' | 'login' (attempt_type di career_login_attempts)
+	 * @return int sisa detik (>= 0)
+	 */
+	protected function _retry_after($type)
+	{
+		if ($type === 'register')
+		{
+			$window = (int) $this->config->item('career_register_rate_window');
+		}
+		else
+		{
+			// login: window per-IP (Career_base::_login_blocked memakai dua
+			// window — email+IP dan per-IP; keduanya 900s. Baris terbaru
+			// per-IP dipakai sebagai batas konservatif).
+			$window = (int) $this->config->item('career_login_ip_window');
+		}
+		$row = $this->db->select('TIMESTAMPDIFF(SECOND, created_at, NOW()) AS age', FALSE)
+			->where('ip_address', $this->_client_ip())
+			->where('attempt_type', $type)
+			->where('created_at >= DATE_SUB(NOW(), INTERVAL ' . $window . ' SECOND)', NULL, FALSE)
+			->order_by('created_at', 'DESC')
+			->limit(1)
+			->get('career_login_attempts')
+			->row();
+		if ($row === NULL)
+		{
+			return $window;
+		}
+		return max(0, $window - (int) $row->age);
+	}
+
+	/**
 	 * Catat percobaan attempt_type login|register. Semua percobaan (sukses
 	 * dan gagal) tercatat — register dihitung dari SEMUA baris, login gagal
 	 * dari baris gagal (H3/H4).
@@ -318,10 +361,13 @@ abstract class Career_base extends REST_Controller {
 	protected function _register_blocked()
 	{
 		$window = (int) $this->config->item('career_register_rate_window');
-		$cutoff = date('Y-m-d H:i:s', time() - $window);
+		// Cutoff DB-side (NOW()): created_at ditulis DB (DEFAULT CURRENT_TIMESTAMP)
+		// — memakai jam PHP berisiko selisih timezone (apicareer tak lewat
+		// My_Controller yang menyetel timezone, PHP bisa UTC vs DB +7 → window
+		// efektif melebar dan salah-positif; lihat PHASE_RATELIMIT_REPORT.md).
 		$cnt = $this->db->where('ip_address', $this->_client_ip())
 			->where('attempt_type', 'register')
-			->where('created_at >=', $cutoff)
+			->where('created_at >= DATE_SUB(NOW(), INTERVAL ' . $window . ' SECOND)', NULL, FALSE)
 			->count_all_results('career_login_attempts');
 		return ($cnt >= (int) $this->config->item('career_register_max_attempts'));
 	}
@@ -339,20 +385,22 @@ abstract class Career_base extends REST_Controller {
 
 		$email_max = (int) $this->config->item('career_login_email_max_attempts');
 		$email_win = (int) $this->config->item('career_login_email_window');
+		// Cutoff DB-side (NOW()) — alasan sama dengan _register_blocked.
 		$cnt_email = $this->db->where('email', $email)
 			->where('ip_address', $ip)
 			->where('attempt_type', 'login')
 			->where('succeeded', 0)
-			->where('created_at >=', date('Y-m-d H:i:s', time() - $email_win))
+			->where('created_at >= DATE_SUB(NOW(), INTERVAL ' . $email_win . ' SECOND)', NULL, FALSE)
 			->count_all_results('career_login_attempts');
 		if ($cnt_email >= $email_max) return TRUE;
 
 		$ip_max = (int) $this->config->item('career_login_ip_max_attempts');
 		$ip_win = (int) $this->config->item('career_login_ip_window');
+		// Cutoff DB-side (NOW()) — alasan sama dengan _register_blocked.
 		$cnt_ip = $this->db->where('ip_address', $ip)
 			->where('attempt_type', 'login')
 			->where('succeeded', 0)
-			->where('created_at >=', date('Y-m-d H:i:s', time() - $ip_win))
+			->where('created_at >= DATE_SUB(NOW(), INTERVAL ' . $ip_win . ' SECOND)', NULL, FALSE)
 			->count_all_results('career_login_attempts');
 		return ($cnt_ip >= $ip_max);
 	}
