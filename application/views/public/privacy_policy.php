@@ -9,18 +9,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Warm Professional — labs-ui (lihat Design.md §4) */
-      --pp-primary: #C2410C;
-      --pp-primary-dark: #9A3412;
-      --pp-primary-soft: #FED7AA;
-      --pp-chip-text: #7C2D12;
-      --pp-accent: #E8A33D;           /* aksen emas dari logo jacos */
-      --pp-text: #1C1917;
-      --pp-text-soft: #57534E;
-      --pp-garis: #E7E5E4;
-      --pp-bg: #FAFAF9;
+      /* Warna dari logo Jakos: navy + emas (header SOLID, bukan gradient) */
+      --pp-biru: #2B3990;
+      --pp-biru-dark: #232D75;
+      --pp-biru-soft: #E9EBF8;
+      --pp-gold: #F7C948;
+      --pp-chip-text: #6B4E00;
+      --pp-text: #23323D;
+      --pp-text-soft: #5B6B78;
+      --pp-garis: #DBE2F1;
+      --pp-bg: #F3F5FB;
       --pp-radius: 18px;
-      --pp-shadow: 0 10px 30px rgba(154, 52, 18, 0.10);
+      --pp-shadow: 0 10px 30px rgba(43, 57, 144, 0.10);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -31,9 +31,9 @@
       padding-bottom: 40px;
     }
 
-    /* ===== HEADER ===== */
+    /* ===== HEADER (solid navy) ===== */
     .pp-header {
-      background: linear-gradient(135deg, var(--pp-primary) 0%, var(--pp-primary-dark) 100%);
+      background: var(--pp-biru);
       padding: 28px 20px 56px;
       border-radius: 0 0 28px 28px;
       color: #fff;
@@ -45,13 +45,13 @@
       content: '';
       position: absolute; top: -40px; right: -40px;
       width: 190px; height: 190px; border-radius: 50%;
-      background: var(--pp-accent); opacity: .22;
+      background: var(--pp-biru-dark); opacity: .55;
     }
     .pp-header::before {
       content: '';
       position: absolute; bottom: -50px; left: -30px;
       width: 140px; height: 140px; border-radius: 50%;
-      background: #fff; opacity: .10;
+      background: #5B8DEF; opacity: .35;
     }
     .pp-header > * { position: relative; z-index: 1; }
     .pp-brand {
@@ -68,7 +68,7 @@
     .pp-header p  { font-size: 13.5px; opacity: .92; max-width: 560px; margin: 0 auto; line-height: 1.6; }
     .pp-chip {
       display: inline-block; margin-top: 14px;
-      background: var(--pp-primary-soft); color: var(--pp-chip-text);
+      background: var(--pp-gold); color: var(--pp-chip-text);
       font-size: 12px; font-weight: 800; letter-spacing: .3px;
       padding: 7px 16px; border-radius: 999px;
     }
@@ -86,26 +86,26 @@
     .pp-sec { margin-bottom: 26px; }
     .pp-sec:last-child { margin-bottom: 0; }
     .pp-sec h2 {
-      font-size: 16px; font-weight: 800; color: var(--pp-primary-dark);
+      font-size: 16px; font-weight: 800; color: var(--pp-biru-dark);
       margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
     }
     .pp-sec h2::before {
       content: '';
       display: inline-block; width: 6px; height: 20px;
-      background: var(--pp-primary); border-radius: 4px; flex: none;
+      background: var(--pp-gold); border-radius: 4px; flex: none;
     }
     .pp-sec p { font-size: 14px; line-height: 1.75; color: var(--pp-text-soft); margin-bottom: 8px; }
     .pp-sec ul { padding-left: 20px; margin: 4px 0 8px; }
     .pp-sec li { font-size: 14px; line-height: 1.8; color: var(--pp-text-soft); }
     .pp-sec li strong { color: var(--pp-text); }
     .pp-sec p strong { color: var(--pp-text); }
-    .pp-sec a { color: var(--pp-primary); font-weight: 700; text-decoration: none; }
+    .pp-sec a { color: var(--pp-biru); font-weight: 700; text-decoration: none; }
     .pp-sec a:hover { text-decoration: underline; }
 
     .pp-table-wrap { border: 1px solid var(--pp-garis); border-radius: 12px; overflow-x: auto; }
     .pp-table-wrap table { width: 100%; border-collapse: collapse; min-width: 480px; }
     .pp-table-wrap th {
-      background: var(--pp-primary-soft); color: var(--pp-chip-text);
+      background: var(--pp-biru-soft); color: var(--pp-biru-dark);
       font-size: 13px; font-weight: 800; text-align: left; padding: 10px 14px;
     }
     .pp-table-wrap td {
@@ -119,7 +119,7 @@
       display: flex; flex-wrap: wrap; justify-content: center;
       gap: 6px 18px; margin-bottom: 10px;
     }
-    .pp-footer-nav a { font-size: 13.5px; font-weight: 700; color: var(--pp-primary); text-decoration: none; }
+    .pp-footer-nav a { font-size: 13.5px; font-weight: 700; color: var(--pp-biru); text-decoration: none; }
     .pp-footer-nav a:hover { text-decoration: underline; }
     .pp-footer small { font-size: 12px; color: var(--pp-text-soft); opacity: .8; }
 
@@ -230,7 +230,9 @@
       <p>Jika Anda memiliki pertanyaan, permintaan, atau keluhan terkait data pribadi Anda, silakan hubungi:</p>
       <ul>
         <li><strong>Lembaga:</strong> Jakarta Cosmopolite Islamic School (Jakos)</li>
-        <li><strong>Email:</strong> <a href="mailto:info@jacos.sch.id">info@jacos.sch.id</a></li>
+        <li><strong>Alamat:</strong> Jl. Swadaya Raya No.2, RT.8/RW.1, Duren Sawit, Jakarta Timur, DKI Jakarta 13440</li>
+        <li><strong>Telepon:</strong> +62 821-4000-0477 / +62 813-7000-244</li>
+        <li><strong>Email:</strong> <a href="mailto:admission@jacos.id">admission@jacos.id</a></li>
         <li><strong>Website:</strong> <a href="https://jacos.sch.id" rel="noopener" target="_blank">jacos.sch.id</a></li>
       </ul>
     </div>
