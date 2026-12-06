@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kebijakan Privasi — Jakos | Jakarta Cosmopolite Islamic School</title>
+  <title>Kebijakan Privasi — JACOS | Jakarta Cosmopolite Islamic School</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Warna dari logo Jakos: navy + emas (header SOLID, bukan gradient) */
+      /* Warna dari logo JACOS: navy + emas (header SOLID, bukan gradient) */
       --pp-biru: #2B3990;
       --pp-biru-dark: #232D75;
       --pp-biru-soft: #E9EBF8;
@@ -133,18 +133,18 @@
 <body>
   <div class="pp-header">
     <div class="pp-brand">
-      <img src="<?= BASE_ASSET; ?>img/icon-wide.png" alt="Logo Jakos">
-      <div class="pp-brand-name">Jakos<small>Jakarta Cosmopolite Islamic School</small></div>
+      <img src="<?= BASE_ASSET; ?>img/icon-wide.png" alt="Logo JACOS">
+      <div class="pp-brand-name">JACOS<small>Jakarta Cosmopolite Islamic School</small></div>
     </div>
     <h1>Kebijakan Privasi</h1>
-    <p>Kami menghargai privasi setiap pengguna layanan digital Jakos. Halaman ini menjelaskan data apa yang kami kumpulkan, bagaimana kami menggunakannya, serta hak-hak Anda.</p>
+    <p>Kami menghargai privasi setiap pengguna layanan digital JACOS. Halaman ini menjelaskan data apa yang kami kumpulkan, bagaimana kami menggunakannya, serta hak-hak Anda.</p>
     <span class="pp-chip">Berlaku untuk Semua Pengguna</span>
   </div>
 
   <div class="pp-card">
     <div class="pp-sec">
       <h2>1. Siapa Kami</h2>
-      <p>Jakos (Jakarta Cosmopolite Islamic School) adalah lembaga pendidikan Islam yang menyelenggarakan layanan digital resmi, meliputi website sekolah, sistem administrasi akademik, aplikasi mobile untuk siswa dan orang tua, serta portal penerimaan murid baru dan karier.</p>
+      <p>JACOS (Jakarta Cosmopolite Islamic School) adalah lembaga pendidikan Islam yang menyelenggarakan layanan digital resmi, meliputi website sekolah, sistem administrasi akademik, aplikasi mobile untuk siswa dan orang tua, serta portal penerimaan murid baru dan karier.</p>
       <p>Kebijakan ini berlaku untuk seluruh pengguna layanan tersebut, termasuk calon siswa, siswa aktif, orang tua/wali, guru dan staf, pelamar kerja, serta pengunjung website.</p>
       <p>Jika ada pertanyaan mengenai kebijakan ini, silakan hubungi kami melalui kontak pada bagian akhir halaman ini.</p>
     </div>
@@ -183,7 +183,7 @@
       <ul>
         <li><strong>Microsoft Entra ID</strong> — penyediaan dan pengelolaan akun email Microsoft Office bagi warga sekolah.</li>
         <li><strong>Firebase Cloud Messaging</strong> — pengiriman notifikasi aplikasi mobile.</li>
-        <li><strong>Bank BNI dan BRI</strong> — pemrosesan pembayaran virtual account untuk SPP dan tagihan administrasi.</li>
+        <li><strong>Bank BNI</strong> — pemrosesan pembayaran virtual account untuk SPP dan tagihan administrasi.</li>
         <li><strong>Instansi pemerintah/otoritas</strong> — apabila diwajibkan oleh peraturan perundang-undangan.</li>
       </ul>
       <p>Pihak ketiga tersebut terikat ketentuan perlindungan data masing-masing dan hanya memproses data sesuai fungsinya.</p>
@@ -229,7 +229,7 @@
       <h2>11. Kontak</h2>
       <p>Jika Anda memiliki pertanyaan, permintaan, atau keluhan terkait data pribadi Anda, silakan hubungi:</p>
       <ul>
-        <li><strong>Lembaga:</strong> Jakarta Cosmopolite Islamic School (Jakos)</li>
+        <li><strong>Lembaga:</strong> Jakarta Cosmopolite Islamic School (JACOS)</li>
         <li><strong>Alamat:</strong> Jl. Swadaya Raya No.2, RT.8/RW.1, Duren Sawit, Jakarta Timur, DKI Jakarta 13440</li>
         <li><strong>Telepon:</strong> +62 821-4000-0477 / +62 813-7000-244</li>
         <li><strong>Email:</strong> <a href="mailto:admission@jacos.id">admission@jacos.id</a></li>
@@ -243,7 +243,7 @@
       <a href="<?= site_url('privacy_policy'); ?>">Kebijakan Privasi</a>
       <a href="https://jacos.sch.id" rel="noopener" target="_blank">Website Sekolah</a>
     </div>
-    <small>© <?php echo date('Y'); ?> Jakarta Cosmopolite Islamic School (Jakos). Seluruh hak cipta dilindungi.</small>
+    <small>© <?php echo date('Y'); ?> Jakarta Cosmopolite Islamic School (JACOS). Seluruh hak cipta dilindungi.</small>
   </div>
 </body>
 </html>
