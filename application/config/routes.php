@@ -174,3 +174,9 @@ $route['apiweb/ketentuan/ketentuan_pendaftaran_tk'] = 'apiweb/ketentuan/Ketentua
 // controller-nya bernama Bukutamu_admin; URL tetap /apibukutamu/admin/<method>.
 $route['apibukutamu/admin/(:any)'] = 'apibukutamu/bukutamu_admin/$1';
 $route['apibukutamu/admin/(:any)/(:num)'] = 'apibukutamu/bukutamu_admin/$1/$2';
+
+// Form Kendala JACOS Hub — form publik (tanpa login) utk lapor kendala app.
+// Endpoint mobile_app/kendala/submit dipanggil dari app mobile JACOS.
+$route['form-kendala-jacos-hub']        = 'form_kendala_app/public_pages/form_kendala';
+$route['form-kendala-jacos-hub/submit'] = 'form_kendala_app/public_pages/submit';
+$route['mobile_app/kendala/submit']     = 'form_kendala_app/public_pages/submit';

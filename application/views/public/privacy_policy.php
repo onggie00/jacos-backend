@@ -241,6 +241,7 @@
   <div class="pp-footer">
     <div class="pp-footer-nav">
       <a href="<?= site_url('privacy_policy'); ?>">Kebijakan Privasi</a>
+      <a href="<?= site_url('form-kendala-jacos-hub'); ?>">Form Kendala</a>
       <a href="https://jacos.sch.id" rel="noopener" target="_blank">Website Sekolah</a>
     </div>
     <small>© <?php echo date('Y'); ?> Jakarta Cosmopolite Islamic School (JACOS). Seluruh hak cipta dilindungi.</small>
