@@ -24,19 +24,34 @@ class Model_career_template extends MY_Model {
         parent::__construct($config);
     }
 
+    /** Peta kolom sort (whitelist) → ekspresi SQL. */
+    private $_order_map = array(
+        'id'      => 'id_requirement_template',
+        'nama'    => 'name',
+        'status'  => 'is_active',
+        'dipakai' => 'jumlah_dipakai',
+    );
+
     /** Daftar + filter nama + status aktif. */
-    public function career_list($q = NULL, $status = NULL, $limit = NULL, $offset = 0)
+    public function career_list($q = NULL, $status = NULL, $limit = NULL, $offset = 0, $sort_col = NULL, $sort_dir = 'desc')
     {
-        $this->db->from($this->table_name);
+        // alias t + subquery hitung pemakai lowongan (utk sort kolom Dipakai).
+        $this->db->select("t.*, (SELECT COUNT(*) FROM career_job_posting_requirements r
+            WHERE r.id_requirement_template = t.id_requirement_template) AS jumlah_dipakai", FALSE)
+            ->from($this->table_name . ' t');
         if ($q !== NULL && $q !== '') {
-            $this->db->like('name', career_q($q), 'both');
+            $this->db->like('t.name', career_q($q), 'both');
         }
         if ($status === 'active') {
-            $this->db->where('is_active', 1);
+            $this->db->where('t.is_active', 1);
         } elseif ($status === 'inactive') {
-            $this->db->where('is_active', 0);
+            $this->db->where('t.is_active', 0);
         }
-        $this->db->order_by('name', 'ASC');
+        // Sort whitelist; fallback: terbaru dulu (id DESC).
+        if ($sort_col !== NULL && isset($this->_order_map[$sort_col])) {
+            $this->db->order_by($this->_order_map[$sort_col], $sort_dir === 'asc' ? 'ASC' : 'DESC');
+        }
+        $this->db->order_by('t.id_requirement_template', 'DESC');
         $offset = max(0, (int) $offset);
         if ($limit !== NULL) {
             $this->db->limit((int) $limit, $offset);

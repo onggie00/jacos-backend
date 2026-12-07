@@ -43,13 +43,14 @@
                <div class="labs-table-wrap">
                   <div class="labs-table-scroll">
                      <table class="labs-table">
+<?php $sort_base = site_url('administrator/career_template') . ($base_query !== '' ? '?' . $base_query : ''); ?>
                         <thead>
                            <tr>
-                              <th width="60">ID</th>
-                              <th>Nama</th>
+                              <th width="60"><?= career_sort_link('No.', 'id', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th><?= career_sort_link('Nama', 'nama', $sort_col, $sort_dir, $sort_base); ?></th>
                               <th width="16%">Deskripsi</th>
-                              <th width="12%">Status</th>
-                              <th width="130">Dipakai</th>
+                              <th width="12%"><?= career_sort_link('Status', 'status', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th width="130"><?= career_sort_link('Dipakai', 'dipakai', $sort_col, $sort_dir, $sort_base); ?></th>
                               <th width="180">Aksi</th>
                            </tr>
                         </thead>

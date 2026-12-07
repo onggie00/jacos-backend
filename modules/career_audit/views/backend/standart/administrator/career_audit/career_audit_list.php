@@ -62,14 +62,15 @@
                <div class="labs-table-wrap">
                   <div class="labs-table-scroll">
                      <table class="labs-table">
+<?php $sort_base = site_url('administrator/career_audit') . ($base_query !== '' ? '?' . $base_query : ''); ?>
                         <thead>
                            <tr>
-                              <th width="160">Waktu</th>
-                              <th width="100">Aktor</th>
-                              <th width="220">Aksi</th>
-                              <th width="180">Objek</th>
+                              <th width="160"><?= career_sort_link('Waktu', 'waktu', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th width="100"><?= career_sort_link('Aktor', 'aktor', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th width="220"><?= career_sort_link('Aksi', 'aksi', $sort_col, $sort_dir, $sort_base); ?></th>
+                              <th width="180"><?= career_sort_link('Objek', 'objek', $sort_col, $sort_dir, $sort_base); ?></th>
                               <th>Detail</th>
-                              <th width="130">IP</th>
+                              <th width="130"><?= career_sort_link('IP', 'ip', $sort_col, $sort_dir, $sort_base); ?></th>
                            </tr>
                         </thead>
                         <tbody>
@@ -102,17 +103,7 @@
                   </div>
                </div>
 
-               <?php $qs_ = isset($qs) ? $qs : ''; ?>
-               <?php $cur_ = isset($cur_offset) ? (int) $cur_offset : 0; ?>
-               <?php $per_ = isset($per_page) ? (int) $per_page : 10; ?>
-               <div class="labs-flex labs-flex-gap-2 labs-mt-4">
-                  <?php if ($cur_ > 0): ?>
-                     <a class="labs-btn labs-btn--default labs-btn--sm" href="<?= site_url('administrator/career_audit/index/' . max(0, $cur_ - $per_)) . ($qs_ ? '?' . $qs_ : ''); ?>">&laquo; Sebelumnya</a>
-                  <?php endif; ?>
-                  <?php if ($cur_ + $per_ < (int) $total_rows): ?>
-                     <a class="labs-btn labs-btn--default labs-btn--sm" href="<?= site_url('administrator/career_audit/index/' . ($cur_ + $per_)) . ($qs_ ? '?' . $qs_ : ''); ?>">Berikutnya &raquo;</a>
-                  <?php endif; ?>
-               </div>
+               <div class="labs-mt-4"><?= $pagination; ?></div>
             </div>
          </div>
       </div>

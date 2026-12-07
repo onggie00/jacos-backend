@@ -28,28 +28,22 @@
                      memakainya tidak berubah. Menghapus akan ditolak.
                   </div>
                <?php endif; ?>
-               <?= form_open(site_url('administrator/career_template/edit_save/' . (int) $tpl->id_requirement_template), ['name' => 'form_career_template', 'class' => 'form-horizontal', 'id' => 'form_career_template', 'method' => 'POST']); ?>
+               <?= form_open(site_url('administrator/career_template/edit_save/' . (int) $tpl->id_requirement_template), ['name' => 'form_career_template', 'id' => 'form_career_template', 'method' => 'POST']); ?>
                <?= career_csrf_field(); ?>
                   <div class="labs-form-group">
                      <label for="name" class="labs-form-label">Nama <i class="required">*</i></label>
-                     <div class="col-sm-8 col-xs-12">
-                        <input type="text" class="form-control" name="name" id="name" value="<?= set_value('name', $tpl->name); ?>" maxlength="200">
-                        <small class="info help-block">Wajib, maks 200 karakter.</small>
-                     </div>
+                     <input type="text" class="form-control" name="name" id="name" value="<?= set_value('name', $tpl->name); ?>" maxlength="200">
+                     <small class="info help-block">Wajib, maks 200 karakter.</small>
                   </div>
                   <div class="labs-form-group">
                      <label for="description" class="labs-form-label">Deskripsi</label>
-                     <div class="col-sm-8 col-xs-12">
-                        <textarea class="form-control" name="description" id="description" rows="4" maxlength="2000"><?= set_value('description', $tpl->description); ?></textarea>
-                        <small class="info help-block">Opsional, maks 2000 karakter. Teks murni.</small>
-                     </div>
+                     <textarea class="form-control" name="description" id="description" rows="4" maxlength="2000"><?= set_value('description', $tpl->description); ?></textarea>
+                     <small class="info help-block">Opsional, maks 2000 karakter. Teks murni.</small>
                   </div>
                   <div class="labs-form-group">
                      <span class="labs-form-label">Status</span>
-                     <div class="col-sm-8 col-xs-12">
-                        <label class="radio-inline"><input type="radio" name="is_active" value="1" <?= set_radio('is_active', '1', (int) $tpl->is_active === 1); ?>> Aktif</label>
-                        <label class="radio-inline"><input type="radio" name="is_active" value="0" <?= set_radio('is_active', '0', (int) $tpl->is_active === 0); ?>> Nonaktif</label>
-                     </div>
+                     <label class="radio-inline"><input type="radio" name="is_active" value="1" <?= set_radio('is_active', '1', (int) $tpl->is_active === 1); ?>> Aktif</label>
+                     <label class="radio-inline"><input type="radio" name="is_active" value="0" <?= set_radio('is_active', '0', (int) $tpl->is_active === 0); ?>> Nonaktif</label>
                   </div>
                   <hr class="labs-divider">
                   <div class="message"></div>
@@ -98,7 +92,8 @@
          .done(function(res) {
             if(res.success) {
                if (save_type == 'back') {
-                  window.location.href = res.redirect;
+                  // res.redirect tidak dikirim server — fallback ke list.
+                  window.location.href = res.redirect || (BASE_URL + 'administrator/career_template');
                   return;
                }
                $('.message').printMessage({message : 'Template disimpan.', type : 'success'});

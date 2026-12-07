@@ -358,3 +358,47 @@ if ( ! function_exists('career_lamaran_status_autokoreksi')) {
         return TRUE;
     }
 }
+
+// --------------------------------------------------------------------
+// Sorting list (server-side, whitelist kolom)
+// --------------------------------------------------------------------
+
+if ( ! function_exists('career_sort_state')) {
+    /**
+     * Baca params ?sort=&dir= dan cocokkan dgn whitelist.
+     * Balik array($col, $dir); di luar whitelist → fallback default.
+     */
+    function career_sort_state($allowed, $default_col, $default_dir = 'desc')
+    {
+        $ci  =& get_instance();
+        $col = strtolower(career_q($ci->input->get('sort')));
+        $dir = strtolower(career_q($ci->input->get('dir')));
+        if ( ! in_array($col, (array) $allowed, TRUE)) { $col = $default_col; }
+        if ($dir !== 'asc' && $dir !== 'desc') {
+            $dir = $default_dir;
+        }
+        return array($col, $dir);
+    }
+}
+
+if ( ! function_exists('career_sort_link')) {
+    /**
+     <a> utk header th sortable: klik toggle asc/desc, kolom lain mulai dari
+     $new_dir. $base_url_with_query = URL index + query string filter yang
+     harus dipertahankan (mis. administrator/career_x/index?q=abc).
+     */
+    function career_sort_link($label, $col, $cur_col, $cur_dir, $base_url_with_query, $new_dir = 'desc')
+    {
+        $dir = ($col === $cur_col)
+            ? ($cur_dir === 'desc' ? 'asc' : 'desc')
+            : $new_dir;
+        $sep = (strpos($base_url_with_query, '?') === FALSE) ? '?' : '&';
+        $url = $base_url_with_query . $sep . 'sort=' . urlencode($col) . '&dir=' . $dir;
+        if ($col === $cur_col) {
+            $icon = '<i class="fa ' . ($cur_dir === 'desc' ? 'fa-sort-desc' : 'fa-sort-asc') . '"></i>';
+        } else {
+            $icon = '<i class="fa fa-sort" style="opacity:.3"></i>';
+        }
+        return '<a href="' . $url . '">' . $label . ' ' . $icon . '</a>';
+    }
+}

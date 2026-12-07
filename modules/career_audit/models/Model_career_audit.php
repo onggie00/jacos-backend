@@ -21,13 +21,28 @@ class Model_career_audit extends MY_Model {
      * career_pelamar_score_view. Metadata non-sensitif (aksi/objek/aktor/ip/
      * waktu) tetap tampil. Tidak mengandalkan CSS.
      */
-    public function daftar($filter = array(), $limit = 20, $offset = 0, $lihat_skor = FALSE)
+    /** Peta kolom sort (whitelist) → ekspresi SQL. */
+    private $_order_map = array(
+        'waktu'  => 'created_at',
+        'aktor'  => 'actor_type',
+        'aksi'   => 'action',
+        'objek'  => 'object_type',
+        'ip'     => 'ip_address',
+    );
+
+    public function daftar($filter = array(), $limit = 20, $offset = 0, $lihat_skor = FALSE, $sort_col = NULL, $sort_dir = 'desc')
     {
         $this->_where_filter($filter);
-        $this->db->from('career_audit_logs')
-            ->order_by('created_at', 'DESC')
-            ->order_by('id_audit_log', 'DESC')
-            ->limit((int) $limit, (int) $offset);
+        $this->db->from('career_audit_logs');
+        // Sort whitelist; fallback: terbaru dulu (created_at + id DESC).
+        if ($sort_col !== NULL && isset($this->_order_map[$sort_col])) {
+            $this->db->order_by($this->_order_map[$sort_col], $sort_dir === 'asc' ? 'ASC' : 'DESC');
+            $this->db->order_by('id_audit_log', 'DESC');
+        } else {
+            $this->db->order_by('created_at', 'DESC')
+                ->order_by('id_audit_log', 'DESC');
+        }
+        $this->db->limit((int) $limit, (int) $offset);
         $baris = $this->db->get()->result();
         return $lihat_skor ? $baris : $this->_mask_skor($baris);
     }

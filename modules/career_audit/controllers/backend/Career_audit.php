@@ -39,19 +39,27 @@ class Career_audit extends Admin
 		// 6C: nilai internal (D13) hanya untuk pemegang izin skor — detail
 		// audit 'simpan_nilai_tahap' disamarkan server-side di model.
 		$this->data['bisa_skor'] = (bool) $this->is_allowed('career_pelamar_score_view', false);
-		$this->data['audits']      = $this->model_career_audit->daftar($filter, $this->limit_page, $offset, $this->data['bisa_skor']);
+
+		// Sort server-side (whitelist di model); default terbaru dulu (waktu DESC).
+		list($sort_col, $sort_dir) = career_sort_state(
+			array('waktu', 'aktor', 'aksi', 'objek', 'ip'), 'waktu', 'desc');
+		$this->data['sort_col'] = $sort_col;
+		$this->data['sort_dir'] = $sort_dir;
+
+		$this->data['audits']      = $this->model_career_audit->daftar($filter, $this->limit_page, $offset, $this->data['bisa_skor'], $sort_col, $sort_dir);
 		$this->data['audit_count'] = $this->model_career_audit->daftar_count($filter);
 
 		$config = [
-			'base_url'    => 'administrator/career_audit/index/',
-			'total_rows'  => $this->data['audit_count'],
-			'per_page'    => $this->limit_page,
-			'uri_segment' => 4,
+			'base_url'           => 'administrator/career_audit/index/',
+			'total_rows'         => $this->data['audit_count'],
+			'per_page'           => $this->limit_page,
+			'uri_segment'        => 4,
+			'reuse_query_string' => TRUE, // pertahankan filter + sort di pagination
 		];
 		$this->data['pagination'] = $this->pagination($config);
 
-		// Query string dipertahankan saat pindah halaman (paging + filter).
-		$this->data['qs'] = http_build_query(array_filter(array(
+		// Query string filter utk sort link (base_query); tabel pakai pagination standar.
+		$this->data['base_query'] = http_build_query(array_filter(array(
 			'action'      => $filter['action'],
 			'object_type' => $filter['object_type'],
 			'object_id'   => (int) $filter['object_id'],
@@ -59,9 +67,6 @@ class Career_audit extends Admin
 			'tgl_dari'    => $filter['tgl_dari'],
 			'tgl_sampai'  => $filter['tgl_sampai'],
 		)));
-		$this->data['cur_offset'] = (int) $offset;
-		$this->data['per_page']   = $this->limit_page;
-		$this->data['total_rows'] = $this->data['audit_count'];
 
 		$this->template->title('Audit Karier');
 		$this->render('backend/standart/administrator/career_audit/career_audit_list', $this->data);

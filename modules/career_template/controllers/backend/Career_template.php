@@ -32,7 +32,15 @@ class Career_template extends Admin
 
 		$this->data['q']        = $q;
 		$this->data['status']   = $status;
-		$this->data['templates']      = $this->model_career_template->career_list($q, $status, $this->limit_page, $offset);
+
+		// Sort server-side (whitelist di model); default terbaru dulu (id DESC).
+		list($sort_col, $sort_dir) = career_sort_state(
+			array('id', 'nama', 'status', 'dipakai'), 'id', 'desc');
+		$this->data['sort_col'] = $sort_col;
+		$this->data['sort_dir'] = $sort_dir;
+		$this->data['base_query'] = http_build_query(array('q' => $q, 'status' => $status));
+
+		$this->data['templates']      = $this->model_career_template->career_list($q, $status, $this->limit_page, $offset, $sort_col, $sort_dir);
 		$this->data['template_counts'] = $this->model_career_template->career_count($q, $status);
 
 		// MED #5/#11: peta dipakai 1 query, bukan N+1 per baris.
@@ -41,10 +49,11 @@ class Career_template extends Admin
 		$this->data['dipakai'] = $this->model_career_template->used_map($ids);
 
 		$config = [
-			'base_url'    => 'administrator/career_template/index/',
-			'total_rows'  => $this->data['template_counts'],
-			'per_page'    => $this->limit_page,
-			'uri_segment' => 4,
+			'base_url'           => 'administrator/career_template/index/',
+			'total_rows'         => $this->data['template_counts'],
+			'per_page'           => $this->limit_page,
+			'uri_segment'        => 4,
+			'reuse_query_string' => TRUE, // pertahankan ?q=&status=&sort=&dir=
 		];
 		$this->data['pagination'] = $this->pagination($config);
 

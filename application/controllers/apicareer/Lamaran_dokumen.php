@@ -19,6 +19,22 @@ class Lamaran_dokumen extends Career_base {
 		'JPG'  => 'image/jpeg',
 		'JPEG' => 'image/jpeg',
 		'PNG'  => 'image/png',
+		'GIF'  => 'image/gif',
+		'BMP'  => 'image/bmp',
+		'WEBP' => 'image/webp',
+		'DOC'  => 'application/msword',
+		'DOCX' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+		'XLS'  => 'application/vnd.ms-excel',
+		'XLSX' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+		'PPT'  => 'application/vnd.ms-powerpoint',
+		'PPTX' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+		'MP4'  => 'video/mp4',
+		'WEBM' => 'video/webm',
+		'MOV'  => 'video/quicktime',
+		'MP3'  => 'audio/mpeg',
+		'WAV'  => 'audio/x-wav',
+		'ZIP'  => 'application/zip',
+		'TXT'  => 'text/plain',
 	);
 
 	public function upload_post()
@@ -66,7 +82,10 @@ return $this->_err('Ukuran file melebihi batas ' . $max_kb . ' KB.', 422);
 		}
 
 		// Ekstensi vs allowed_formats (normalisasi case-insensitive).
+		$orig = (string) $file['name'];
+		$ext = strtoupper(pathinfo($orig, PATHINFO_EXTENSION));
 		$allowed = array();
+		$bebas = ($req->input_type === 'file' AND ($req->allowed_formats === NULL OR $req->allowed_formats === ''));
 		if ($req->allowed_formats !== NULL AND $req->allowed_formats !== '')
 		{
 			foreach (preg_split('/[\s,;]+/', strtoupper($req->allowed_formats)) as $f)
@@ -77,21 +96,19 @@ return $this->_err('Ukuran file melebihi batas ' . $max_kb . ' KB.', 422);
 		}
 		if (empty($allowed))
 		{
-			$allowed = array('PDF', 'JPG', 'JPEG', 'PNG');
+			$allowed = $bebas ? array() : array('PDF', 'JPG', 'JPEG', 'PNG');
 		}
-
-		$orig = (string) $file['name'];
-		$ext = strtoupper(pathinfo($orig, PATHINFO_EXTENSION));
-		if ( ! in_array($ext, $allowed, TRUE))
+		if ( ! $bebas AND ! in_array($ext, $allowed, TRUE))
 		{
 return $this->_err('Format file tidak diperbolehkan. Yang diizinkan: ' . implode(', ', $allowed) . '.', 422);
 		}
 
-		// M3 fail-closed: ekstensi yang tidak dikenali di map ditolak meski
-		// masuk allowed_formats (mis. DOC, MP4 — isi tidak bisa diverifikasi).
+		// M3 fail-closed: ekstensi harus ada di map agar isi bisa diverifikasi.
+		// Pengecualian 'bebas' (input_type=file + format kosong): masih wajib lolos
+		// verifikasi MIME finfo di bawah, bukan lolos begitu saja.
 		if ( ! isset($this->_mime_map[$ext]))
 		{
-return $this->_err('Format ' . $ext . ' tidak didukung server. Gunakan: PDF, JPG, JPEG, PNG.', 422);
+return $this->_err('Format ' . $ext . ' tidak didukung server. Gunakan: PDF, JPG, PNG, GIF, WEBP, DOC, DOCX, XLS, XLSX, PPT, PPTX, MP4, WEBM, MOV, MP3, WAV, ZIP, TXT.', 422);
 		}
 
 		// M3 fail-closed: finfo wajib ada dan cocok dengan MIME ekstensi file itu
