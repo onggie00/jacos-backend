@@ -332,7 +332,7 @@ return $this->_err('Lamaran sudah terkunci (submitted oleh sesi lain).', 409);
 		}
 
 		$this->_audit('submit_lamaran', 'career_applications', $app->id_application);
-		$this->_notify('submit_lamaran', 'Lamaran dikirim', 'Lamaran Anda telah dikirim untuk proses Seleksi Berkas.');
+		$this->_notify('submit_lamaran', 'Lamaran dikirim', 'Lamaran Anda telah dikirim untuk proses Screening Berkas.');
 
 		$this->_ok(array('id_application' => (int) $app->id_application, 'status' => 'submitted'),
 			'Lamaran dikirim. Lamaran terkunci.', 200);
