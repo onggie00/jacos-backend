@@ -180,3 +180,10 @@ $route['apibukutamu/admin/(:any)/(:num)'] = 'apibukutamu/bukutamu_admin/$1/$2';
 $route['form-kendala-jacos-hub']        = 'form_kendala_app/public_pages/form_kendala';
 $route['form-kendala-jacos-hub/submit'] = 'form_kendala_app/public_pages/submit';
 $route['mobile_app/kendala/submit']     = 'form_kendala_app/public_pages/submit';
+
+// Mock BNI eCollection (UAT) — HAPUS setelah UAT selesai
+$route['apiapp/mock_bni_api']      = 'apiapp/Mock_bni_api/index';
+$route['apiapp/mock_bni_api/pay']  = 'apiapp/Mock_bni_api/pay';
+
+// BNI UAT bridge — proxy ke API BNI asli dari IP server (HAPUS setelah UAT)
+$route['apiapp/bni_uat_bridge']    = 'apiapp/Bni_uat_bridge/index';
