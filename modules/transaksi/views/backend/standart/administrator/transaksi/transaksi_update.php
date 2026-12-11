@@ -37,7 +37,29 @@
                             'id'      => 'form_transaksi', 
                             'method'  => 'POST'
                             ]); ?>
-                         
+                                                
+                        <!-- Info tagihan VA (read-only) -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Info Tagihan</label>
+                            <div class="col-sm-8">
+                                <table class="table table-bordered table-condensed" style="margin-bottom:5px;">
+                                    <tr><th width="180">No. Transaksi</th><td><?= _ent($transaksi->no_transaksi); ?></td></tr>
+                                    <tr><th>Virtual Account</th><td><?= $transaksi->va_number ? _ent($transaksi->va_number) : '-'; ?></td></tr>
+                                    <tr><th>Bank</th><td><?= $transaksi->nama_bank ? _ent($transaksi->nama_bank) : '-'; ?></td></tr>
+                                    <?php $pilihan_label = array(1 => 'Uang Pendaftaran', 2 => 'Cicilan', 3 => 'Pelunasan'); ?>
+                                    <tr><th>Paket Pilihan</th><td><?= isset($pilihan_label[(int)$transaksi->pilihan_pembayaran]) ? $pilihan_label[(int)$transaksi->pilihan_pembayaran] : 'Belum memilih paket'; ?></td></tr>
+                                    <tr><th>Kadaluarsa VA</th><td><?= $transaksi->expired_datetime ? date('d-m-Y H:i', strtotime($transaksi->expired_datetime)) : '-'; ?></td></tr>
+                                </table>
+                                <?php if ($transaksi->status_transaksi == "0" && !empty($transaksi->va_number)) { ?>
+                                <button type="button" class="btn btn-flat btn-danger" id="btn_batalkan_va" data-id="<?= $transaksi->id_transaksi; ?>">
+                                    <i class="fa fa-ban"></i> Batalkan VA
+                                </button>
+                                <small class="info help-block">
+                                <b>Batalkan VA</b> mengosongkan Virtual Account dan mereset pilihan paket orangtua, sehingga orangtua bisa memilih ulang paket+metode di halaman cek data. VA lama di bank masih aktif sampai kadaluarsa; bila dibayar pada jendela itu, pembayaran tetap diproses.</small>
+                                <?php } ?>
+                            </div>
+                        </div>
+                                                
                                                 <div class="form-group ">
                             <label for="description" class="col-sm-2 control-label">Description 
                             <i class="required">*</i>
@@ -97,7 +119,7 @@
                                 <select class="form-control" name="payment_method_id" id="payment_method_id">
                                     <option value="">- Pilih Metode -</option>
                                     <?php if (!empty($payment_methods)) { foreach ($payment_methods as $pm) { ?>
-                                    <option value="<?= $pm->id; ?>" <?= $transaksi->payment_method_id == $pm->id ? 'selected' : ''; ?>><?= _ent($pm->nama); ?></option>
+                                    <option value="<?= $pm->id; ?>" <?= $transaksi->payment_method_id == $pm->id || (empty($transaksi->payment_method_id) && !empty($transaksi->va_number) && strtolower($pm->nama) == 'virtual account') ? 'selected' : ''; ?>><?= _ent($pm->nama); ?></option>
                                     <?php } } ?>
                                 </select>
                                 <small class="info help-block">
@@ -155,6 +177,43 @@
 <!-- Page script -->
 <script>
     $(document).ready(function(){
+
+      $('#btn_batalkan_va').click(function(){
+        var btn = $(this);
+        swal({
+            title: "Batalkan VA ini?",
+            text: "Virtual Account akan dikosongkan dan pilihan paket orangtua direset. Orangtua bisa memilih ulang di halaman cek data.",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#DD6B55",
+            confirmButtonText: "Ya, batalkan!",
+            cancelButtonText: "Batal",
+            closeOnConfirm: true,
+            closeOnCancel: true
+          },
+          function(isConfirm){
+            if (!isConfirm) return;
+            $.ajax({
+              url: BASE_URL + 'administrator/transaksi/batalkan_va/' + btn.attr('data-id'),
+              type: 'POST',
+              dataType: 'json'
+            })
+            .done(function(res){
+              swal({
+                title: res.success ? "Berhasil" : "Gagal",
+                text: res.message,
+                type: res.success ? "success" : "warning"
+              });
+              if (res.success) {
+                setTimeout(function(){ location.reload(); }, 2000);
+              }
+            })
+            .fail(function(){
+              swal({title: "Gagal", text: "Error membatalkan VA", type: "warning"});
+            });
+          });
+        return false;
+      });
 
       $('#btn_delete').click(function(){
         var url = $(this).attr('data-href');

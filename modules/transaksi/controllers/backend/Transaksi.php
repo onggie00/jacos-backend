@@ -115,6 +115,16 @@ class Transaksi extends Admin
 			if($old_data->status_transaksi==0 && $this->input->post('status_transaksi')==1){
 				$save_data['updated_at']=date("Y-m-d H:i:s");
 			}
+
+			//lunas manual pada tagihan VA yang belum punya metode kwitansi -> isi otomatis 'Virtual Account'
+			//(callback BNI melakukan hal sama; di sini untuk kasus admin menandai lunas sendiri)
+			if ($old_data->status_transaksi==0 && $this->input->post('status_transaksi')==1
+				&& empty($save_data['payment_method_id']) && !empty($old_data->va_number)) {
+				$pm_va = $this->mymodel->withquery("select id from web_payment_method where nama = 'Virtual Account' limit 1", "row");
+				if (!empty($pm_va)) {
+					$save_data['payment_method_id'] = (int) $pm_va->id;
+				}
+			}
 			
 			$save_transaksi = $this->model_transaksi->change($id, $save_data);
 
@@ -606,6 +616,60 @@ class Transaksi extends Admin
 		}
 
 		redirect_back();
+	}
+
+	/**
+	 * Batalkan VA aktif pada transaksi belum lunas (admin): kosongkan va_number +
+	 * reset pilihan paket (pilihan_pembayaran=0, nama_bank=null) sehingga orangtua
+	 * bisa memilih ulang paket+metode di halaman cek data.
+	 * Catatan: VA BNI di sisi bank TIDAK dihapus (API deletebilling belum diimplement)
+	 * - mati sendiri saat kadaluarsa; bila tetap dibayar pada jendela itu, callback
+	 * Payment_notification tetap memproses pembayaran tersebut.
+	 */
+	public function batalkan_va($id)
+	{
+		if (!$this->is_allowed("transaksi_update", false)) {
+			echo json_encode(array('success' => false, 'message' => cclang('sorry_you_do_not_have_permission_to_access')));
+			exit;
+		}
+		$get_transaksi = $this->mymodel->withquery("select * from transaksi where id_transaksi = '" . $id . "'", "row");
+		if (empty($get_transaksi)) {
+			echo json_encode(array('success' => false, 'message' => 'Transaksi tidak ditemukan'));
+			exit;
+		}
+		if ((int) $get_transaksi->status_transaksi == 1) {
+			echo json_encode(array('success' => false, 'message' => 'Transaksi sudah lunas - VA tidak bisa dibatalkan'));
+			exit;
+		}
+		if ((string) $get_transaksi->va_number === '') {
+			echo json_encode(array('success' => false, 'message' => 'Transaksi ini tidak punya Virtual Account aktif'));
+			exit;
+		}
+		$trx = explode("-", $get_transaksi->no_transaksi);
+		$jenjang = isset($trx[1]) ? $trx[1] : '';
+		$id_siswa = isset($trx[3]) ? $trx[3] : '';
+		//peta jenjang = peta edit_save (tanpa kode unit, tidak dipakai di sini)
+		$peta_jenjang = array(
+			"SD" => "sd", "PSBSD" => "sd", "SDM" => "sd",
+			"SMP" => "smp", "PSBSMP" => "smp", "PPSBBSMP" => "smp",
+			"SMA" => "sma", "PSBSMA" => "sma", "PPSBBSMA" => "sma",
+			"FT" => "ft", "PPSBBFT" => "ft",
+			"KB" => "kb", "TK" => "tk",
+		);
+		$update = array(
+			"va_number" => null,
+			"nama_bank" => null,
+			"pilihan_pembayaran" => 0,
+			"expired_datetime" => date("Y-m-d H:i:s", strtotime("-1 hour")),
+		);
+		$this->mymodel->update("transaksi", $update, "id_transaksi", $id);
+		if (isset($peta_jenjang[$jenjang]) && $id_siswa != '') {
+			$tabel_siswa = $peta_jenjang[$jenjang];
+			$this->mymodel->update("siswa_" . $tabel_siswa, array("va_number" => null), "id_siswa_" . $tabel_siswa, $id_siswa);
+		}
+		log_message("info", "Transaksi admin " . $get_transaksi->no_transaksi . ": VA dibatalkan admin (va kosong + pilihan reset 0)");
+		echo json_encode(array('success' => true, 'message' => 'VA dibatalkan: pilihan pembayaran direset, orangtua bisa memilih ulang di halaman cek data. VA lama di bank masih aktif sampai kadaluarsa - bila dibayar pada jendela itu, pembayaran tetap diproses.'));
+		exit;
 	}
 
 	function create_va_bri($datas)
