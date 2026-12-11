@@ -541,8 +541,8 @@ class Siswa_tk extends Admin
 				$email_admin = $this->aauth->get_user() ? $this->aauth->get_user()->email : '';
 				if ($internal_override === '1' || $internal_override === '0') {
 					$this->db->where('id_siswa_tk', $id)->update('siswa_tk', ['is_internal' => (int) $internal_override, 'internal_source' => 'manual', 'internal_override_by' => $email_admin]);
-				} else { // auto
-					$auto = (int) $this->db->query("select count(*) c from siswa_kb where nama_lengkap = '" . $this->db->escape_str($old_data->nama_lengkap) . "'")->row()->c;
+				} else { // auto: nama sama + tgl lahir sama (fallback NISN bila tgl sumber NULL)
+					$auto = (int) $this->db->query("select count(*) c from siswa_kb where nama_lengkap = '" . $this->db->escape_str($old_data->nama_lengkap) . "' and ((tgl_lahir is not null and date(tgl_lahir) = date('" . $this->db->escape_str($old_data->tgl_lahir) . "')) or (tgl_lahir is null and '" . $this->db->escape_str($old_data->nisn ?? "") . "' <> '' and nisn = '" . $this->db->escape_str($old_data->nisn ?? "") . "'))")->row()->c;
 					$this->db->where('id_siswa_tk', $id)->update('siswa_tk', ['is_internal' => $auto, 'internal_source' => 'auto', 'internal_override_by' => null]);
 				}
 			}
