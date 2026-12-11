@@ -67,6 +67,23 @@ class Export_pdf_kwitansi extends MY_Controller {
 
         if (!empty($data)) {
 
+        // Rincian diskon reg fee (Fase 1): tampil di kwitansi hanya bila transaksi
+        // reg fee (uang pendaftaran) DAN rehitung cocok dgn total_biaya transaksi —
+        // beda (nominal config berubah, cicilan/daftar ulang, dsb) → kwitansi biasa saja.
+        if ($jenis_kwitansi == "uang pendaftaran" && !empty($get_transaksi->id_biaya_pendaftaran)) {
+          $biaya_row = $this->mymodel->getbywhere("biaya_pendaftaran", "id_biaya_pendaftaran", $get_transaksi->id_biaya_pendaftaran, "row");
+          if (!empty($biaya_row)) {
+            $hitung = reg_fee_bayar($biaya_row);
+            if ($hitung['nominal_bayar'] == (int) $get_transaksi->total_biaya) {
+              $kwitansi_rincian = array(
+                'nominal_asli'  => $hitung['nominal_asli'],
+                'diskon_persen' => $hitung['diskon_persen'],
+                'nominal_bayar' => $hitung['nominal_bayar'],
+              );
+            }
+          }
+        }
+
         //$data->no_peserta = $no_peserta;
         $payment_method_label = "";
         if (!empty($get_transaksi->payment_method_id)) {
@@ -90,7 +107,8 @@ class Export_pdf_kwitansi extends MY_Controller {
           "id_tingkatan" => isset($get_siswa->id_tingkatan) ? $get_siswa->id_tingkatan : "",
           "payment_method" => $payment_method_label,
           "keterangan" => isset($get_transaksi->description) ? $get_transaksi->description : "",
-          "tanggal_bayar" => ($get_transaksi->status_transaksi == 1 && !empty($get_transaksi->updated_at)) ? $get_transaksi->updated_at : ""
+          "tanggal_bayar" => ($get_transaksi->status_transaksi == 1 && !empty($get_transaksi->updated_at)) ? $get_transaksi->updated_at : "",
+          "kwitansi_rincian" => isset($kwitansi_rincian) ? $kwitansi_rincian : null
         );
 
         $pdf = new HTML2PDF('P', 'A4', 'en');

@@ -238,7 +238,7 @@ class Pendaftaran_tk extends REST_Controller {
               //get biaya pendaftaran: baris biaya tingkatan dulu (id_biaya_pendaftaran di tingkatan_tk),
               //bila kosong fallback ke baris jenjang TK
               $get_biaya = psb_resolve_biaya($get_tingkatan_tk, "TK");
-              $total_biaya = $get_biaya->nominal_pendaftaran; //+ $get_biaya->nominal_daftar_ulang;
+              $total_biaya = reg_fee_bayar($get_biaya)["nominal_bayar"]; // Fase 1: helper reg fee (diskon hanya SD) //+ $get_biaya->nominal_daftar_ulang;
               //pilihan bank user (whitelist bank aktif dari tabel bank, config VA terisi);
               //kosong/tidak valid -> BNI (kompatibel dgn versi lama)
               $bank_pilihan = strtoupper(trim($this->post('bank')));

@@ -99,6 +99,26 @@
                                 <b>Diskon pelunasan uang pangkal utk paket pelunasan (opsi 3), dalam persen</b></small>
                             </div>
                         </div>
+                                                 
+                                                <div class="form-group ">
+                            <label for="diskon_pendaftaran_persen" class="col-sm-2 control-label">Diskon Pendaftaran (%)
+                            </label>
+                            <div class="col-sm-8">
+                                <input type="number" step="0.01" class="form-control" name="diskon_pendaftaran_persen" id="diskon_pendaftaran_persen" placeholder="Diskon Pendaftaran Persen" value="<?= set_value('diskon_pendaftaran_persen', $biaya_pendaftaran->diskon_pendaftaran_persen); ?>">
+                                <small class="info help-block">
+                                <b>Diskon registration fee — HANYA berlaku utk baris jenjang SD</b> (KB/TK/mutasi tidak ikut walau terisi). PERINGATAN: isi &gt;0 untuk SD hanya setelah keputusan paket PSB (#11) &amp; diskon reg fee (#2) disetujui keuangan.</small>
+                            </div>
+                        </div>
+                                                 
+                                                <div class="form-group ">
+                            <label for="diskon_pelunasan_persen_internal" class="col-sm-2 control-label">Diskon Pelunasan Internal (%)
+                            </label>
+                            <div class="col-sm-8">
+                                <input type="number" step="0.01" class="form-control" name="diskon_pelunasan_persen_internal" id="diskon_pelunasan_persen_internal" placeholder="Diskon Pelunasan Internal Persen" value="<?= set_value('diskon_pelunasan_persen_internal', $biaya_pendaftaran->diskon_pelunasan_persen_internal); ?>">
+                                <small class="info help-block">
+                                <b>Diskon pelunasan admission utk siswa internal JACOS (mis. SD 10%), dalam persen</b></small>
+                            </div>
+                        </div>
                                                                                                  
                                                  <div class="message"></div>
                                                 <div class="row-fluid col-md-7 container-button-bottom">

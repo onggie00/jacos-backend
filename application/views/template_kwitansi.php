@@ -43,6 +43,9 @@ $cb_transfer = jacos_kwitansi_cb($pm == 'Bank Transfer');
 $cb_qris = jacos_kwitansi_cb($pm == 'QRIS');
 $amount = number_format(isset($total_biaya) ? (float)$total_biaya : 0, 0, "", ".");
 $amount_words = isset($total_biaya_terbilang) ? ucfirst(strtolower(trim($total_biaya_terbilang))) : '';
+// Rincian diskon reg fee (Fase 1, opsional dari Export_pdf_kwitansi):
+// bila ada -> Amount = nominal akhir + baris rincian harga & diskon
+$has_rincian = isset($kwitansi_rincian) && is_array($kwitansi_rincian) && (float)$kwitansi_rincian['diskon_persen'] > 0;
 $keterangan_txt = '';
 if (!empty($keterangan)) {
 	$keterangan_txt = $keterangan;
@@ -106,6 +109,18 @@ $keterangan_txt = nl2br(html_escape($keterangan_txt));
 			<td style="font-size: 10pt; font-weight: bold; padding: 2px 0;">:</td>
 			<td style="width: 69%; font-size: 11pt; color: #595959; border-bottom: 0.6px solid #595959; padding: 2px 2px;"><?php echo $amount; ?></td>
 		</tr>
+<?php if ($has_rincian) { ?>
+		<tr>
+			<td style="font-size: 9pt; color: #595959; padding: 1px 0;">Harga</td>
+			<td style="font-size: 9pt; color: #595959; padding: 1px 0;">:</td>
+			<td style="width: 69%; font-size: 9pt; color: #595959; padding: 2px 2px;"><?php echo number_format((float)$kwitansi_rincian['nominal_asli'], 0, "", "."); ?></td>
+		</tr>
+		<tr>
+			<td style="font-size: 9pt; color: #595959; padding: 1px 0;">Diskon</td>
+			<td style="font-size: 9pt; color: #595959; padding: 1px 0;">:</td>
+			<td style="width: 69%; font-size: 9pt; color: #595959; padding: 2px 2px;"><?php echo rtrim(rtrim(number_format((float)$kwitansi_rincian['diskon_persen'], 2, ",", "."), "0"), ","); ?> %</td>
+		</tr>
+<?php } ?>
 		<tr>
 			<td style="font-size: 10pt; font-weight: bold; padding: 2px 0;">Amount Words</td>
 			<td style="font-size: 10pt; font-weight: bold; padding: 2px 0;">:</td>

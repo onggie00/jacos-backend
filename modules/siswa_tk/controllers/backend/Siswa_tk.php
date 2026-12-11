@@ -255,7 +255,7 @@ class Siswa_tk extends Admin
 				$no_transaksi = "JI-TK-" . date("Ymd") . "-" . $save_siswa_tk;
 				//get biaya pendaftaran
 				$get_biaya = $this->mymodel->getbywhere("biaya_pendaftaran", "jenjang", "TK", "row");
-				$total_biaya = $get_biaya->nominal_pendaftaran;
+				$total_biaya = reg_fee_bayar($get_biaya)["nominal_bayar"]; // Fase 1: helper reg fee (diskon hanya SD)
 				$data_transaksi = array(
 					"no_transaksi" => $no_transaksi,
 					"nama_bank" => 'BNI',
@@ -956,7 +956,7 @@ class Siswa_tk extends Admin
 						$no_transaksi = "JI-TK-" . date("Ymd") . "-" . $insertId;
 						//get biaya pendaftaran
 						$get_biaya = $this->mymodel->getbywhere("biaya_pendaftaran", "jenjang", "TK", "row");
-						$total_biaya = $get_biaya->nominal_pendaftaran;
+						$total_biaya = reg_fee_bayar($get_biaya)["nominal_bayar"]; // Fase 1: helper reg fee (diskon hanya SD)
 						$data_transaksi = array(
 							"no_transaksi" => $no_transaksi,
 							"nama_bank" => 'BNI',
@@ -1577,7 +1577,7 @@ class Siswa_tk extends Admin
 		$total_biaya = 0;
 		$get_biaya = $this->mymodel->getbywhere("biaya_pendaftaran", "jenjang", "TK", "row");
 		if (!empty($get_biaya)) {
-			$total_biaya = $get_biaya->nominal_pendaftaran;
+			$total_biaya = reg_fee_bayar($get_biaya)["nominal_bayar"]; // Fase 1: helper reg fee (diskon hanya SD)
 		}
 
 		$payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $get_siswa->no_transaksi, array("nama" => $get_siswa->nama_lengkap, "email" => $get_siswa->email, "va_number" => $va_number));

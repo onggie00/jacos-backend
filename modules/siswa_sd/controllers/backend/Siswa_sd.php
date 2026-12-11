@@ -246,7 +246,7 @@ class Siswa_sd extends Admin
 				$no_transaksi = "JI-SD-" . date("Ymd") . "-" . $save_siswa_sd;
 				//get biaya pendaftaran
 				$get_biaya = $this->mymodel->getbywhere("biaya_pendaftaran", "jenjang", "SD", "row");
-				$total_biaya = $get_biaya->nominal_pendaftaran;
+				$total_biaya = reg_fee_bayar($get_biaya)["nominal_bayar"]; // Fase 1: helper reg fee (diskon hanya SD)
 				$data_transaksi = array(
 					"no_transaksi" => $no_transaksi,
 					"nama_bank" => 'BNI',
@@ -963,7 +963,7 @@ class Siswa_sd extends Admin
 						$no_transaksi = "JI-SD-" . date("Ymd") . "-" . $insertId;
 						//get biaya pendaftaran
 						$get_biaya = $this->mymodel->getbywhere("biaya_pendaftaran", "jenjang", "SD", "row");
-						$total_biaya = $get_biaya->nominal_pendaftaran;
+						$total_biaya = reg_fee_bayar($get_biaya)["nominal_bayar"]; // Fase 1: helper reg fee (diskon hanya SD)
 						$data_transaksi = array(
 							"no_transaksi" => $no_transaksi,
 							"nama_bank" => 'BNI',

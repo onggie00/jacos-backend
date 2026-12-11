@@ -210,7 +210,7 @@ class Pendaftaran_sd extends REST_Controller {
               $no_transaksi = "JI-SD-".date("Ymd")."-".$id_siswa;
               //get biaya pendaftaran
               $get_biaya = $this->mymodel->getbywhere("biaya_pendaftaran","jenjang","SD","row");
-              $total_biaya = $get_biaya->nominal_pendaftaran; //+ $get_biaya->nominal_daftar_ulang;
+              $total_biaya = reg_fee_bayar($get_biaya)["nominal_bayar"]; // Fase 1: helper reg fee (diskon hanya SD) //+ $get_biaya->nominal_daftar_ulang;
               $data_transaksi = array(
                 "no_transaksi" => $no_transaksi,
                 "nama_bank" => 'BRI',//$this->post('nama_bank'),

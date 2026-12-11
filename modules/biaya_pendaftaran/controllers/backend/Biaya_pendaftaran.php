@@ -85,6 +85,9 @@ class Biaya_pendaftaran extends Admin
 		$this->form_validation->set_rules('nominal_daftar_ulang_internal', 'Nominal Daftar Ulang Internal', 'trim|max_length[20]');
 		$this->form_validation->set_rules('nominal_cicilan_pertama', 'Nominal Cicilan Pertama', 'trim|max_length[20]');
 		$this->form_validation->set_rules('diskon_pelunasan_persen', 'Diskon Pelunasan (%)', 'trim|numeric|max_length[6]');
+		$this->form_validation->set_rules('diskon_pelunasan_persen_internal', 'Diskon Pelunasan Internal (%)', 'trim|numeric|max_length[6]');
+		// Fase 1: diskon reg fee (kolom baru) — hanya berlaku utk baris jenjang SD (guard di helper reg_fee_bayar)
+		$this->form_validation->set_rules('diskon_pendaftaran_persen', 'Diskon Pendaftaran (%)', 'trim|numeric|max_length[6]');
 		
 		if ($this->form_validation->run()) {
 		
@@ -96,9 +99,12 @@ class Biaya_pendaftaran extends Admin
 				'nominal_daftar_ulang_internal' => ($this->input->post('nominal_daftar_ulang_internal') !== '' && $this->input->post('nominal_daftar_ulang_internal') !== null) ? (int) $this->input->post('nominal_daftar_ulang_internal') : 0,
 				'nominal_cicilan_pertama' => ($this->input->post('nominal_cicilan_pertama') !== '' && $this->input->post('nominal_cicilan_pertama') !== null) ? (int) $this->input->post('nominal_cicilan_pertama') : 0,
 				'diskon_pelunasan_persen' => ($this->input->post('diskon_pelunasan_persen') !== '' && $this->input->post('diskon_pelunasan_persen') !== null) ? (float) str_replace(',', '.', $this->input->post('diskon_pelunasan_persen')) : 0,
+				'diskon_pelunasan_persen_internal' => ($this->input->post('diskon_pelunasan_persen_internal') !== '' && $this->input->post('diskon_pelunasan_persen_internal') !== null) ? (float) str_replace(',', '.', $this->input->post('diskon_pelunasan_persen_internal')) : 0,
+				// Fase 1: diskon reg fee (SD saja di helper; kolom ini tetap disimpan apa adanya)
+				'diskon_pendaftaran_persen' => ($this->input->post('diskon_pendaftaran_persen') !== '' && $this->input->post('diskon_pendaftaran_persen') !== null) ? (float) str_replace(',', '.', $this->input->post('diskon_pendaftaran_persen')) : 0,
 			];
 
-			
+							
 			$save_biaya_pendaftaran = $this->model_biaya_pendaftaran->change($id, $save_data);
 
 			if ($save_biaya_pendaftaran) {

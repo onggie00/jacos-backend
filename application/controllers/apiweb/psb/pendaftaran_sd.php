@@ -243,7 +243,7 @@ class Pendaftaran_sd extends REST_Controller {
               $no_transaksi = "JI-SD-".date("Ymd")."-".$id_siswa;
               //get biaya pendaftaran: baris biaya tingkatan dulu, bila kosong fallback baris jenjang SD
               $get_biaya = $get_biaya_sd;
-              $total_biaya = $get_biaya->nominal_pendaftaran; //+ $get_biaya->nominal_daftar_ulang;
+              $total_biaya = reg_fee_bayar($get_biaya)["nominal_bayar"]; // Fase 1: helper reg fee (diskon hanya SD) //+ $get_biaya->nominal_daftar_ulang;
               //pilihan bank user (whitelist bank aktif dari tabel bank, config VA terisi);
               //kosong/tidak valid -> BNI (kompatibel dgn versi lama)
               $bank_pilihan = strtoupper(trim($this->post('bank')));
