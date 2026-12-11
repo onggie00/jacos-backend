@@ -264,80 +264,14 @@ class Pendaftaran_tk extends REST_Controller {
               );
               if (!empty($data_transaksi)) {
                 $data['expired_datetime'] = $data_transaksi['expired_datetime'];
-                //create billing
-                                //create billing — VA BNI eCollection, ala Pendaftaran_ft (key umum, kode_tahun 4 digit, digit jalur TK = 2)
-                $client_id = '';
-                $secret_key = '';
-                $prefix = '';
-                $kode_tahun = substr($tahun_ajaran_aktif,2,2).substr($tahun_ajaran_aktif,7,2);
-                $digit_jalur = "2"; //KB=1, TK=2, SD=3
-                $get_setting = $this->mymodel->getall("pengaturan_akun");
-                foreach ($get_setting as $key => $value) {
-                  if ($value->name_setting == "bni_client_id") {
-                    $client_id = $value->value;
-                  }
-                  if ($value->name_setting == "bni_secret_key") {
-                    $secret_key = $value->value;
-                  }
-                  if ($value->name_setting == "bni_prefix") {
-                    $prefix = $value->value;
-                  }
-                }
-                //setting BNI kosong ATAU user pilih bank selain BNI (mis. BSI - integrasi VA
-                //belum tersedia, dok menunggu): cukup tagihan saja, transfer manual (pola fallback lama)
-                if ($bank_pilihan != 'BNI' || $client_id == '' || $secret_key == '' || $prefix == '') {
-                  $data_transaksi['va_number'] = null;
-                  $id_transaksi = $this->mymodel->insertid("transaksi", $data_transaksi);
-                  $this->mymodel->update("siswa_tk", array("no_transaksi" => $no_transaksi, "va_number" => null), "id_siswa_tk", $id_siswa);
-                  $res_data = $data_transaksi;
-                }
-                else {
-                  $get_no_urut = $this->mymodel->withquery("select va_number, id_siswa_tk as id_siswa from siswa_tk where va_number like '".$prefix.$client_id.$kode_tahun.$digit_jalur."%' and va_number != '' order by id_siswa_tk DESC", "row");
-                  if (empty($get_no_urut)) {
-                    $no_urut = "001";
-                  }
-                  else {
-                    $no_urut = (int) substr($get_no_urut->va_number, -3);
-                    $no_urut = $no_urut + 1;
-                    $no_urut = sprintf("%03d", $no_urut);
-                  }
-                  $no_urut_dasar = (empty($get_no_urut)) ? 0 : (int) substr($get_no_urut->va_number, -3);
-                  $va_number = $prefix.$client_id.$kode_tahun.$digit_jalur.$no_urut;
-                  $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $no_transaksi, array("nama" => $this->post('nama_lengkap'), "email" => $this->post('email'), "va_number" => $va_number));
-                  $i = 1;
-                  while (empty($payment_response['virtual_account']) && $i < 100) {
-                    $i++;
-                    $no_transaksi = "JI-TK-".date("Ymd").$i."-".$id_siswa;
-                    $data_transaksi['no_transaksi'] = $no_transaksi;
-                    $no_urut = $no_urut_dasar + $i;
-                    $no_urut = sprintf("%03d", $no_urut);
-                    $va_number = $prefix.$client_id.$kode_tahun.$digit_jalur.$no_urut;
-                    $payment_response = $this->create_billing(ENVIRONMENT, $total_biaya, $no_transaksi, array("nama" => $this->post('nama_lengkap'), "email" => $this->post('email'), "va_number" => $va_number));
-                  }
-                  if (empty($payment_response['virtual_account'])) {
-                    //VA gagal dibuat (kredensial salah/API BNI error) → jangan blokir submit:
-                    //fallback transfer manual (va_number null), siswa+transaksi tetap tersimpan,
-                    //tipe pembayaran dipilih belakangan di halaman cek data
-                    $this->mymodel->insertid("error_log_bni", array("status" => isset($payment_response['status']) ? $payment_response['status'] : '', "message" => isset($payment_response['message']) ? $payment_response['message']." ".json_encode($payment_response) : '', "va_number" => $va_number));
-                    $data_transaksi['va_number'] = null;
-                    $id_transaksi = $this->mymodel->insertid("transaksi", $data_transaksi);
-                    $this->mymodel->update("siswa_tk", array("no_transaksi" => $no_transaksi, "va_number" => null), "id_siswa_tk", $id_siswa);
-                    $res_data = $data_transaksi;
-                  }
-                  else {
-                    $data_transaksi['nama_bank'] = $bank_pilihan;
-                    $data_transaksi['va_number'] = $payment_response['virtual_account'];
-                    $id_transaksi = $this->mymodel->insertid("transaksi", $data_transaksi);
-                    if (empty($id_transaksi)) {
-                      $this->db->trans_rollback();
-                      $msg = array('status' => 0, 'message' => 'Terjadi Kesalahan Ketika Pembuatan Transaksi', 'data' => array(), 'transaksi' => array());
-                      $status = "200";
-                      $this->response($msg, $status);
-                    }
-                    $this->mymodel->update("siswa_tk", array("no_transaksi" => $no_transaksi, "va_number" => $payment_response['virtual_account']), "id_siswa_tk", $id_siswa);
-                    $res_data = $payment_response;
-                  }
-                }
+                //VA TIDAK dibuat saat pendaftaran: paket + metode pembayaran dipilih di
+                //halaman cek data (Paket_pembayaran/pilih), VA terbit belakangan via
+                //Generate_tagihan_va_bni setelah pilihan terkunci. Pendaftaran hanya
+                //menyimpan tagihan (transfer manual dulu, va_number kosong).
+                $data_transaksi['va_number'] = null;
+                $id_transaksi = $this->mymodel->insertid("transaksi", $data_transaksi);
+                $this->mymodel->update("siswa_tk", array("no_transaksi" => $no_transaksi, "va_number" => null), "id_siswa_tk", $id_siswa);
+                $res_data = $data_transaksi;
                 if ($this->db->trans_status() === FALSE) {
                   $this->db->trans_rollback();
                   $msg = array('status' => 0, 'message' => 'Terjadi kesalahan saat menyimpan data pendaftaran', 'data' => array(), 'transaksi' => array());
