@@ -460,6 +460,28 @@
                             </div>
                         </div>
 
+                        <div class="form-group wrapper-options-crud">
+                            <label for="internal_override" class="col-sm-2 control-label">Status Internal</label>
+                            <div class="col-sm-8">
+                                <div class="col-md-3 padding-left-0">
+                                    <label>
+                                        <input <?= $siswa_kb->internal_override_by === null ? "checked" : ""; ?> type="radio" class="flat-red" name="internal_override" value="auto"> Auto </label>
+                                </div>
+                                <div class="col-md-3 padding-left-0">
+                                    <label>
+                                        <input <?= ($siswa_kb->internal_override_by !== null && $siswa_kb->is_internal == 1) ? "checked" : ""; ?> type="radio" class="flat-red" name="internal_override" value="1"> Internal </label>
+                                </div>
+                                <div class="col-md-3 padding-left-0">
+                                    <label>
+                                        <input <?= ($siswa_kb->internal_override_by !== null && $siswa_kb->is_internal != 1) ? "checked" : ""; ?> type="radio" class="flat-red" name="internal_override" value="0"> Eksternal </label>
+                                </div>
+                                <div class="row-fluid clear-both">
+                                    <small class="info help-block">
+                                    Auto: lulusan KB/TK JACOS (nama sama di tabel jenjang sebelumnya). Saat ini: <?= $siswa_kb->is_internal ? 'internal' : 'eksternal'; ?> (<?= _ent($siswa_kb->internal_source ?: '-'); ?><?= $siswa_kb->internal_override_by ? ', override oleh ' . _ent($siswa_kb->internal_override_by) : ''; ?>)</small>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="form-group ">
                             <label for="kelas_mutasi" class="col-sm-2 control-label">Kelas Mutasi
                             </label>

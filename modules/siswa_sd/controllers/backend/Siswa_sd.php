@@ -526,6 +526,19 @@ class Siswa_sd extends Admin
 
 			$save_data['is_login_app_ortu'] = $this->input->post('is_login_app_ortu') ? 1 : 0;
 			$save_siswa_sd = $this->model_siswa_sd->change($id, $save_data);
+
+			// ponytail: override status internal manual oleh admin; 'auto' = hitung ulang dari siswa_kb/tk (F0#5)
+			$internal_override = $this->input->post('internal_override');
+			if ($internal_override !== null && $internal_override !== false) {
+				$email_admin = $this->aauth->get_user() ? $this->aauth->get_user()->email : '';
+				if ($internal_override === '1' || $internal_override === '0') {
+					$this->db->where('id_siswa_sd', $id)->update('siswa_sd', ['is_internal' => (int) $internal_override, 'internal_source' => 'manual', 'internal_override_by' => $email_admin]);
+				} else { // auto
+					$auto = (int) $this->db->query("select count(*) c from siswa_tk where nama_lengkap = '" . $this->db->escape_str($old_data->nama_lengkap) . "'")->row()->c
+						+ (int) $this->db->query("select count(*) c from siswa_kb where nama_lengkap = '" . $this->db->escape_str($old_data->nama_lengkap) . "'")->row()->c;
+					$this->db->where('id_siswa_sd', $id)->update('siswa_sd', ['is_internal' => $auto, 'internal_source' => 'auto', 'internal_override_by' => null]);
+				}
+			}
 			// ponytail: file lama dihapus hanya setelah update sukses, bukan saat user memilih file baru
 			if ($save_siswa_sd) {
 				$replaced = array(

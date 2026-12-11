@@ -148,7 +148,7 @@ class Cek_data extends REST_Controller
 
     //sd
     if ($jenjang=="sd") {
-      $data = $this->mymodel->withquery("select s.id_siswa_sd as id_siswa, s.email, s.nama_lengkap, s.no_peserta, s.no_transaksi, st.status_lulus, s.no_peserta from siswa_sd s join status_lulus st on s.status_lulus = st.id_status_lulus where email like '%" . $email . "%' and is_show = 1", "row");
+      $data = $this->mymodel->withquery("select s.id_siswa_sd as id_siswa, s.email, s.nama_lengkap, s.no_peserta, s.no_transaksi, st.status_lulus, s.no_peserta, s.is_internal from siswa_sd s join status_lulus st on s.status_lulus = st.id_status_lulus where email like '%" . $email . "%' and is_show = 1", "row");
       if (!empty($data)) {
         $data->tipe_siswa = "sd";
       }

@@ -534,6 +534,17 @@ class Siswa_kb extends Admin
 			}
 
 			$save_siswa_kb = $this->model_siswa_kb->change($id, $save_data);
+
+			// ponytail: override status internal manual oleh admin; KB = pintu masuk, auto selalu 0 (F0#5)
+			$internal_override = $this->input->post('internal_override');
+			if ($internal_override !== null && $internal_override !== false) {
+				$email_admin = $this->aauth->get_user() ? $this->aauth->get_user()->email : '';
+				if ($internal_override === '1' || $internal_override === '0') {
+					$this->db->where('id_siswa_kb', $id)->update('siswa_kb', ['is_internal' => (int) $internal_override, 'internal_source' => 'manual', 'internal_override_by' => $email_admin]);
+				} else { // auto: tidak ada jalur masuk sebelum KB
+					$this->db->where('id_siswa_kb', $id)->update('siswa_kb', ['is_internal' => 0, 'internal_source' => 'auto', 'internal_override_by' => null]);
+				}
+			}
 			// ponytail: file lama dihapus hanya setelah update sukses, bukan saat user memilih file baru
 			if ($save_siswa_kb) {
 				$replaced = array(

@@ -246,7 +246,7 @@
                                           <a href="javascript:void(0);" data-href="<?= site_url('administrator/siswa_sd/delete/' . $siswa_sd->id_siswa_sd); ?>" class="btn-action btn-action-delete remove-data" title="Hapus"><i class="fa fa-trash"></i> Hapus</a>
                                        <?php }) ?>
                                     </td>
-                                    <td><?= _ent(ucwords($siswa_sd->nama_lengkap)); ?></td>
+                                    <td><?= _ent(ucwords($siswa_sd->nama_lengkap)); ?> <?= $siswa_sd->is_internal ? '<span class="label label-success">Internal</span>' : ''; ?></td>
                                     <td><?= _ent($siswa_sd->no_peserta); ?></td>
                                     <td><?= _ent($siswa_sd->email); ?></td>
                                     <td><?= _ent($siswa_sd->status_lulus) ?></td>
